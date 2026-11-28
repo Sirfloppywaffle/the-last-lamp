@@ -449,6 +449,17 @@ const [PK,PN]=(process.env.LL_PART||'1/1').split('/').map(Number);
     const c=await snap();
     await p.screenshot({path:(process.argv[3]||'.')+'/fit-'+nm+'.png'});
     const moved=JSON.stringify(a.board)!==JSON.stringify(c.board), cmdMoved=JSON.stringify(a.cmd)!==JSON.stringify(c.cmd);
+    /* the Next-wave strip and the hint use the room around the board (a folded Fold): with three kinds of creature the strip
+       is one line in the room above, hiding no tile; with room below, the hint sits there and covers at most the board's edge */
+    const gap=await p.evaluate(()=>{
+      const el=document.getElementById('preview'), was=el.innerHTML; el.innerHTML='<span class="pl">Next · wave 1 of 5</span><span class="pv-n">Tide and shadow</span>'+'<span class="chip"><canvas width="44" height="44"></canvas>×14</span>'.repeat(3);
+      __t.forceUI(); __t.hintNow('Fires barbed bolts at a single creature. Each bolt flares where it strikes, lighting what stands near it for a moment. Tap a lit tile beside the path.',4000);
+      const R=x=>{const q=x.getBoundingClientRect(); return [q.left,q.top,q.right,q.bottom].map(Math.round);};
+      const st=R(document.getElementById('stage')), bd=R(document.getElementById('board')), pv=R(el), h=R(document.getElementById('hint'));
+      el.innerHTML=was; document.getElementById('hint').classList.remove('show'); __t.forceUI();
+      return {st,bd,pv,h,above:bd[1]-st[1],below:st[3]-bd[3],side:document.getElementById('app').classList.contains('side')};});
+    const gapOk=gap.side||gap.above<38||(gap.pv[3]<=gap.bd[1]&&gap.pv[3]-gap.pv[1]<=34)&&(gap.below<24||gap.h[1]>=gap.bd[3]-24);
+    if(!gapOk)console.log('FAIL '+nm+': the Next-wave strip and the hint in the room around the board',JSON.stringify(gap));
     /* seeds (#95): the stair's name, code and Copy on the pause screen, and Descend the same stair on the death screen, fit
        inside the safe area without scrolling sideways, stay big enough for a thumb, and leave the board where it was */
     const seedChk=()=>p.evaluate(ins=>{
