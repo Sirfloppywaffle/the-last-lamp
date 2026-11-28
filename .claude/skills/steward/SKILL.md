@@ -29,8 +29,8 @@ Source: `AGENTS.md` §1 (paused reviewers), §3 (workflow) and `CLAUDE.md`. Cris
 **Keeping it green**
 - [ ] CI is `checks.yml` (`npm test`). Reproduce a failure locally first (`test-setup` skill). `winch.test.js` is the one known flake.
 - [ ] A behaviour change that breaks a test: update the test and say so in the PR; never weaken or delete one to pass.
-- [ ] Every push that changes behaviour updates the HISTORY line and, if needed, the PR's *Try this first*.
+- [ ] Every push that changes behaviour updates the PR's note in `docs/changes/` and, if needed, the PR's *Try this first*.
 
 **After the merge**
-- [ ] `CLAUDE.md` Releases: artifact mirroring is paused, and during Expansion 3 the Unreleased lines in `docs/HISTORY.md` wait for step 10.
+- [ ] `CLAUDE.md` Releases: artifact mirroring is paused, and during an expansion the notes in `docs/changes/` wait for its release step.
 - [ ] Reply to Criss with what to try next and, for a runbook step, the next step's prompt.

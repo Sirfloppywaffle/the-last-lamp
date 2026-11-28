@@ -73,7 +73,7 @@ All new art is PixelLab (`.mcp.json`; tools named `mcp__pixellab__*`). About 600
 3. Wire it in behind `pixOn()`. Keep the painted path.
 4. Tests: `cd tests && npm run check`, then the step's own test and `node run.js --only pixelboard`. In Claude's cloud container follow `.claude/skills/test-setup/SKILL.md` (no `npm install`). The full suite takes about 20 minutes; run it once before the PR, in the background. `devices` fails there on one Copy-button width and passes on CI.
 5. Screenshots at the Fold's three shapes (`.claude/skills/shots/SKILL.md`), with a painted one beside a pixel one.
-6. Docs in the same PR: a line under **Unreleased** in `docs/HISTORY.md`; the code-map row in `AGENTS.md`; this file's status table.
+6. Docs in the same PR: a history note in `docs/changes/<topic>.md` (`docs/changes/README.md`); the code-map row in `AGENTS.md`; this file's status table.
 7. Draft PR in the shape of `.claude/skills/steward/SKILL.md`, then a self-review (`.claude/skills/self-review/SKILL.md`). The PR lists what the floor still paints (rule 3).
 8. Watch CI. A red check is yours to fix before Criss is asked to merge.
 

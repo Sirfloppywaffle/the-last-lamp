@@ -1,6 +1,6 @@
 # The Last Lamp — History
 
-What changed, who did it, and why. Newest first. Add your PR's line under **Unreleased**; Claude moves it into a version when it ships. **Since 28 Nov 2026 an entry is one to three sentences** (what changed, why, the PR number); the details live in the PR. Older entries are kept as they were.
+What changed, who did it, and why. Newest first. **Don't add your PR's line here:** add it as its own file in `docs/changes/` (see its README), so PRs never clash on these lines; a release folds the notes in with `tools/changes.py`, and Claude moves them into a version when it ships. **Since 28 Nov 2026 an entry is one to three sentences** (what changed, why, the PR number); the details live in the PR. Older entries are kept as they were.
 
 ## Unreleased
 - **CI takes about 4 minutes, not 20** (Criss, 28 Nov 2026: speed up the CI tests; Claude; tests only). The suite runs in 6 slices side by side, balanced by each test's time in `tests/timings.json`, with the 5-minute `devices` test cut into 4 parts by screen; one `test` check gathers them.
