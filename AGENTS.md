@@ -195,7 +195,7 @@ npm test                          # everything: syntax/lint checks, UI flows, me
 npm run check                     # fast: syntax + lint rules only (no browser)
 node run.js --only <name>         # just the tests whose file name contains <name>
 node run.js --shard 2/6           # one of 6 balanced slices, as CI runs them
-npm run sim                       # the battle simulator: a bot plays 100 runs per kit, report in .build/sim/report.md (not a test)
+npm run sim                       # the balance simulator: a bot plays 100 runs per kit, report in .build/sim/report.md (not a test)
 ```
 
 In Claude's cloud container, skip both install lines: Playwright and Chromium are preinstalled, and the pinned install breaks the launch (`.claude/skills/test-setup/SKILL.md`).

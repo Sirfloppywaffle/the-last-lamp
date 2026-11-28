@@ -1,4 +1,4 @@
-// The battle simulator: a bot plays whole runs of The Last Lamp at full speed, headless, and reports where the lamp loses oil.
+// The balance simulator: a bot plays whole runs of The Last Lamp at full speed, headless, and reports where the lamp loses oil.
 //   npm run sim                               100 runs of each kit the bot can play
 //   npm run sim -- --runs 300 --kits whaler   more runs, one kit
 //   npm run sim -- --depth 2 --workers 6      a deeper descent; more browser pages at once
@@ -109,7 +109,7 @@ function playRun({kit,seed,depth}){
 const pct=x=>(100*x).toFixed(0)+'%', avg=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:0, f1=x=>(+x).toFixed(1);
 function report(runs,secs){
   const L=[];
-  L.push('# Battle simulator','',`${runs.length} runs · depth ${DEPTH} · seeds ${SEED0} to ${SEED0+RUNS-1} · ${secs.toFixed(0)} s · ${new Date().toISOString().slice(0,16).replace('T',' ')} UTC`,'',
+  L.push('# Balance simulator','',`${runs.length} runs · depth ${DEPTH} · seeds ${SEED0} to ${SEED0+RUNS-1} · ${secs.toFixed(0)} s · ${new Date().toISOString().slice(0,16).replace('T',' ')} UTC`,'',
     'The bot builds by a fixed rule, never casts a rite, binds nothing and skips the fork’s doors: compare these numbers with each other and with the run before a change, not with a person. See `tests/sim.js`.','');
   const kits=[...new Set(runs.map(r=>r.kit))], nF=Math.max(...runs.map(r=>r.floors.length));
   L.push('## Runs','','| Kit | Runs | Won | Died on floor 1 · 2 · 3 · 4 · 5 | Stuck |','|---|---|---|---|---|');
