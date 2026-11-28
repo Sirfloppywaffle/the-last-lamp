@@ -433,7 +433,7 @@ const fails=[]; const ok=(c,m,d)=>{if(!c)fails.push(m+(d!==undefined?' '+JSON.st
      pixel for pixel at the reveal's size; painted, it is the paint */
   const rev={};
   for(const art of ['painted','pixel']){
-    await p.evaluate((art)=>{const T=__t; T.boardArtSet(art); T.newRun('lamplighter',0,{seed:9}); T.run.floor=3; T.beginFloor(null); T.run.oil=T.run.oilMax=999; T.F.wave=T.F.def.waves.length-1; T.setP(false); T.callWave();},art);
+    await p.evaluate((art)=>{const T=__t; T.boardArtSet(art); T.newRun('lamplighter',0,{seed:9}); T.run.floor=3; T.beginFloor(null); T.run.oil=T.run.oilMax=999; T.F.wave=T.F.def.waves.findIndex(w=>w.some(g=>g[0]==='boss')); T.setP(false); T.callWave();},art);
     await p.waitForTimeout(1300);
     rev[art]=await p.evaluate(()=>{const T=__t, cv=document.getElementById('board'), c=cv.getContext('2d'); T.setP(true); if(T.F.intro)T.F.intro.t=1.9; T.render();
       const w=cv.width, h=cv.height, d=c.getImageData(Math.round(w*.25),Math.round(h*.15),Math.round(w*.5),Math.round(h*.4)).data; let hs=0, lit=0;

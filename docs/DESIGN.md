@@ -957,6 +957,8 @@ Maps (one is drawn as the floor begins, from a bag per floor; a saved floor keep
   - or *Peristalsis*: 18× Crawler + 4× Shrieker + 2× Gnasher
   - or *Bile*: 8× Ichor Wretch + 3× Shade + 8× Skitterling
 - Wave 3 · *The Keeper Below*: 1× The Keeper Below + 10× Crawler + 4× Gnasher **(fixed)**
+- Wave 4 · *Hunters in the gullet*: 8× Abyssal Stalker + 12× Crawler + 5× Shade + 3× Gnasher
+- Wave 5 · *A weight in the gullet*: 2× Trench Behemoth + 14× Skitterling + 7× Abyssal Stalker + 5× Ichor Wretch
 
 ### 5. The Abyssal Heart
 
