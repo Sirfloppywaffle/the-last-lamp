@@ -1,0 +1,1 @@
+- **CodeRabbit is gone** (Criss, 28 Nov 2026: he won't use it, and plans a local model on the laptop instead; Claude; docs only). The AI docs stop telling sessions how to handle its comments; it never reviewed this repository anyway, which has too few stars for its free reviews.
