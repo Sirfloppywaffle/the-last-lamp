@@ -15,6 +15,7 @@ What the suite covers and how tests are written: `AGENTS.md` §7. This is only a
   - `npm test`: everything. It takes a while: run it in the background.
   - `node run.js --only <name>`: tests whose file name contains `<name>` (`--only map` runs `map` and `maps`). Static checks still run first.
   - `LL_MAPV=2 node run.js --only <name>`: the same on another map.
+  - `node run.js --shard 3/6`: one of CI's six slices (a CI failure names its slice). Static checks run only in slice 1.
   - `npm run shots`: just `devices`, which writes the device screenshots (the `shots` skill).
 - [ ] Results: `tests/.build/results.json`; screenshots under `tests/.build/shots/<test>/`.
 - [ ] **Known flake:** `winch.test.js` fails about 1 run in 3 on `main` too. Rerun it alone (`node run.js --only winch`) before blaming your change; if it passes alone, say so in the PR.
