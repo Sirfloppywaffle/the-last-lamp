@@ -2,6 +2,8 @@
 //   npm run sim                               100 runs of each kit the bot can play
 //   npm run sim -- --runs 300 --kits whaler   more runs, one kit
 //   npm run sim -- --depth 2 --workers 6      a deeper descent; more browser pages at once
+//   npm run sim -- --save before              keep this batch as .build/sim/before.json
+//   npm run sim -- --compare before           (after a change) a table of what moved, the same seeds before and after
 // Writes tests/.build/sim/report.md (read it) and runs.json (every run, for your own sums).
 //
 // What it plays: each floor's waves, as the game runs them (update() in steps of 0.05 s, nothing drawn). Between waves the bot
@@ -60,31 +62,37 @@ function playRun({kit,seed,depth}){
         }
       }
       if(!best||best.v<.05)break;
-      T.setSel({kind:'ward',type:best.ty}); T.tryPlace(best.c,best.r); T.setSel(null);
+      const e0=run.ess; T.setSel({kind:'ward',type:best.ty}); T.tryPlace(best.c,best.r); T.setSel(null); fl.spent+=Math.max(0,e0-run.ess);
       fl.built[best.ty]=(fl.built[best.ty]||0)+1;
     }
     /* what is left goes into the strongest damage ward's first branch it can still take */
     for(let k=0;k<6;k++){const w=T.F.towers.filter(t=>t.kind==='ward'&&VALUE[t.type]).sort((a,b)=>(b.invested||0)-(a.invested||0))[0]; if(!w)break;
       let bought=false; const tree=T.treeOf(w.type)||[];
-      for(let bi=0;bi<tree.length&&!bought;bi++){const s=T.branchState(w,bi); if(!s.max&&!s.lock&&s.cost<=T.run.ess){const e0=T.run.ess; T.buyBranch(w,bi); bought=T.run.ess<e0; if(bought)fl.branches++;}}
+      for(let bi=0;bi<tree.length&&!bought;bi++){const s=T.branchState(w,bi); if(!s.max&&!s.lock&&s.cost<=T.run.ess){const e0=T.run.ess; T.buyBranch(w,bi); bought=T.run.ess<e0; if(bought){fl.branches++; fl.spent+=e0-T.run.ess;}}}
       if(!bought)break;}
   }
   for(let guard=0;guard<40;guard++){
     const F=T.F, run=T.run;
-    const fl={floor:run.floor,name:F.def.name,elite:!!F.elite,omen:F.omen||null,ess0:run.ess,oil0:run.oil,oilMax:run.oilMax,waves:[],built:{},branches:0,leak:{},kill:{}};
+    const fl={floor:run.floor,name:F.def.name,entries:F.nRoots,elite:!!F.elite,omen:F.omen||null,ess0:run.ess,oil0:run.oil,oilMax:run.oilMax,
+      waves:[],built:{},branches:0,spent:0,earned:0,leak:{},kill:{}};
     out.floors.push(fl);
     let dead=false;
     while(true){
-      if(F.phase==='build'){bot(fl); T.startWave(); const w={n:F.wave,oil0:run.oil,leaked:0,killed:0,t:0}; fl.waves.push(w);
-        const seen=new Map();
+      if(F.phase==='build'){bot(fl); T.startWave();
+        /* what came (every creature, the health it came with) and what the wave paid: essence in, less the half of what was built
+           that a cleared floor hands back (that is salvage, not earnings) */
+        const w={n:F.wave,oil0:run.oil,ess0:run.ess,leaked:0,killed:0,t:0,spawned:0,hp:0,types:{}}; fl.waves.push(w);
+        const inv=F.towers.reduce((s,t)=>s+(t.kind==='ward'?t.invested||0:0),0);
+        const seen=new Map(), met=new Set();
         for(let i=0;i<20*600;i++){
           T.update(.05); w.t+=.05;
-          for(const e of F.foes)if(!seen.has(e))seen.set(e,e);
+          for(const e of F.foes)if(!seen.has(e)&&!met.has(e)){seen.set(e,e); met.add(e); w.spawned++; w.hp+=e.max||e.hp||0; w.types[e.type]=(w.types[e.type]||0)+1;}
           for(const e of seen.keys()){if(!e.dead)continue; seen.delete(e); const P=F.paths[e.gate]||F.paths[0], leak=e.d>=P.len-.45&&e.hp>0;
             if(leak){w.leaked++; fl.leak[e.type]=(fl.leak[e.type]||0)+1;} else {w.killed++; fl.kill[e.type]=(fl.kill[e.type]||0)+1;}}
           if(F.phase!=='wave'||T.F!==F)break;
         }
-        w.oil1=run.oil; w.t=+w.t.toFixed(1);
+        w.oil1=run.oil; w.t=+w.t.toFixed(1); w.hp=Math.round(w.hp);
+        w.earned=run.ess-w.ess0-(F.phase==='cleared'&&run.floor<T.FLOORS.length-1?Math.floor(inv*.5):0); fl.earned+=w.earned;
         if(F.phase==='wave'){out.result='stuck'; dead=true; break;}
         continue;}
       if(F.phase==='over'){dead=true; out.taker=F.taker||null; break;}
@@ -115,6 +123,18 @@ function report(runs,secs){
   L.push('## Runs','','| Kit | Runs | Won | Died on floor 1 · 2 · 3 · 4 · 5 | Stuck |','|---|---|---|---|---|');
   for(const k of kits){const R=runs.filter(r=>r.kit===k), d=[0,0,0,0,0]; for(const r of R)if(r.result==='lost')d[Math.min(4,r.endFloor)]++;
     L.push(`| ${k} | ${R.length} | ${pct(R.filter(r=>r.result==='won').length/R.length)} | ${d.map(x=>pct(x/R.length)).join(' · ')} | ${R.filter(r=>r.result==='stuck'||/odd/.test(r.result)).length} |`);}
+  /* the difficulty curve: what each floor sends, whoever plays it (every kit's floors together; a wave the run died in counts
+     only what came before the lamp went out) */
+  L.push('','## The difficulty curve','','What each floor sends, averaged over every run that played it: its waves and entrances, the creatures and the health they bring (the floor’s whole, and its heaviest wave), and the kinds met there for the first time on the stair.','',
+    '| Floor | Waves | Entrances | Creatures | Health | Heaviest wave | Health per wave | First seen here |','|---|---|---|---|---|---|---|---|');
+  const before=new Set();
+  for(let f=0;f<nF;f++){
+    const F=runs.map(r=>r.floors[f]).filter(x=>x&&x.waves.length&&x.waves.every(w=>w.spawned!==undefined)); if(!F.length)continue;
+    const full=F.filter((x,i)=>{const r=runs.find(r=>r.floors[f]===x); return r.floors.length>f+1||r.result==='won';}), G=full.length?full:F;
+    const types=new Set(); for(const x of G)for(const w of x.waves)for(const t in w.types)types.add(t);
+    const fresh=[...types].filter(t=>!before.has(t)); for(const t of types)before.add(t);
+    const hp=avg(G.map(x=>x.waves.reduce((s,w)=>s+w.hp,0))), heavy=avg(G.map(x=>Math.max(...x.waves.map(w=>w.hp))));
+    L.push(`| ${f+1} ${G[0].name} | ${f1(avg(G.map(x=>x.waves.length)))} | ${f1(avg(G.map(x=>x.entries||1)))} | ${Math.round(avg(G.map(x=>x.waves.reduce((s,w)=>s+w.spawned,0))))} | ${Math.round(hp)} | ${Math.round(heavy)} | ${Math.round(hp/avg(G.map(x=>x.waves.length)))} | ${fresh.join(', ')||'none'} |`);}
   L.push('','## Floors','','Of the runs that reached each floor: how many cleared it, the oil it cost (of the lamp’s 20), and the wave that cost the most.','',
     '| Floor | Kit | Reached | Cleared | Oil lost (avg) | Worst wave (avg oil) | Leaked most |','|---|---|---|---|---|---|---|');
   for(let f=0;f<nF;f++)for(const k of kits){
@@ -125,6 +145,11 @@ function report(runs,secs){
     const worst=byW.indexOf(Math.max(...byW)), lk={}; for(const x of F)for(const t in x.leak)lk[t]=(lk[t]||0)+x.leak[t];
     const top=Object.entries(lk).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([t,n])=>t+' '+f1(n/F.length)).join(', ')||'nothing';
     L.push(`| ${f+1} ${F[0].name} | ${k} | ${pct(F.length/R.length)} | ${pct(cleared.length/F.length)} | ${f1(avg(F.map(lost)))} | ${worst+1} (${f1(byW[worst])}) | ${top} |`);}
+  /* earnings: what each floor pays (bounties, the breaks between waves, tithes), not counting the salvage of what was built */
+  L.push('','## Earnings','','Essence each floor pays the bot, per kit (bounties, the break between waves, tithes; not the salvage a cleared floor hands back), and what it arrives with.','',
+    '| Floor | '+kits.join(' | ')+' |','|---|'+kits.map(()=>'---|').join(''));
+  for(let f=0;f<nF;f++){const cells=kits.map(k=>{const F=runs.filter(r=>r.kit===k).map(r=>r.floors[f]).filter(x=>x&&x.earned!==undefined); return F.length?`${Math.round(avg(F.map(x=>x.earned)))} (arrives with ${Math.round(avg(F.map(x=>x.ess0)))})`:'–';});
+    const nm=(runs.find(r=>r.floors[f])||{floors:[]}).floors[f]; L.push(`| ${f+1} ${nm?nm.name:''} | ${cells.join(' | ')} |`);}
   L.push('','## What put the lamp out','','| Creature | Runs |','|---|---|');
   const tk={}; for(const r of runs)if(r.result==='lost')tk[r.taker||'?']=(tk[r.taker||'?']||0)+1;
   for(const [t,n] of Object.entries(tk).sort((a,b)=>b[1]-a[1]))L.push(`| ${t} | ${n} (${pct(n/runs.length)}) |`);
@@ -132,6 +157,23 @@ function report(runs,secs){
   for(const k of kits){const F=runs.filter(r=>r.kit===k).flatMap(r=>r.floors), b={}; for(const x of F)for(const t in x.built)b[t]=(b[t]||0)+x.built[t];
     L.push(`| ${k} | ${Object.entries(b).sort((a,c)=>c[1]-a[1]).map(([t,n])=>t+' '+f1(n/F.length)).join(', ')} | ${f1(avg(F.map(x=>x.branches)))} |`);}
   return L.join('\n')+'\n';
+}
+/* before and after: the same seeds, kit by kit and floor by floor; only what moved by more than chance would (a few points) is
+   worth a second look, so run enough seeds (100 or more) */
+function compare(old,runs,name){
+  const L=['## Compared with `'+name+'`','','The same seeds before and after. Won and cleared are shares of runs; oil is the average a floor cost.',''];
+  const kits=[...new Set(runs.map(r=>r.kit))].filter(k=>old.some(r=>r.kit===k)), nF=Math.max(...runs.map(r=>r.floors.length));
+  const sgn=(a,b,p)=>{const d=b-a; return (p?pct(a):f1(a))+' → '+(p?pct(b):f1(b))+(Math.abs(d)>=(p?.05:.5)?' **'+(d>0?'+':'')+(p?(100*d).toFixed(0)+' pts':f1(d))+'**':'');};
+  L.push('| Kit | Won | Reached floor 5 |','|---|---|---|');
+  for(const k of kits){const A=old.filter(r=>r.kit===k), B=runs.filter(r=>r.kit===k), w=R=>R.filter(r=>r.result==='won').length/R.length, r5=R=>R.filter(r=>r.floors.length>=5).length/R.length;
+    L.push(`| ${k} | ${sgn(w(A),w(B),1)} | ${sgn(r5(A),r5(B),1)} |`);}
+  L.push('','| Floor | Kit | Cleared | Oil lost |','|---|---|---|---|');
+  const lost=x=>x.waves.reduce((s,w)=>s+Math.max(0,w.oil0-w.oil1),0);
+  for(let f=0;f<nF;f++)for(const k of kits){
+    const side=R=>{const F=R.map(r=>r.floors[f]).filter(Boolean); return {cl:F.length?R.filter(r=>r.floors[f]&&(r.floors.length>f+1||r.result==='won')).length/F.length:0,oil:avg(F.map(lost)),name:F[0]&&F[0].name};};
+    const a=side(old.filter(r=>r.kit===k)), b=side(runs.filter(r=>r.kit===k)); if(!a.name&&!b.name)continue;
+    L.push(`| ${f+1} ${b.name||a.name} | ${k} | ${sgn(a.cl,b.cl,1)} | ${sgn(a.oil,b.oil,0)} |`);}
+  return L.join('\n')+'\n\n';
 }
 
 (async()=>{
@@ -150,7 +192,13 @@ function report(runs,secs){
   const secs=(Date.now()-t0)/1000;
   runs.sort((a,b)=>a.kit<b.kit?-1:a.kit>b.kit?1:a.seed-b.seed);
   fs.writeFileSync(path.join(OUT,'runs.json'),JSON.stringify(runs));
-  const md=report(runs,secs); fs.writeFileSync(path.join(OUT,'report.md'),md);
+  const SAVE=arg('--save',null), CMP=arg('--compare',null);
+  if(SAVE)fs.writeFileSync(path.join(OUT,SAVE+'.json'),JSON.stringify(runs));
+  let md=report(runs,secs);
+  if(CMP){const f=path.join(OUT,CMP+'.json');
+    if(fs.existsSync(f)){const parts=md.split('\n## Runs'); md=parts[0]+'\n'+compare(JSON.parse(fs.readFileSync(f,'utf8')),runs,CMP)+'## Runs'+parts.slice(1).join('\n## Runs');}
+    else console.log('no '+f+' to compare with: run with --save '+CMP+' first');}
+  fs.writeFileSync(path.join(OUT,'report.md'),md);
   console.log(md);
   const bad=runs.filter(r=>/error|stuck|odd/.test(r.result));
   if(bad.length)console.log(bad.length+' runs did not finish cleanly, e.g. '+JSON.stringify(bad.slice(0,3).map(r=>[r.kit,r.seed,r.result,r.endFloor,r.endWave])));
