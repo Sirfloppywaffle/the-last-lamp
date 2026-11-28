@@ -1,0 +1,1 @@
+- **Speed tests mean the same on every machine** (Criss, 28 Nov 2026: fix the speed tests; Claude; tests only). The frame-time budgets in `loops` and `town` slow the CPU by ×4 scaled to the machine's speed against CI's (`tests/speed.js`), so a laptop on battery no longer fails them; `cast` times its card in the page, as `smothering` does (#196).

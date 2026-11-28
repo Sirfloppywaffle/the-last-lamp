@@ -3,7 +3,9 @@
 // (a laptop on battery) slowed four times is slower than that phone, and failed tests the game passes. So the slow-down is scaled by
 // this machine's speed against the runner's: a fixed piece of work (the best of five) is timed, and the rate is 4 x the runner's time
 // over this machine's, kept between 1 and 8. run.js measures it once and passes it to every test as LL_CPU_RATE.
-const REF_MS=0; // the runner's time for bench(), from CI's log (the "CPU slow-down" line); 0: not yet known, slow down 4 times
+/* the runner's time for bench(), from CI's log (the "CPU slow-down" line at the top of each slice): 16.2 to 20.5 ms on ubuntu-24.04,
+   one busy runner 31.7 (28 Nov 2026, #196); the typical one is the reference. 0 would mean "not known": slow down 4 times */
+const REF_MS=16.5;
 function bench(){
   let best=Infinity;
   for(let k=0;k<5;k++){
