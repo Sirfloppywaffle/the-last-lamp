@@ -72,6 +72,7 @@ button:focus-visible{outline:2px solid var(--tallow);outline-offset:2px}
 #board{display:block;touch-action:none;border-radius:6px;box-shadow:0 0 0 1px var(--seam)}
 .preview{position:absolute;left:50%;top:6px;transform:translateX(-50%);width:max-content;justify-content:center;z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;max-width:min(70%,560px);padding:4px 9px;border-radius:6px;background:var(--veil);pointer-events:none}
 .preview.low{top:auto;bottom:6px}
+#app:not(.side) .preview{max-width:min(calc(100% - 12px),560px)}
 .preview .pl{font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ash)}
 .preview .pv-n{font-size:.74rem;font-style:italic;color:var(--tallow)}
 .preview .pv-herald{font-family:var(--f-display);font-size:.86rem;color:var(--wound);letter-spacing:.02em}
@@ -1007,7 +1008,7 @@ const pick=a=>a[Math.floor(RNG()*a.length)];
 const dst=(ax,ay,bx,by)=>Math.hypot(ax-bx,ay-by);
 const TAU=Math.PI*2;
 /* shown on the title screen, so it's always clear which build is being played (bump it with each release) */
-const GAME_VERSION='20.3.0';
+const GAME_VERSION='20.3.1';
 const IS_IPHONE=/iPhone|iPod/.test(navigator.userAgent);
 const reduceMotion=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 const PAL={tallow:'#EDB45A',brine:'#6AA99F',mad:'#A97CE2',wound:'#DA5A4B',bone:'#E4DDCC'};
@@ -12257,6 +12258,9 @@ function banner(title,cls,sub){
 }
 function hint(txt,ms){
   const h=$('#hint'); h.textContent=txt; h.classList.add('show'); hintMs=ms||1800;
+  /* with room under the board (a folded Fold), the hint sits there, as low as it goes, not over the tiles it asks you to tap */
+  const room=$('#stage').getBoundingClientRect().bottom-cv.getBoundingClientRect().bottom, hh=h.offsetHeight;
+  h.style.bottom=room>=24?Math.max(4,Math.round((room-hh)/2))+'px':'';
   clearTimeout(hintTimer); if(!tipUp)hintTimer=setTimeout(()=>h.classList.remove('show'),hintMs);
 }
 /* while a tip is being read, a hint or a banner stays where it is and its clock does not run: playtesters read the tip first and
@@ -13209,6 +13213,10 @@ let previewKey='';
 function placePreview(){
   const el=$('#preview'); if(!el||!F||!F.paths)return;
   const b=cv.getBoundingClientRect(), sx=b.width/COLS, sy=b.height/ROWS, pad=Math.max(sx,sy)*.7;
+  /* on a tall, narrow screen (a folded Fold) the board is as wide as it can be and leaves room above it: the strip, at its
+     usual top, is already clear of the board and hides no rift, so it stays there (Criss, 28 Nov 2026). The floor's banner
+     sits just under that spot, so the strip is not moved further down into the room */
+  if(b.top-$('#stage').getBoundingClientRect().top>=el.offsetHeight+8){el.classList.remove('low'); return;}
   const hits=()=>{const r=el.getBoundingClientRect(); for(let i=0;i<F.nRoots;i++){const [x,y]=F.paths[i].start, px=b.left+x*sx, py=b.top+y*sy; if(px>r.left-pad&&px<r.right+pad&&py>r.top-pad&&py<r.bottom+pad)return true;} return false;};
   el.classList.remove('low');
   if(hits()){el.classList.add('low'); if(hits())el.classList.remove('low');}
