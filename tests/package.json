@@ -6,7 +6,8 @@
     "test": "node run.js",
     "check": "node check.js",
     "shots": "node run.js --only devices",
-    "design": "node gen-design.js"
+    "design": "node gen-design.js",
+    "sim": "node sim.js"
   },
   "devDependencies": {
     "playwright": "1.56.0"

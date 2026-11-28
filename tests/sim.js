@@ -1,0 +1,157 @@
+// The battle simulator: a bot plays whole runs of The Last Lamp at full speed, headless, and reports where the lamp loses oil.
+//   npm run sim                               100 runs of each kit the bot can play
+//   npm run sim -- --runs 300 --kits whaler   more runs, one kit
+//   npm run sim -- --depth 2 --workers 6      a deeper descent; more browser pages at once
+// Writes tests/.build/sim/report.md (read it) and runs.json (every run, for your own sums).
+//
+// What it plays: each floor's waves, as the game runs them (update() in steps of 0.05 s, nothing drawn). Between waves the bot
+// builds: it scores every lit tile for every ward it holds and buys the best value until the essence runs out (see bot() below).
+// After a floor it takes the gift (a relic first, else a ward) and goes straight down the stair.
+// What it does not play: rites (it never casts), horrors (it never binds), the doors of the fork (merchant, shrine, rest...),
+// descents, Saltmouth, patrons' offers, and the kit wards that need aiming or a plan (the Signal Mirror, Try-pot, Pylon, the
+// Bellringer's wires and forks). So it plays worse than Criss: read its numbers as "where a plain build struggles", compare kits,
+// floors and waves with each other, and compare a change against the run before it, not against a person.
+const {chromium}=require('playwright'), fs=require('fs'), path=require('path');
+const {build}=require('./hook');
+const args=process.argv.slice(2), arg=(k,d)=>args.includes(k)?args[args.indexOf(k)+1]:d;
+const RUNS=+arg('--runs',100), DEPTH=+arg('--depth',0), WORKERS=+arg('--workers',4), SEED0=+arg('--seed',1);
+const KITS=arg('--kits','lamplighter,whaler,galvanist,occultist').split(',');
+const OUT=path.join(__dirname,'.build','sim'); fs.mkdirSync(OUT,{recursive:true});
+
+/* ---- in the page: one whole run ---- */
+function playRun({kit,seed,depth}){
+  /* how much a tile of path in reach is worth, per essence, for each ward that harms. The Whaler's Tether Harpoon holds rather
+     than kills, so its kit leans on the Whaling Gun */
+  const T=__t, VALUE=Object.assign({harpoon:1,censer:1.25,coil:1.35,lance:1.5,chime:1.1,effigy:.55},kit==='whaler'?{harpoon:.45,lance:2.2}:{});
+  const PATH={salt:.35,trap:.5};
+  T.newRun(kit,depth,{seed}); T.setP(true);
+  const out={kit,seed,depth,floors:[],result:'lost',endFloor:0,endWave:0,taker:null};
+  const pts=()=>{const P=[]; for(const p of T.F.paths)for(let d=0;d<p.len;d+=.5){const q=T.posAt(p,d); P.push([q[0],q[1],d/p.len]);} return P;};
+  const rangeOf=ty=>{try{const st=T.wstat({type:ty,br:{},kind:'ward'}); return st.range||st.light||0;}catch(e){return 0;}};
+  /* the bot: buy the best value until nothing is worth it or the essence is gone */
+  function bot(fl){
+    const F=T.F, run=T.run, P=pts(), cols=T.COLS, rows=T.ROWS;
+    for(let k=0;k<40;k++){
+      let best=null;
+      for(const ty of run.wards){
+        /* the Whaler's Try-pot is built once, like a Tithe Bowl, where things die: its Blubber Lamps drink from it, not the lamp */
+        const isDmg=VALUE[ty]!==undefined, isPath=PATH[ty]!==undefined, isCandle=ty==='candle', isTithe=ty==='tithe'||ty==='trypot';
+        if(!isDmg&&!isPath&&!isCandle&&!isTithe)continue;
+        const price=T.wardCost(ty); if(price>run.ess)continue;
+        /* a free ward (the Occultist's Corpse Candle) is valued as if it cost 10, or the bot builds nothing else */
+        const cost=Math.max(10,price)*(isCandle&&kit==='whaler'?3:1);
+        if(ty==='tithe'&&(F.towers.some(t=>t.type==='tithe')||run.floor>2||F.wave>1))continue;
+        if(ty==='trypot'&&F.towers.some(t=>t.type==='trypot'))continue;
+        if(isCandle&&kit==='whaler'&&!F.towers.some(t=>t.type==='trypot'))continue;
+        const R=rangeOf(ty), it={kind:'ward',type:ty};
+        for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+          if(T.placeProblem(it,c,r)!=='')continue;
+          const x=c+.5, y=r+.5; let v=0;
+          if(isDmg||isTithe){let cov=0, late=0; for(const q of P){const dd=Math.hypot(q[0]-x,q[1]-y); if(dd<=R){cov++; late+=q[2];}} v=(cov+late*.5)*(ty==='trypot'?2:isTithe?.4:VALUE[ty])/cost;}
+          else if(isPath){const q=P.find(q=>Math.floor(q[0])===c&&Math.floor(q[1])===r); v=q?(.6+q[2])*PATH[ty]*6/cost:0;
+            if(F.towers.filter(t=>t.type===ty).length>=4)v*=.3;}
+          else if(isCandle){/* light opens tiles beside the path to build on, and on the path it unveils Shades and slows */
+            let gain=0; for(let rr=Math.max(0,r-4);rr<Math.min(rows,r+5);rr++)for(let cc=Math.max(0,c-4);cc<Math.min(cols,c+5);cc++){
+              if(Math.hypot(cc-c,rr-r)>R||T.buildLit(cc,rr))continue; if(P.some(q=>Math.hypot(q[0]-cc-.5,q[1]-rr-.5)<2.2))gain++;}
+            const lit=F.towers.filter(t=>t.type==='candle').length;
+            let cov=0; for(const q of P)if(Math.hypot(q[0]-x,q[1]-y)<=R)cov++;
+            v=(gain*.9+cov*.3/(1+lit*.5))/cost;}
+          if(v>0&&(!best||v>best.v))best={v,ty,c,r};
+        }
+      }
+      if(!best||best.v<.05)break;
+      T.setSel({kind:'ward',type:best.ty}); T.tryPlace(best.c,best.r); T.setSel(null);
+      fl.built[best.ty]=(fl.built[best.ty]||0)+1;
+    }
+    /* what is left goes into the strongest damage ward's first branch it can still take */
+    for(let k=0;k<6;k++){const w=T.F.towers.filter(t=>t.kind==='ward'&&VALUE[t.type]).sort((a,b)=>(b.invested||0)-(a.invested||0))[0]; if(!w)break;
+      let bought=false; const tree=T.treeOf(w.type)||[];
+      for(let bi=0;bi<tree.length&&!bought;bi++){const s=T.branchState(w,bi); if(!s.max&&!s.lock&&s.cost<=T.run.ess){const e0=T.run.ess; T.buyBranch(w,bi); bought=T.run.ess<e0; if(bought)fl.branches++;}}
+      if(!bought)break;}
+  }
+  for(let guard=0;guard<40;guard++){
+    const F=T.F, run=T.run;
+    const fl={floor:run.floor,name:F.def.name,elite:!!F.elite,omen:F.omen||null,ess0:run.ess,oil0:run.oil,oilMax:run.oilMax,waves:[],built:{},branches:0,leak:{},kill:{}};
+    out.floors.push(fl);
+    let dead=false;
+    while(true){
+      if(F.phase==='build'){bot(fl); T.startWave(); const w={n:F.wave,oil0:run.oil,leaked:0,killed:0,t:0}; fl.waves.push(w);
+        const seen=new Map();
+        for(let i=0;i<20*600;i++){
+          T.update(.05); w.t+=.05;
+          for(const e of F.foes)if(!seen.has(e))seen.set(e,e);
+          for(const e of seen.keys()){if(!e.dead)continue; seen.delete(e); const P=F.paths[e.gate]||F.paths[0], leak=e.d>=P.len-.45&&e.hp>0;
+            if(leak){w.leaked++; fl.leak[e.type]=(fl.leak[e.type]||0)+1;} else {w.killed++; fl.kill[e.type]=(fl.kill[e.type]||0)+1;}}
+          if(F.phase!=='wave'||T.F!==F)break;
+        }
+        w.oil1=run.oil; w.t=+w.t.toFixed(1);
+        if(F.phase==='wave'){out.result='stuck'; dead=true; break;}
+        continue;}
+      if(F.phase==='over'){dead=true; out.taker=F.taker||null; break;}
+      if(F.phase==='cleared'||F.phase==='won'||F.phase==='draft')break;
+      out.result='odd phase '+F.phase; dead=true; break;
+    }
+    fl.oil1=run.oil; fl.ess1=run.ess;
+    out.endFloor=run.floor; out.endWave=F.wave;
+    if(dead){if(out.result==='lost'&&F.phase!=='over')out.result='stuck'; break;}
+    if(run.floor>=T.FLOORS.length-1){out.result='won'; break;}
+    /* the gift: a relic first, else a ward; then straight down */
+    try{const opts=T.draftOptions(3,F.elite)||[]; const o=opts.find(o=>o.kind==='relic')||opts.find(o=>o.kind==='ward');
+      if(o&&o.kind==='relic'){T.addRelic(o.key); fl.gift='relic:'+o.key;} else if(o){run.wards.push(o.key); fl.gift='ward:'+o.key;}}catch(e){fl.gift='error';}
+    document.getElementById('modal').hidden=true; F.blocking=null;
+    run.floor++; T.beginFloor(null); T.setP(true);
+  }
+  out.relics=T.run.relics.slice(); out.wards=T.run.wards.slice();
+  return out;
+}
+
+/* ---- the report ---- */
+const pct=x=>(100*x).toFixed(0)+'%', avg=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:0, f1=x=>(+x).toFixed(1);
+function report(runs,secs){
+  const L=[];
+  L.push('# Battle simulator','',`${runs.length} runs · depth ${DEPTH} · seeds ${SEED0} to ${SEED0+RUNS-1} · ${secs.toFixed(0)} s · ${new Date().toISOString().slice(0,16).replace('T',' ')} UTC`,'',
+    'The bot builds by a fixed rule, never casts a rite, binds nothing and skips the fork’s doors: compare these numbers with each other and with the run before a change, not with a person. See `tests/sim.js`.','');
+  const kits=[...new Set(runs.map(r=>r.kit))], nF=Math.max(...runs.map(r=>r.floors.length));
+  L.push('## Runs','','| Kit | Runs | Won | Died on floor 1 · 2 · 3 · 4 · 5 | Stuck |','|---|---|---|---|---|');
+  for(const k of kits){const R=runs.filter(r=>r.kit===k), d=[0,0,0,0,0]; for(const r of R)if(r.result==='lost')d[Math.min(4,r.endFloor)]++;
+    L.push(`| ${k} | ${R.length} | ${pct(R.filter(r=>r.result==='won').length/R.length)} | ${d.map(x=>pct(x/R.length)).join(' · ')} | ${R.filter(r=>r.result==='stuck'||/odd/.test(r.result)).length} |`);}
+  L.push('','## Floors','','Of the runs that reached each floor: how many cleared it, the oil it cost (of the lamp’s 20), and the wave that cost the most.','',
+    '| Floor | Kit | Reached | Cleared | Oil lost (avg) | Worst wave (avg oil) | Leaked most |','|---|---|---|---|---|---|---|');
+  for(let f=0;f<nF;f++)for(const k of kits){
+    const F=runs.filter(r=>r.kit===k).map(r=>r.floors[f]).filter(Boolean); if(!F.length)continue;
+    const R=runs.filter(r=>r.kit===k), cleared=R.filter(r=>r.floors[f]&&(r.floors.length>f+1||r.result==='won'));
+    const lost=x=>x.waves.reduce((s,w)=>s+Math.max(0,w.oil0-w.oil1),0);
+    const nw=Math.max(...F.map(x=>x.waves.length)), byW=[]; for(let w=0;w<nw;w++)byW.push(avg(F.map(x=>x.waves[w]?Math.max(0,x.waves[w].oil0-x.waves[w].oil1):0)));
+    const worst=byW.indexOf(Math.max(...byW)), lk={}; for(const x of F)for(const t in x.leak)lk[t]=(lk[t]||0)+x.leak[t];
+    const top=Object.entries(lk).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([t,n])=>t+' '+f1(n/F.length)).join(', ')||'nothing';
+    L.push(`| ${f+1} ${F[0].name} | ${k} | ${pct(F.length/R.length)} | ${pct(cleared.length/F.length)} | ${f1(avg(F.map(lost)))} | ${worst+1} (${f1(byW[worst])}) | ${top} |`);}
+  L.push('','## What put the lamp out','','| Creature | Runs |','|---|---|');
+  const tk={}; for(const r of runs)if(r.result==='lost')tk[r.taker||'?']=(tk[r.taker||'?']||0)+1;
+  for(const [t,n] of Object.entries(tk).sort((a,b)=>b[1]-a[1]))L.push(`| ${t} | ${n} (${pct(n/runs.length)}) |`);
+  L.push('','## What the bot built (per floor played)','','| Kit | '+'Wards built'+' | Branches |','|---|---|---|');
+  for(const k of kits){const F=runs.filter(r=>r.kit===k).flatMap(r=>r.floors), b={}; for(const x of F)for(const t in x.built)b[t]=(b[t]||0)+x.built[t];
+    L.push(`| ${k} | ${Object.entries(b).sort((a,c)=>c[1]-a[1]).map(([t,n])=>t+' '+f1(n/F.length)).join(', ')} | ${f1(avg(F.map(x=>x.branches)))} |`);}
+  return L.join('\n')+'\n';
+}
+
+(async()=>{
+  const {hooked}=build();
+  const jobs=[]; for(const kit of KITS)for(let i=0;i<RUNS;i++)jobs.push({kit,seed:SEED0+i,depth:DEPTH});
+  const b=await chromium.launch(), runs=[], t0=Date.now(); let done=0;
+  const worker=async()=>{const ctx=await b.newContext({viewport:{width:412,height:860}}), p=await ctx.newPage();
+    p.on('pageerror',e=>console.log('PAGEERR',e.message));
+    await p.goto('file://'+hooked); await p.waitForTimeout(300);
+    while(jobs.length){const j=jobs.shift();
+      try{runs.push(await p.evaluate(playRun,j));}catch(e){runs.push({...j,result:'error: '+String(e.message||e).slice(0,120),floors:[],endFloor:0});}
+      if(++done%10===0||!jobs.length)process.stdout.write(`\r${done} runs, ${((Date.now()-t0)/1000).toFixed(0)} s   `);}
+    await ctx.close();};
+  await Promise.all(Array.from({length:Math.max(1,WORKERS)},worker));
+  await b.close(); console.log('');
+  const secs=(Date.now()-t0)/1000;
+  runs.sort((a,b)=>a.kit<b.kit?-1:a.kit>b.kit?1:a.seed-b.seed);
+  fs.writeFileSync(path.join(OUT,'runs.json'),JSON.stringify(runs));
+  const md=report(runs,secs); fs.writeFileSync(path.join(OUT,'report.md'),md);
+  console.log(md);
+  const bad=runs.filter(r=>/error|stuck|odd/.test(r.result));
+  if(bad.length)console.log(bad.length+' runs did not finish cleanly, e.g. '+JSON.stringify(bad.slice(0,3).map(r=>[r.kit,r.seed,r.result,r.endFloor,r.endWave])));
+})();
