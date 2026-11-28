@@ -44,6 +44,14 @@ if(kb>600)warnings.push(`index.html is ${kb} KB: consider whether something can 
   if(r.error||/Python was not found/.test(r.stdout+r.stderr))warnings.push(py+' not found: the ui-art block was not checked');
   else if(r.status!==0)problems.push('the ui-art block in index.html is out of date or edited by hand: run '+py+' tools/ui-art.py ('+(r.stdout+r.stderr).trim()+')');}
 
+// 9. history notes waiting in docs/changes/ (tools/changes.py folds them into docs/HISTORY.md): each is one bullet line
+{const dir=path.join(__dirname,'..','docs','changes');
+  for(const f of fs.existsSync(dir)?fs.readdirSync(dir):[]){
+    if(f==='README.md')continue;
+    if(!f.endsWith('.md')){problems.push('docs/changes/'+f+': a note is a .md file');continue;}
+    const t=fs.readFileSync(path.join(dir,f),'utf8');
+    if(/\r/.test(t)||!/^- \*\*[^\n]+\n?$/.test(t))problems.push('docs/changes/'+f+': a note is one line, starting "- **" (docs/changes/README.md)');}}
+
 for(const w of warnings)console.log('warn  '+w);
 if(problems.length){for(const p of problems)console.log('FAIL  '+p); process.exit(1);}
 console.log(`static checks ok (${scripts.length} script block, ${kb} KB)`);

@@ -15,7 +15,7 @@ The workflow is `expansion/EXPANSION3_RUNBOOK.md` §4; the rules are its §2 and
   - [ ] a `TIPS` entry (`where:'town'` for the town, shown by `townShowTip()`);
   - [ ] the `<li><b>Saltmouth.</b>…` line in `#rulesList` grows (a new `<li>` only for a big new system);
   - [ ] a Grimoire entry for any new creature, ward, rite, relic, kit or patron.
-- [ ] **HISTORY:** one line under `## Unreleased` in `docs/HISTORY.md`, in the shape of the lines already there.
+- [ ] **HISTORY:** a new file `docs/changes/<topic>.md`, one line in the shape of `docs/HISTORY.md`'s entries (`docs/changes/README.md`). Don't edit `docs/HISTORY.md` itself.
 - [ ] **`GAME_VERSION`** (top of the script in `index.html`) set to the version in the status table (`AGENTS.md` §3, Version numbers).
 - [ ] **`docs/CODEMAP.md`** (the code map, `AGENTS.md` §5): the Saltmouth row names every new function, table and field; **Storage keys** lists any new `ll-town` field.
 - [ ] **Runbook §1:** tick the status table (PR number, state, version). Fix anything else in the runbook the step proved wrong (§6).

@@ -77,7 +77,7 @@ Rules for reviewers:
   - **How it was tested**: commands run, sizes checked, what you looked at.
   - **Risks**: what might break, what you're unsure about.
   - **Balance changes**: list every changed number, old → new. If none, say "none".
-- Add a line to `docs/HISTORY.md` under **Unreleased**: **one to three sentences**, what changed for a player (or for the tools) and why, with the PR number. Every number, test and edge case belongs in the PR description, not here: each session reads the top of this file, so a long entry costs every session after it.
+- Add your history note as its own file, **`docs/changes/<topic>.md`** (the branch name without `claude/`), not to `docs/HISTORY.md`, so two PRs never clash on the same lines (`docs/changes/README.md`). It's one bullet line in the shape of the history's entries: **one to three sentences**, what changed for a player (or for the tools) and why, with the PR number. Every number, test and edge case belongs in the PR description, not here: sessions read these notes, so a long one costs every session after it. A release folds the notes into the history (`python tools/changes.py`).
 - Don't weaken or delete a test to make it pass. If behaviour changed on purpose, update the test **and say so in the PR**.
 
 ### Tasks for Jules
@@ -93,7 +93,7 @@ Rules for reviewers:
 ### Previews and releases
 - **Every pull request gets a playable preview** at `https://<owner>.github.io/the-last-lamp/pr-<number>/`. The `site` workflow posts the link on the PR and updates it on every push. Previews use their own save space (`window.LL_STORE_NS`) and show a "PREVIEW" badge, so Criss's real run is never touched. Mention anything he should try in the PR description.
 - `main` is live. A merge republishes `https://<owner>.github.io/the-last-lamp/` within a minute or two, and the PR's preview is removed.
-- Claude also mirrors each release to the claude.ai artifact (unless Criss has said to skip it; see the next line), bumps `GAME_VERSION` (shown on the title screen), and notes the version in `docs/HISTORY.md`.
+- Claude also mirrors each release to the claude.ai artifact (unless Criss has said to skip it; see the next line), bumps `GAME_VERSION` (shown on the title screen), and notes the version in `docs/HISTORY.md` (first `python tools/changes.py`, which folds the waiting notes from `docs/changes/` into its Unreleased list).
 - **Artifact mirroring is paused until Criss says otherwise.**
 
 ### Version numbers

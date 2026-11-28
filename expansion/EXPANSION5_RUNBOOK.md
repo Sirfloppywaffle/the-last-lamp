@@ -59,7 +59,7 @@ New pixel art comes in as Expansion 4 does it (`EXPANSION4_RUNBOOK.md` §3): mad
 
 Same as `EXPANSION3_RUNBOOK.md` §4, run from `tests/` (`cd tests && npm test`, `cd tests && npm run design`), with these changes:
 - branch `claude/prog-<topic>`; the shots branch is `claude/shots-prog-<topic>`;
-- HISTORY lines go under Unreleased and wait there for step 11's v21.0.0;
+- HISTORY notes are files in `docs/changes/` (`docs/changes/README.md`), not lines in `docs/HISTORY.md`, and wait there for step 11's v21.0.0;
 - use the `ship-step`, `shots`, `self-review`, `steward` and `town-patterns` skills;
 - **don't comment `/gemini`** unless Criss asks.
 
@@ -237,7 +237,7 @@ These come from design §2 to §4, and are only sketched here.
 **Build:** no new features.
 - Fix anything Criss reported on this expansion.
 - `GAME_VERSION = '21.0.0'`.
-- Move every Unreleased line in `docs/HISTORY.md` under `## v21.0.0 — Progression` with a one-line summary.
+- `python3 tools/changes.py` (folds `docs/changes/` into Unreleased), then move every Unreleased line in `docs/HISTORY.md` under `## v21.0.0 — Progression` with a one-line summary.
 - `npm run design` if any table changed; full `npm test`.
 - Update `AGENTS.md` (§4 gains the Ledger, mastery and Marks, Tonight's Stair and the Deeper Dark's cruelties).
 - Set this runbook's status to done.

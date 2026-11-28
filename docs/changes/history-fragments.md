@@ -1,0 +1,1 @@
+- **PRs no longer clash on the history** (Criss, 28 Nov 2026: stop the history conflicts; Claude; docs and tools only). Each PR's note is now its own file in `docs/changes/` instead of a line at the top of this file, which three PRs fought over on 28 Nov; `tools/changes.py` folds the notes in at a release, newest first, and `npm run check` keeps each to one line.
