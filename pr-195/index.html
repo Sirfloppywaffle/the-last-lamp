@@ -13214,11 +13214,10 @@ let previewKey='';
 function placePreview(){
   const el=$('#preview'); if(!el||!F||!F.paths)return;
   const b=cv.getBoundingClientRect(), sx=b.width/COLS, sy=b.height/ROWS, pad=Math.max(sx,sy)*.7;
-  /* on a tall, narrow screen (a folded Fold) the board is as wide as it can be and leaves room above it: the strip sits
-     there, centred in the gap, hiding no tile (Criss, 28 Nov 2026) */
-  const room=b.top-$('#stage').getBoundingClientRect().top, ph=el.offsetHeight, top=room>=ph+8?Math.round((room-ph)/2)+'px':'';
-  if(el.style.top!==top)el.style.top=top;
-  if(top){el.classList.remove('low'); return;}
+  /* on a tall, narrow screen (a folded Fold) the board is as wide as it can be and leaves room above it: the strip, at its
+     usual top, is already clear of the board and hides no rift, so it stays there (Criss, 28 Nov 2026). The floor's banner
+     sits just under that spot, so the strip is not moved further down into the room */
+  if(b.top-$('#stage').getBoundingClientRect().top>=el.offsetHeight+8){el.classList.remove('low'); return;}
   const hits=()=>{const r=el.getBoundingClientRect(); for(let i=0;i<F.nRoots;i++){const [x,y]=F.paths[i].start, px=b.left+x*sx, py=b.top+y*sy; if(px>r.left-pad&&px<r.right+pad&&py>r.top-pad&&py<r.bottom+pad)return true;} return false;};
   el.classList.remove('low');
   if(hits()){el.classList.add('low'); if(hits())el.classList.remove('low');}
