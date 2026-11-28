@@ -6,7 +6,7 @@ const {chromium}=require('playwright');
 const fails=[]; const ok=(c,m,d)=>{if(!c)fails.push(m+(d!==undefined?' '+JSON.stringify(d):''));};
 (async()=>{
   const b=await chromium.launch();
-  for(const [nm,w,h] of [['fold-closed',412,860],['fold-open',832,694],['fold-closed-land',915,356],['android-small',360,560]]){
+  for(const [nm,w,h] of [['fold-closed',412,860],['fold-open',832,694],['fold-closed-land',915,356],['android-small',360,560],['fold-app',411,960]]){
     const ctx=await b.newContext({viewport:{width:w,height:h},hasTouch:true}); const p=await ctx.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
     await p.goto('file://'+process.env.LL_RAW); await p.waitForTimeout(500);
     const dark=await p.evaluate(()=>({strike:!document.querySelector('#titleStrike').hidden,menu:!document.querySelector('#title .title-inner').hidden,lit:false}));

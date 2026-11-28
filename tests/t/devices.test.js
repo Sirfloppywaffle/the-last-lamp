@@ -4,6 +4,9 @@ const DEV=[
   ['fold-open',832,694,2.6,{}],['fold-open-rot',750,776,2.6,{}],['fold-closed',412,860,2.6,{}],['fold-closed-land',915,356,2.6,{}],
   ['ip-se',375,553,2,{}],['ip-se-land',667,325,2,{}],['ip15',393,659,3,{}],['ip15-land',852,342,3,{top:0,bottom:21,left:59,right:59}],['ipmax-land',932,382,3,{top:0,bottom:21,left:59,right:59}],
   ['android-small',360,560,3,{}],['android-land',740,330,3,{}],['ipad-land',1024,700,2,{}],['ipad-port',768,950,2,{}],['desktop',1440,820,1,{}],
+  /* the game installed on Criss's Fold 7, cover screen: no browser bars, edge to edge, the status bar and camera in the top
+     39 px (measured on the phone over USB, 28 Nov 2026). fold-closed above is the same screen in a Chrome tab */
+  ['fold-app',411,960,2.625,{top:39}],
 ];
 /* LL_PART=k/n (set by run.js --shard): only every n-th screen, starting at the k-th; part 1 also does the rotate check */
 const [PK,PN]=(process.env.LL_PART||'1/1').split('/').map(Number);
