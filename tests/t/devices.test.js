@@ -5,9 +5,11 @@ const DEV=[
   ['ip-se',375,553,2,{}],['ip-se-land',667,325,2,{}],['ip15',393,659,3,{}],['ip15-land',852,342,3,{top:0,bottom:21,left:59,right:59}],['ipmax-land',932,382,3,{top:0,bottom:21,left:59,right:59}],
   ['android-small',360,560,3,{}],['android-land',740,330,3,{}],['ipad-land',1024,700,2,{}],['ipad-port',768,950,2,{}],['desktop',1440,820,1,{}],
 ];
+/* LL_PART=k/n (set by run.js --shard): only every n-th screen, starting at the k-th; part 1 also does the rotate check */
+const [PK,PN]=(process.env.LL_PART||'1/1').split('/').map(Number);
 (async()=>{
   const b=await chromium.launch(); let bad=0;
-  for(const [nm,w,h,dpr,ins] of DEV){
+  for(const [nm,w,h,dpr,ins] of DEV.filter((_,i)=>i%PN===PK-1)){
     const ctx=await b.newContext({viewport:{width:w,height:h},deviceScaleFactor:dpr,hasTouch:true,isMobile:dpr>1});
     const p=await ctx.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
     const cdp=await ctx.newCDPSession(p);
@@ -706,6 +708,7 @@ const DEV=[
     console.log((ok?'OK  ':'BAD ')+nm.padEnd(17),'side',c.side,'tile',c.tile,'boardMoved',moved,'barMoved',cmdMoved,'over',c.over,'unsafe',c.offs,'hint',c.hint,errs.length?errs:'');
     await ctx.close();
   }
+  if(PK!==1){console.log('BAD COUNT',bad); if(bad)process.exitCode=1; await b.close(); return;}
   // rotate mid-placement: portrait -> landscape -> portrait
   const ctx=await b.newContext({viewport:{width:393,height:659},deviceScaleFactor:3,hasTouch:true,isMobile:true});
   const p=await ctx.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));

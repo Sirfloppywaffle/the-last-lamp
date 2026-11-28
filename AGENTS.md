@@ -194,11 +194,12 @@ npx playwright install chromium   # first time (add --with-deps on a bare Linux 
 npm test                          # everything: syntax/lint checks, UI flows, mechanics, roguelike walkthrough, map, touch, 14 device sizes
 npm run check                     # fast: syntax + lint rules only (no browser)
 node run.js --only <name>         # just the tests whose file name contains <name>
+node run.js --shard 2/6           # one of 6 balanced slices, as CI runs them
 ```
 
 In Claude's cloud container, skip both install lines: Playwright and Chromium are preinstalled, and the pinned install breaks the launch (`.claude/skills/test-setup/SKILL.md`).
 
-- **CI runs `npm test` on every PR** (`.github/workflows/checks.yml`). A red check blocks the merge.
+- **CI runs the whole suite on every PR** (`.github/workflows/checks.yml`), cut into 6 slices that run side by side (about 4 min); the `test` check says whether all passed. A red check blocks the merge. Slices are balanced by `tests/timings.json`; when they drift apart, refresh it with `node run.js --save-timings` (a full run) and commit it. A test longer than a minute can be cut into parts: add it to `PARTS` in `run.js` and have it read `LL_PART` as `devices.test.js` does.
 - If a browser can't be installed in your environment, run `npm run check`, say so in the PR, and rely on CI for the rest.
 - On Windows, call Python as `python` (the `python3` there is only the Microsoft Store's stand-in); the tests and tools already do. The frame-time budgets in `loops` and `town` and the Copy button's width in `devices` depend on the machine and its fonts and can fail on a Windows laptop when CI passes; CI on Linux decides.
 - `tests/t/devices.test.js` checks 14 screen sizes. With a ward selected, it confirms that nothing overlaps the board, nothing shifts, and no control sits in a notch zone. If you add UI, extend it.
