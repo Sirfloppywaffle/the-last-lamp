@@ -220,18 +220,19 @@ const shots=process.argv[3]||'.';
   ok(teach.card&&/hold and drag/.test(teach.text)&&/Up either stair/.test(teach.text)&&teach.tip&&teach.rules&&teach.still,'the first visit shows a card; a TIPS entry and a rules line teach it',teach);
   ok(teach2.gone&&teach2.seen&&!again,'the card goes on click and does not come back',{teach2,again});
 
-  /* frame time on a folded Fold (412 × 860 at 2.625), the CPU slowed four times: Full and Lite */
-  const cdp=await ctx.newCDPSession(p);
+  /* frame time on a folded Fold (412 × 860 at 2.625), the CPU slowed four times (as CI's runner is; scaled to this machine by
+     speed.js): Full and Lite */
+  const cdp=await ctx.newCDPSession(p), rate=require('../speed').cpuRate();
   await p.evaluate(()=>{__t.townOpen(); const T=__t.TWN; T.p.x=__t.ax(12); T.p.y=__t.ay(13); T.cx=null; for(let i=0;i<20;i++)__t.townFrame(1/60);});
   const measure=async lite=>{await p.evaluate(v=>__t.setLite(v),lite);
-    await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});
+    await cdp.send('Emulation.setCPUThrottlingRate',{rate});
     const r=await p.evaluate(()=>{const T=__t.TWN, P=T.p, ms=[]; for(let i=0;i<10;i++)__t.townFrame(1/60);
       for(let i=0;i<180;i++){P.x=14+8*(.5+.5*Math.sin(i/30)); P.y=22; const t0=performance.now(); __t.townFrame(1/60); ms.push(performance.now()-t0);}
       ms.sort((a,b)=>a-b); return {avg:+(ms.reduce((a,b)=>a+b,0)/ms.length).toFixed(2), p95:+ms[Math.floor(ms.length*.95)].toFixed(2), max:+ms[ms.length-1].toFixed(2)};});
     await cdp.send('Emulation.setCPUThrottlingRate',{rate:1}); return r;};
   const full=await measure(false), lite=await measure(true);
   await p.evaluate(()=>__t.setLite(false));
-  console.log('frame time, folded Fold 412×860 @2.625, CPU ×4 slower: Full',JSON.stringify(full),'Lite',JSON.stringify(lite));
+  console.log('frame time, folded Fold 412×860 @2.625, CPU ×'+rate+' slower: Full',JSON.stringify(full),'Lite',JSON.stringify(lite));
   ok(full.p95<16,'Full stays well inside a 60 Hz frame on a folded Fold, CPU slowed four times',full);
   ok(lite.avg<=full.avg*1.05,'Lite is no heavier than Full',{full,lite});
 

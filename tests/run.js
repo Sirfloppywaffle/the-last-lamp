@@ -16,6 +16,10 @@ if(!shard||shard.startsWith('1/')){
 }
 
 const {hooked,raw}=build();
+/* the frame-time tests' CPU slow-down, scaled to this machine (speed.js) */
+const {bench,rateFor,REF_MS}=require('./speed');
+const benchMs=bench(), cpuRate=process.env.LL_CPU_RATE||String(rateFor(benchMs));
+console.log(`CPU slow-down for frame times: x${cpuRate} (bench ${benchMs.toFixed(2)} ms here, ${REF_MS} ms on CI)`);
 const shotsRoot=path.join(__dirname,'.build','shots'); fs.mkdirSync(shotsRoot,{recursive:true});
 let tests=fs.readdirSync(path.join(__dirname,'t')).filter(f=>f.endsWith('.test.js')).filter(f=>!only||f.includes(only)).sort()
   .map(f=>({f,name:f.replace('.test.js',''),part:null}));
@@ -41,7 +45,7 @@ for(const {f,name,part} of tests){
   const shots=path.join(shotsRoot,name); fs.mkdirSync(shots,{recursive:true});
   const s=Date.now(), label=name+(part?' '+part:'');
   const r=spawnSync(process.execPath,['-r',path.join(__dirname,'guard.js'),path.join(__dirname,'t',f),hooked,shots],
-    {cwd:shots,encoding:'utf8',env:{...process.env,LL_RAW:raw,...(part?{LL_PART:part}:{})},timeout:10*60*1000,maxBuffer:64*1024*1024});
+    {cwd:shots,encoding:'utf8',env:{...process.env,LL_RAW:raw,LL_CPU_RATE:cpuRate,...(part?{LL_PART:part}:{})},timeout:10*60*1000,maxBuffer:64*1024*1024});
   const out=(r.stdout||'')+(r.stderr||'');
   const bad=out.split('\n').filter(l=>/^(FAIL|PAGEERR|CONSOLEERR)\b/.test(l.trim()));
   const pass=r.status===0&&!bad.length;
