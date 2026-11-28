@@ -4,6 +4,9 @@ const DEV=[
   ['fold-open',832,694,2.6,{}],['fold-open-rot',750,776,2.6,{}],['fold-closed',412,860,2.6,{}],['fold-closed-land',915,356,2.6,{}],
   ['ip-se',375,553,2,{}],['ip-se-land',667,325,2,{}],['ip15',393,659,3,{}],['ip15-land',852,342,3,{top:0,bottom:21,left:59,right:59}],['ipmax-land',932,382,3,{top:0,bottom:21,left:59,right:59}],
   ['android-small',360,560,3,{}],['android-land',740,330,3,{}],['ipad-land',1024,700,2,{}],['ipad-port',768,950,2,{}],['desktop',1440,820,1,{}],
+  /* the game installed on Criss's Fold 7, cover screen: no browser bars, edge to edge, the status bar and camera in the top
+     39 px (measured on the phone over USB, 28 Nov 2026). fold-closed above is the same screen in a Chrome tab */
+  ['fold-app',411,960,2.625,{top:39}],
 ];
 /* LL_PART=k/n (set by run.js --shard): only every n-th screen, starting at the k-th; part 1 also does the rotate check */
 const [PK,PN]=(process.env.LL_PART||'1/1').split('/').map(Number);
@@ -449,6 +452,20 @@ const [PK,PN]=(process.env.LL_PART||'1/1').split('/').map(Number);
     const c=await snap();
     await p.screenshot({path:(process.argv[3]||'.')+'/fit-'+nm+'.png'});
     const moved=JSON.stringify(a.board)!==JSON.stringify(c.board), cmdMoved=JSON.stringify(a.cmd)!==JSON.stringify(c.cmd);
+    /* the Next-wave strip and the hint use the room around the board (a folded Fold): with three kinds of creature the strip
+       is one line in the room above, hiding no tile; with room below, the hint sits there and covers at most the board's edge */
+    /* the strip is filled after forceUI (which redraws it) and placed by the next UI tick, which keeps it: nothing in it changed */
+    await p.evaluate(()=>{__t.forceUI();
+      document.getElementById('preview').innerHTML='<span class="pl">Next · wave 1 of 5</span><span class="pv-n">Tide and shadow</span>'+'<span class="chip"><canvas width="44" height="44"></canvas>×14</span>'.repeat(3);
+      __t.hintNow('Fires barbed bolts at a single creature. Each bolt flares where it strikes, lighting what stands near it for a moment. Tap a lit tile beside the path.',4000);});
+    await p.waitForTimeout(450);
+    const gap=await p.evaluate(()=>{
+      const el=document.getElementById('preview'), R=x=>{const q=x.getBoundingClientRect(); return [q.left,q.top,q.right,q.bottom].map(Math.round);};
+      const st=R(document.getElementById('stage')), bd=R(document.getElementById('board')), pv=R(el), h=R(document.getElementById('hint')), n=el.querySelectorAll('.chip').length;
+      document.getElementById('hint').classList.remove('show'); __t.forceUI();
+      return {n,st,bd,pv,h,above:bd[1]-st[1],below:st[3]-bd[3],side:document.getElementById('app').classList.contains('side')};});
+    const gapOk=gap.n===3&&(gap.side||gap.above<38||gap.pv[3]<=gap.bd[1]&&gap.pv[3]-gap.pv[1]<=34&&(gap.below<24||gap.h[1]>=gap.bd[3]-24));
+    if(!gapOk)console.log('FAIL '+nm+': the Next-wave strip and the hint in the room around the board',JSON.stringify(gap));
     /* seeds (#95): the stair's name, code and Copy on the pause screen, and Descend the same stair on the death screen, fit
        inside the safe area without scrolling sideways, stay big enough for a thumb, and leave the board where it was */
     const seedChk=()=>p.evaluate(ins=>{

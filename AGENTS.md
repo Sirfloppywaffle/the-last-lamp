@@ -191,7 +191,7 @@ The tests live in `tests/`: Node, Playwright and headless Chromium. They load `i
 cd tests
 npm install                       # first time
 npx playwright install chromium   # first time (add --with-deps on a bare Linux VM)
-npm test                          # everything: syntax/lint checks, UI flows, mechanics, roguelike walkthrough, map, touch, 14 device sizes
+npm test                          # everything: syntax/lint checks, UI flows, mechanics, roguelike walkthrough, map, touch, 15 device sizes
 npm run check                     # fast: syntax + lint rules only (no browser)
 node run.js --only <name>         # just the tests whose file name contains <name>
 node run.js --shard 2/6           # one of 6 balanced slices, as CI runs them
