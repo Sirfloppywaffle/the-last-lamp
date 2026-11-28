@@ -198,9 +198,16 @@ const fails=[]; const ok=(cond,msg,detail)=>{if(!cond)fails.push(msg+(detail!==u
   await p.evaluate(()=>{const C=__t.DESC; C.left=0;}); await p.waitForTimeout(800);
   const heldEnd=await p.evaluate(()=>({phase:__t.DESC.phase,card:!document.getElementById('dscCardWrap').hidden}));
   ok(heldEnd.phase==='out'&&!heldEnd.card,'every line spent ends the walk; while the thumb is still down, no card',heldEnd);
-  await touch('touchEnd'); const lifted=Date.now();
-  await p.waitForFunction(()=>!document.getElementById('dscCardWrap').hidden,null,{timeout:4000});
-  ok(Date.now()-lifted>=580,'the result card shows 600 ms or more after the last lift',Date.now()-lifted);
+  /* timed in the page, as smothering.test.js does: from the last animation frame before the lift (the descent's clock moves only
+     on frames). A stopwatch here, started when the lift's message came back, began late and on a slow machine read under 580 for
+     a card the game held its full 600 ms */
+  await p.evaluate(()=>{window.__rafT=0; const f=t=>{window.__rafT=t; if(!window.__rafStop)requestAnimationFrame(f);}; requestAnimationFrame(f);
+    addEventListener('touchend',()=>{window.__liftT=window.__rafT;},{capture:true,once:true});});
+  await p.waitForTimeout(80);
+  await touch('touchEnd');
+  const shownAfter=await (await p.waitForFunction(()=>!document.getElementById('dscCardWrap').hidden&&window.__liftT&&performance.now()-window.__liftT,null,{timeout:4000})).jsonValue();
+  await p.evaluate(()=>{window.__rafStop=true;});
+  ok(shownAfter>=598,'the result card shows 600 ms or more after the last lift',Math.round(shownAfter));
   await shot('cast-card');
   const card=await p.evaluate(()=>({text:document.getElementById('dscCard').textContent,caught:__t.DESC.caught,cast:__t.DESC.cast,tithe:__t.DESC.tithe}));
   ok(card.caught>=1&&card.cast===3&&/rings? caught/.test(card.text)&&/rite charge/.test(card.text)&&new RegExp((3*card.tithe)+' essence').test(card.text)&&/Tap to go down to/.test(card.text),'the card says what was caught, what it pays and what the weights took',card);

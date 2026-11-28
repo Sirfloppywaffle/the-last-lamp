@@ -174,19 +174,20 @@ const fails=[]; const ok=(c,m,d)=>{if(!c)fails.push(m+(d!==undefined?' '+JSON.st
   const after=await p.evaluate(()=>{__t.townClose(); __t.setDev(false); return localStorage.getItem('ll-town');});
   ok(after===before,'developer mode never writes ll-town',{before,after});
 
-  /* 6. frame time, as town.test.js measures it: the square and the Cellar on a folded Fold, CPU slowed four times */
-  const cdp=await ctx.newCDPSession(p);
+  /* 6. frame time, as town.test.js measures it: the square and the Cellar on a folded Fold, CPU slowed four times (as CI's
+     runner is; scaled to this machine by speed.js) */
+  const cdp=await ctx.newCDPSession(p), rate=require('../speed').cpuRate();
   const measure=async where=>{await p.evaluate(w=>{const T=__t; T.setDev(true); T.townOpen(); const W=T.TWN;
       if(w==='cellar'){const D=T.townData(); D.res={timber:500,iron:500,tallow:500,curios:50}; T.townRestoreLodge(); T.lodgeEnter(); if(!T.lodgeRoomBuilt('cellar'))T.lodgeBuyRoom('cellar');
         T.lodgeRoom(D,'cellar').furn=[{id:'stove',c:3,r:4},{id:'candelabra',c:6,r:5}]; T.lodgeGo('cellar');}
       const tw=document.getElementById('townCardWrap'); while(!tw.hidden)document.getElementById('townCard').click();
       W.p.x=w==='cellar'?4.5:__t.ax(12); W.p.y=w==='cellar'?6:__t.ay(13); W.cx=null; for(let i=0;i<20;i++)T.townFrame(1/60);},where);
-    await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});
+    await cdp.send('Emulation.setCPUThrottlingRate',{rate});
     const r=await p.evaluate(()=>{const ms=[]; for(let i=0;i<180;i++){const t0=performance.now(); __t.townFrame(1/60); ms.push(performance.now()-t0);}
       ms.sort((a,b)=>a-b); return {avg:+(ms.reduce((a,b)=>a+b,0)/ms.length).toFixed(2),p95:+ms[Math.floor(ms.length*.95)].toFixed(2)};});
     await cdp.send('Emulation.setCPUThrottlingRate',{rate:1}); await p.evaluate(()=>{__t.townClose(); __t.setDev(false);}); return r;};
   const tSq=await measure('square'), tCel=await measure('cellar');
-  console.log('frame time, folded Fold, CPU ×4 slower: square',JSON.stringify(tSq),'cellar',JSON.stringify(tCel));
+  console.log('frame time, folded Fold, CPU ×'+rate+' slower: square',JSON.stringify(tSq),'cellar',JSON.stringify(tCel));
   ok(tSq.p95<16&&tCel.p95<16,'the square and the Cellar stay well inside a 60 Hz frame',{tSq,tCel});
 
   ok(!errs.length,'no page errors',errs);
