@@ -1,10 +1,12 @@
 """The stair's palette, and a check that new pixel art keeps to it (docs/STYLE.md).
 
-  python tools/pixel/style.py palette [index.html]
-      learn each set's palette from the art already in the game and write art/palette.json and art/palette.png (a swatch
-      sheet). Sets: one per floor with art (its tiles and props), creatures, pieces (lamps, wards, marks), and a proposed
-      palette for each floor without art yet: the Nave's turned to that floor's own hue (FLOORS[].hue), same lightness and
-      colourfulness. Run it again only when Criss approves a set's new art; the file is reviewed like code.
+  python tools/pixel/style.py palette --set floor:heart [index.html]
+      learn a set's palette again from the art in the game, when Criss approves that set's new art, and write art/palette.json
+      and art/palette.png (a swatch sheet); every other set is kept exactly as it is. Repeat --set for more. Without --set,
+      every set is learned again: one per floor with art (its tiles and props), creatures, pieces (lamps, wards, marks), and a
+      proposed palette for each floor without art yet: the Nave's turned to that floor's own hue (FLOORS[].hue), same lightness
+      and colourfulness. The same art always gives the same file, and new art moves only its own set. The file is reviewed like
+      code.
   python tools/pixel/style.py check <png> [<png> ...] --set <set>
       does a piece keep to the style: its colours near the set's palette, no half-transparent pixels, not too bright, not too
       many colours. Prints what it found; exits 1 if a rule fails. --snap <out.png> writes it with every colour moved to the
@@ -15,7 +17,7 @@
 Sets: floor:cistern, floor:ossuary, floor:nave, floor:throat, floor:heart, creatures, pieces. Needs numpy and Pillow.
 On Windows call Python as python; on Linux and macOS, python3.
 """
-import argparse, base64, io, json, os, re, sys
+import argparse, base64, io, json, os, re, sys, zlib
 import numpy as np
 from PIL import Image
 
@@ -84,17 +86,30 @@ def kmeans(X,k,seed=7,iters=25):
             if (lab_==j).any(): C[j]=X[lab_==j].mean(0)
     return C[np.argsort(C[:,0])]                                   # dark to light
 
-def learn(html):
+def learn(html,only=None):
+    """every set's palette from the art in html; with only (a list of sets), those sets learned again and every other set kept as
+    art/palette.json has it, proposals included"""
     art=stair_art(html); sets={}
     # every piece counts the same when its set's palette is learned, however big its sheet: a small ward's few colours would
-    # otherwise be lost under the floors and the creature sheets
-    rng=np.random.default_rng(3)
+    # otherwise be lost under the floors and the creature sheets. Each piece draws its sample from its own seed (its name), so new
+    # art moves only its own set: with one stream for all (until 29 Nov 2026), the Throat's new tiles shifted every later piece's
+    # sample and every set came out a little different, enough to fail the Bellringer's lamp
     for (g,k),im in art.items():
-        px=opaque(im)[0]; sets.setdefault(set_of(g,k),[]).append(px[rng.choice(len(px),min(len(px),4000),replace=False)] if len(px) else px)
+        st=set_of(g,k)
+        if only and st not in only: continue
+        rng=np.random.default_rng(zlib.crc32((g+'.'+k).encode()))
+        px=opaque(im)[0]; sets.setdefault(st,[]).append(px[rng.choice(len(px),min(len(px),4000),replace=False)] if len(px) else px)
+    if only:
+        for st in only:
+            if st not in sets: sys.exit('no art in the game for %s yet; sets with art: %s'%(st,', '.join(sorted({set_of(g,k) for g,k in art}))))
     pal={}
     for st,chunks in sorted(sets.items()):
         X=lab(np.concatenate(chunks)); n=SIZES[kind(st)]
         pal[st]={'colors':[hexs(c) for c in rgb(kmeans(X,n))],'from':'the approved art'}
+    if only:
+        old=load()
+        for st in only: old[st]=pal[st]
+        return old
     # a floor with no art yet: the Nave's palette with the Nave's own hue (its blues, within 50 degrees of FLOORS[2].hue) turned to
     # the new floor's hue, saturation and value kept; lamplight, bone and grey stay as they are, since every floor shares them
     import colorsys
@@ -152,11 +167,12 @@ def line(name,r):
 def main():
     ap=argparse.ArgumentParser(); sub=ap.add_subparsers(dest='cmd',required=True)
     p=sub.add_parser('palette'); p.add_argument('html',nargs='?',default=os.path.join(ROOT,'index.html'))
+    p.add_argument('--set',action='append',help='learn only this set again (repeat for more); every other set is kept as it is')
     c=sub.add_parser('check'); c.add_argument('png',nargs='+'); c.add_argument('--set',required=True); c.add_argument('--snap')
     a=sub.add_parser('audit'); a.add_argument('html',nargs='?',default=os.path.join(ROOT,'index.html')); a.add_argument('-v',action='store_true',help='every piece, not only those that fail')
     o=ap.parse_args()
     if o.cmd=='palette':
-        pal=learn(o.html); os.makedirs(os.path.dirname(PALETTE),exist_ok=True)
+        pal=learn(o.html,o.set); os.makedirs(os.path.dirname(PALETTE),exist_ok=True)
         with open(PALETTE,'w',encoding='utf8',newline='\n') as f:
             f.write('{\n'+',\n'.join(' %s: {"from": %s,\n  "colors": %s}'%(json.dumps(k),json.dumps(v['from']),json.dumps(v['colors'])) for k,v in pal.items())+'\n}\n')
         swatch(pal,os.path.join(ROOT,'art','palette.png')); print('wrote art/palette.json and art/palette.png:',', '.join('%s %d'%(k,len(v['colors'])) for k,v in pal.items()))
