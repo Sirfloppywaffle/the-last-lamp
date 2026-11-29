@@ -234,6 +234,7 @@ In Claude's cloud container, skip both install lines: Playwright and Chromium ar
 - `docs/CODEMAP.md`: the map of `index.html`, section by section, and the storage keys (§5). Search it; don't read it whole.
 - `docs/DESIGN.md`: every data table (creatures, wards and their upgrade trees, horrors, rites, relics, kits, omens, rooms, pacts, events, depths, Ember Hall, floors and waves) plus the formulas.
 - `docs/HISTORY.md`: version history, what each AI contributed, and Criss's feedback over time.
+- `docs/STYLE.md`: the pixel art style guide (palettes, light, outlines, sizes, motion) and its check, `tools/pixel/style.py`; the stair's palettes are `art/palette.json`.
 - `docs/OTHER-GAMES.md`: Criss's other game projects (RECLAIM, OBLATION).
 - `expansion/EXPANSION3_TOWN.md`: Expansion 3, Saltmouth Above (a walkable town built from what each run hauls up). Its section 0 is the current plan.
 - `expansion/EXPANSION3_RUNBOOK.md`: **how to build Expansion 3, step by step**, with a status table and a ready prompt per step. Start there for any Saltmouth work.

@@ -20,6 +20,8 @@
 
 ## 2. Rules for every pass
 
+The shared style guide is `docs/STYLE.md`; the town keeps its own locked palette, `PX` (rule 2 below).
+
 1. **Runbook §2 and §3 hold**: no anti-aliasing, whole-pixel scale, outlines one shade darker than the fill, 16 px a tile, characters 16×24, salt, rot, rust, tallow, eerie and never cute.
 2. **The palette is locked.** Every PixelLab call passes the town's colours (`PX` as hex). That is why step 3's art needed no new letters. Only `w`, `x` and `z` are left free, so a new letter needs a reason in the PR. A Keeper's own colours stay on their uppercase letters.
 3. **Style references.** Approved pieces are the reference for the next ones:
