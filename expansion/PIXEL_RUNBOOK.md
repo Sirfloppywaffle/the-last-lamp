@@ -52,6 +52,8 @@
 
 ## 3. Art: how a piece is made
 
+**The look itself (palette, light, outlines, sizes) is in `docs/STYLE.md`.** Check every piece with `python tools/pixel/style.py check <png> --set <set>` before it goes in; `npm run check` audits all the stair art. Step 9 starts from the proposed `floor:throat` palette, step 10 from `floor:heart` (`art/palette.json`).
+
 All new art is PixelLab (`.mcp.json`; tools named `mcp__pixellab__*`). About 600 generations were left on 11 Nov 2026; the allowance refills on the 29th. Check `get_balance` first and say in the PR how many a step used.
 
 - **A sprite:** `create_image_pixflux`, 64 by 64 (wards and lamps: 32 by 48 or 48 by 48), `no_background: true`, `view: "low top-down"`, `outline: "selective outline"`, `shading: "detailed shading"`, `detail: "highly detailed"`. One generation. End every prompt with "dark muted palette, eerie, lit by warm lamplight".

@@ -52,6 +52,14 @@ if(kb>600)warnings.push(`index.html is ${kb} KB: consider whether something can 
     const t=fs.readFileSync(path.join(dir,f),'utf8');
     if(/\r/.test(t)||!/^- \*\*[^\n]+\n?$/.test(t))problems.push('docs/changes/'+f+': a note is one line, starting "- **" (docs/changes/README.md)');}}
 
+// 10. the stair's pixel art keeps to its palette and the style (tools/pixel/style.py, docs/STYLE.md): its colours near the
+// set's palette (art/palette.json), not too bright, no stray half-transparent pixels. It needs numpy and Pillow
+{const py=process.platform==='win32'?'python':'python3';
+  const r=require('child_process').spawnSync(py,[path.join(__dirname,'..','tools','pixel','style.py'),'audit'],{encoding:'utf8'});
+  const out=(r.stdout||'')+(r.stderr||'');
+  if(r.error||/Python was not found|No module named/.test(out))warnings.push(py+' with numpy and Pillow not found: the stair art was not checked against its palette');
+  else if(r.status!==0)problems.push('stair art breaks the style (docs/STYLE.md): '+out.trim().split(/\r?\n/).filter(l=>/^FAIL/.test(l)).join(' | '));}
+
 for(const w of warnings)console.log('warn  '+w);
 if(problems.length){for(const p of problems)console.log('FAIL  '+p); process.exit(1);}
 console.log(`static checks ok (${scripts.length} script block, ${kb} KB)`);
