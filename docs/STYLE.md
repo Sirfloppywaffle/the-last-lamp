@@ -36,7 +36,7 @@ There are **two palette systems**, one for each half of the game.
 | `floor:cistern` | the Cistern's tiles and props: teal water, wet slate | 24 |
 | `floor:ossuary` | the Ossuary: bone, umber, chalk | 24 |
 | `floor:nave` | the Drowned Nave: cold blue stone, stained glass | 24 |
-| `floor:throat` | **proposed** for step 9: the Nave's blues turned to the Throat's red (hue 358); its lamplight and greys kept | 24 |
+| `floor:throat` | the Throat: wet red flesh, ivory teeth (learned from step 9's art; the other sets as they were) | 24 |
 | `floor:heart` | **proposed** for step 10: the same, turned to the Heart's violet (hue 275) | 24 |
 | `creatures` | every creature, Herald, horror and boss sheet | 56 |
 | `pieces` | the kit lamps, wards and board marks | 80 |
