@@ -13,7 +13,10 @@ some pieces. The pieces:
   col       PixelLab: three weathered Gothic clustered piers, 48 by 160, stood on one foot, their tops faded into the dark (pier())
   pew       PixelLab: six waterlogged pews, some mossy
   dais      PixelLab: the lamp's rose window, stone tracery in deep blue and wine, 128 px
-  light0-2  by hand: pools of coloured light from windows that are not there, on the aisle's water
+  shard     PixelLab: seven scatters of broken stained glass, on the floor between the pews, the glass brightened so it catches the
+            light (bright(); as it came, the glass was as dark as the slate and only its lead showed)
+  fallen    PixelLab: six broken pieces of fallen windows, a few among the shards, for the shards to have come from (Criss, 28 Nov
+            2026: these in place of the pools of coloured light, which "just look weird"; nothing in the aisle)
   book0-1, weed0-1   by hand: a drowned hymnal, weed in the aisle
   rift      the Cistern's rift, recoloured to the Nave's slate
 The first round (hand-drawn piers, pews and rose window, and Blender before them) lost to these side by side; see the runbook's step 8.
@@ -113,6 +116,8 @@ PL = {
     'col': ('84ea7f27-fbe9-4d5d-a839-4d31047c983a', [0, 1, 2]),        # weathered Gothic piers: cracks, vines, moss, a tide line
     'pew': ('504c45f4-759a-4df3-baba-c6a304f9610a', [0, 1, 5, 6, 12, 13]),  # waterlogged pews, some mossy
     'dais': ('26ccbc99-9226-4df2-b380-3e7fe5374572', [0]),               # the rose window, 128 px
+    'shard': ('264fb235-4835-4f20-a798-e3f5a316b98a', [0, 2, 7, 15, 16, 20, 24]),   # scattered stained glass, the rose window as style
+    'fallen': ('b71fe49d-c40b-488a-b621-14c0c77561b9', [1, 2, 4, 14, 19, 24]),       # broken pieces of fallen windows
 }
 def fetch(o):
     import urllib.request
@@ -137,17 +142,13 @@ def pier(a, fade=34, dim=.88):
     return out
 
 # ---------------- small props ----------------
-def light_pool(seed):
-    """a pool of coloured light from a window above: a skewed lattice of quarries in red, blue and gold, fading out in dither"""
-    a = np.zeros((T, T, 4)); u = (XX - 32) + (YY - 32) * .35; w_ = YY - 32
-    inside = (np.abs(u) < 24 + 3 * pnoise(seed, 3)) & (np.abs(w_) < 28)
-    fall = np.clip(1 - np.maximum(np.abs(u) / 22, np.abs(w_) / 26) ** 2, 0, 1)
-    cell = ((u + 40) // 8).astype(int) * 7 + ((w_ + 40) // 8).astype(int) * 3
-    pal = [C('#a3242c'), C('#2a4fb0'), C('#c48a2a'), C('#2a7a4c'), C('#a3242c'), C('#2a4fb0')]
-    for ci in np.unique(cell[inside]): a[inside & (cell == ci), :3] = pal[(ci * 5 + seed) % len(pal)]
-    lead = inside & (((u + 40) % 8 < 1) | ((w_ + 40) % 8 < 1)); a[lead, :3] = 0
-    a[..., 3] = np.where(inside & ~lead & (BAYER[YY % 4, XX % 4] < fall * 1.4), np.where(fall > .5, 110, 70), 0)
-    return a
+def bright(a, v=1.9, sat=1.25):
+    """stained glass that catches the light: the glass (not its lead, the near-black) lifted in value and a little in saturation"""
+    import colorsys
+    out = a.copy(); L = .299 * a[..., 0] + .587 * a[..., 1] + .114 * a[..., 2]
+    for y, x in zip(*np.nonzero((a[..., 3] > 0) & (L > 22))):
+        h, s_, v_ = colorsys.rgb_to_hsv(*(a[y, x, :3] / 255)); out[y, x, :3] = np.array(colorsys.hsv_to_rgb(h, min(1, s_ * sat), min(1, v_ * v))) * 255
+    return out
 def weed(seed):
     rng = random.Random(seed); cv = Canvas(48, 48)
     for k in range(rng.randint(4, 7)):
@@ -186,7 +187,8 @@ if __name__ == '__main__':
     S = tiles()
     items = [('slab', np.dstack([slab(v), np.full((T, T), 255)])) for v in range(8)]
     items += [('col', pier(pl(o, 'col', i))) for i in PL['col'][1]] + [('pew', pl(o, 'pew', i)) for i in PL['pew'][1]]
-    items += [('dais', pl(o, 'dais', 0)), ('rift', rift(cis))] + [('light', light_pool(s)) for s in (1, 2, 3)]
+    items += [('dais', pl(o, 'dais', 0)), ('rift', rift(cis))]
+    items += [('shard', bright(pl(o, 'shard', i))) for i in PL['shard'][1]] + [('fallen', bright(pl(o, 'fallen', i))) for i in PL['fallen'][1]]
     items += [('book', hymnal(s)) for s in (9, 10)] + [('weed', weed(s)) for s in (4, 5)]
     A, at = atlas(items)
     quant(Image.fromarray(S), 96).save(os.path.join(o, 'tiles.png'), optimize=True)

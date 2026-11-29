@@ -1,0 +1,1 @@
+- **Shattered stained glass on the Drowned Nave's floor** (Criss, 28 Nov 2026, after playing #200: the pools of coloured light "just look weird"; built by Claude; art behind Board art: Pixel, no change to play). Broken glass lies scattered between the pews, with a few fallen window pieces it came from, and nothing in the aisle.
