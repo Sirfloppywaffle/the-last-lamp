@@ -1,0 +1,1 @@
+- **The Try-pot fills twice as fast** (Criss, 29 Nov 2026, after the balance simulator found the Whaler's Blubber Lamps draining the lamp; Claude; v20.3.4). A measure is 3 oil of the dead, not 6, so a pot can feed its lamps: each Blubber Lamp cost the lamp 2 to 3.5 oil a floor from a pot that rarely filled, and now costs about half that.

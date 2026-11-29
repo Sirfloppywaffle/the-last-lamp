@@ -239,7 +239,8 @@ const fails=[]; const ok=(c,m,d)=>{if(!c)fails.push(m+(d!==undefined?' '+JSON.st
   const pot=await p.evaluate(()=>{const T=fresh('whaler'), out={}; T.run.offs=['mouth_harpoon']; window.devNoDark=true;
     const tp={kind:'ward',type:'trypot',id:9700,x:5.5,y:5.5,c:5,r:5,br:{},invested:0,fresh:0}; T.F.towers.push(tp); T.update(.001);
     T.potRender({x:5.5,y:5.5,def:{oil:1},lastSrc:'harpoon'}); const r1=tp.render||0; T.potRender({x:5.5,y:5.5,def:{oil:1},lastSrc:'horror'});
-    out.plain=r1; out.blood=(tp.render||0)+(tp.meas||0)*2-r1;
+    /* what the pot holds, back in render: a full measure is the pot's own measure (wstat's every), so this holds whatever it is */
+    out.plain=r1; out.blood=(tp.render||0)+(tp.meas||0)*T.wstat(tp).every-r1;
     const P=T.F.paths[0], q=T.posAt(P,4), hp={kind:'ward',type:'harpoon',id:9701,x:q[0]+1,y:q[1],c:0,r:0,br:{},cd:9,invested:0,fresh:0}; T.F.towers.push(hp); T.update(.001); hp.st=T.wstat(hp);
     const a=T.spawnFoe('crawler',0,4), bb=T.spawnFoe('crawler',0,3.6); T.update(.001); a.tetherBy=hp; hp.tethered=a; const d0=bb.d;
     T.hurt(a,9999,'horror'); for(let i=0;i<20;i++)T.update(.03);
