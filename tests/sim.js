@@ -25,9 +25,9 @@ const OUT=path.join(__dirname,'.build','sim'); fs.mkdirSync(OUT,{recursive:true}
 
 /* ---- in the page: one whole run ---- */
 function playRun({kit,seed,depth,smart,rites:castRites}){
-  /* how much a tile of path in reach is worth, per essence, for each ward that harms. The Whaler's Tether Harpoon holds rather
-     than kills, so its kit leans on the Whaling Gun */
-  const T=__t, VALUE=Object.assign({harpoon:1,censer:1.25,coil:1.35,lance:1.5,chime:1.1,effigy:.55},kit==='whaler'?{harpoon:.45,lance:2.2}:{});
+  /* how much a tile of path in reach is worth, per essence, for each ward that harms (the same for every kit: the Whaler's
+     Tether Harpoon fires as often and as hard as any harpoon, and its line is extra) */
+  const T=__t, VALUE={harpoon:1,censer:1.25,coil:1.35,lance:1.5,chime:1.1,effigy:.55};
   const PATH={salt:.35,trap:.5};
   T.newRun(kit,depth,{seed}); T.setP(true);
   const out={kit,seed,depth,floors:[],result:'lost',endFloor:0,endWave:0,taker:null};
@@ -49,10 +49,15 @@ function playRun({kit,seed,depth,smart,rites:castRites}){
         if(!isDmg&&!isPath&&!isCandle&&!isTithe)continue;
         const price=T.wardCost(ty); if(price>run.ess)continue;
         /* a free ward (the Occultist's Corpse Candle) is valued as if it cost 10, or the bot builds nothing else */
-        const cost=Math.max(10,price)*(isCandle&&kit==='whaler'?3:1);
+        const cost=Math.max(10,price);
         if(ty==='tithe'&&(F.towers.some(t=>t.type==='tithe')||run.floor>2||F.wave>1))continue;
-        if(ty==='trypot'&&F.towers.some(t=>t.type==='trypot'))continue;
-        if(isCandle&&kit==='whaler'&&!F.towers.some(t=>t.type==='trypot'))continue;
+        /* the Whaler: a Try-pot first, then Blubber Lamps, three to a pot (a pot holds four measures, and each lamp drinks one as a
+           wave begins, from the lamp itself when the pots are dry); a second pot when the lamps want more */
+        const pots=F.towers.filter(t=>t.type==='trypot').length, lamps=F.towers.filter(t=>t.type==='candle').length;
+        if(ty==='trypot'&&(pots>=2||(pots===1&&lamps<3)))continue;
+        if(isCandle&&kit==='whaler'&&lamps>=pots*3)continue;
+        /* and never more lamps than the pots are feeding, but one: each unfed lamp costs the lamp an oil every wave (blubberDue) */
+        if(isCandle&&kit==='whaler'){const due=T.blubberDue(); if(due.lamps-due.fed>=1)continue;}
         const R=rangeOf(ty), it={kind:'ward',type:ty};
         for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
           if(T.placeProblem(it,c,r)!=='')continue;
@@ -181,7 +186,7 @@ function playRun({kit,seed,depth,smart,rites:castRites}){
       if(F.phase==='cleared'||F.phase==='won'||F.phase==='draft')break;
       out.result='odd phase '+F.phase; dead=true; break;
     }
-    fl.oil1=run.oil; fl.ess1=run.ess;
+    fl.oil1=run.oil; fl.ess1=run.ess; fl.drunk=F.blubberHit||0; fl.potsMeas=F.towers.filter(t=>t.type==='trypot').reduce((n,t)=>n+(t.meas||0),0); fl.potsRender=F.towers.filter(t=>t.type==='trypot').map(t=>+(t.render||0).toFixed(1));
     out.endFloor=run.floor; out.endWave=F.wave;
     if(dead){if(out.result==='lost'&&F.phase!=='over')out.result='stuck'; break;}
     if(run.floor>=T.FLOORS.length-1){out.result='won'; break;}
