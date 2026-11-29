@@ -1,23 +1,22 @@
-"""The Drowned Nave's floor (pixel stair step 8; Criss, 28 Nov 2026: direction D from his photos of Gothic naves, glazing 1), drawn by
-hand, with no PixelLab generations:
+"""The Drowned Nave's floor (pixel stair step 8; Criss, 28 Nov 2026: direction D from his photos of Gothic naves; then "pixellab wins in
+all aspects" for its pieces, "more weathered ... it is supposed to be the Drowned Nave"):
 
   python tools/pixel/nave_floor.py <dir> <cistern atlas.png>
 
-(the Cistern's atlas from `pack.py extract index.html props.cistern`, for its rift, recoloured). Writes into <dir>: tiles.png (the Wang
-sheet, key k at (k%4*64, k//4*64): the aisle, a checker of pale and black marble under a sheet of water, sunk a step below the floor,
-its north wall of stone courses; the floor is left clear for the slabs), atlas.png and nave.json (the rects for PIX_FLOOR.nave's at, and
-PIX_AT's row), each as a palette PNG, and a 4x preview of every piece. The pieces:
-  slab0-7   the floor: plain dark slate, big flags, a puddle here and there (the pattern lives only in the aisle: Criss found a floor
-            patterned on every square "a little too everywhere")
-  pier0-2   a Gothic clustered pier, 48 by 160, drawn a pixel at a time as the Cistern's columns were made: a plinth of stone courses,
-            five shafts with grooves and an annulet, a capital of curling leaves under an abacus, a tide line, moss climbing from the
-            water, and the top fading into the dark in dither (Criss: Blender's pier was losing the pixel look)
-  pew0-2    a pew by hand: two whole, one snapped with a plank fallen
-  dais      the lamp's rose window: stone tracery drawn at 4x and brought down a block at a time (24 foiled roundels, twelve lancets
-            with leading and a transom, trefoils, a ring of gold petals, a carved boss), glazed in deep blue and wine
-  light0-2  pools of coloured light from windows that are not there, on the aisle's water
-  book0-1, weed0-1   a drowned hymnal, weed in the aisle
+(the Cistern's atlas from `pack.py extract index.html props.cistern`, for its rift, recoloured). Fetches the PixelLab pieces (PL, by job;
+no token needed) into <dir>/pl, then writes into <dir>: tiles.png (the Wang sheet, key k at (k%4*64, k//4*64): the aisle, a checker of
+pale and black marble under a sheet of water, sunk a step below the floor, its north wall of stone courses; the floor is left clear for
+the slabs), atlas.png and nave.json (the rects for PIX_FLOOR.nave's at, and PIX_AT's row), each as a palette PNG, and a 4x preview of
+some pieces. The pieces:
+  slab0-7   by hand: the floor, plain dark slate, big flags, a puddle here and there (the pattern lives only in the aisle: Criss found a
+            floor patterned on every square "a little too everywhere")
+  col       PixelLab: three weathered Gothic clustered piers, 48 by 160, stood on one foot, their tops faded into the dark (pier())
+  pew       PixelLab: six waterlogged pews, some mossy
+  dais      PixelLab: the lamp's rose window, stone tracery in deep blue and wine, 128 px
+  light0-2  by hand: pools of coloured light from windows that are not there, on the aisle's water
+  book0-1, weed0-1   by hand: a drowned hymnal, weed in the aisle
   rift      the Cistern's rift, recoloured to the Nave's slate
+The first round (hand-drawn piers, pews and rose window, and Blender before them) lost to these side by side; see the runbook's step 8.
 """
 import sys, os, json, math, random, numpy as np
 from PIL import Image
@@ -107,146 +106,35 @@ def slab(v):
         pm = pnoise(90 + v, 4) > .7; a[pm] = mix(a[pm], C('#0e2026'), .5); a[pm & (pnoise(95 + v, 1.2) > .8)] = C('#2e4850')
     return a
 
-# ---------------- the pier, a pixel at a time ----------------
-PS = ['#0b0e12', '#12171d', '#1a2028', '#232b34', '#2d3640', '#38434f', '#47535f', '#5b6874', '#74818c']
-MOSS = ['#18221b', '#223024', '#2e3d2d']
-def pier(seed):
-    W, H = 48, 160; rng = random.Random(seed); nr = np.random.default_rng(seed)
-    idx = np.full((H, W), -1); Y, X = np.mgrid[0:H, 0:W]
-    def cyl(y0, y1, x0, x1, lo, hi):
-        """a shaft lit from the left: crisp bands, dithered only where a band changes"""
-        w = x1 - x0 + 1
-        for x in range(x0, x1 + 1):
-            t = (x - x0 + .5) / w; v = lo + (hi - lo) * max(0, min(1, math.cos((t - .3) * math.pi * .95) * (1 - .35 * t)))
-            for y in range(y0, y1 + 1): idx[y, x] = int(round(v + ((BAYER[y % 4, x % 4] - .5) * .9 if abs(v - round(v)) > .38 else 0)))
-    for y in range(128, 155):                       # the plinth: an octagon's three front faces under a lit top
-        for x in range(5, 43):
-            if y < 133:
-                if abs(x - 24) <= 18 - (133 - y) * .2: idx[y, x] = 7 if y == 128 else 6
-                continue
-            idx[y, x] = 5 if x < 12 else 4 if x < 36 else 2
-    for y in (141, 148): idx[y, 5:43] = 1
-    idx[133:155, 12] = 1; idx[133:155, 36] = 1
-    for y0, y1 in ((134, 140), (142, 147), (149, 154)):
-        for x in range(12 + (0 if y0 % 2 else 7), 36, 13): idx[y0:y1 + 1, x] = 1
-    idx[133, 6:42] = np.maximum(idx[133, 6:42], 6)
-    for y in range(118, 128):                       # the base's roll moulding
-        hw = 15 if y >= 122 else 13
-        for x in range(24 - hw, 24 + hw + 1):
-            t = (x - (24 - hw)) / (2 * hw)
-            idx[y, x] = (6 if t < .6 else 4) if y in (118, 122) else 1 if y in (121, 127) else 5 - int(t * 3.2)
-    shafts = [(12, 15, 3, 6), (16, 20, 3, 7), (21, 27, 3, 8), (28, 32, 2, 6), (33, 36, 1, 4)]
-    for x0, x1, lo, hi in shafts: cyl(52, 117, x0, x1, lo, hi)
-    for x0, x1, lo, hi in shafts[1:]: idx[52:118, x0] = np.minimum(idx[52:118, x0], 1)
-    for ya in (84, 85, 86):                         # an annulet
-        for x in range(11, 38): idx[ya, x] = (7 if ya == 84 else 5 if ya == 85 else 1) - (2 if (x - 11) / 27 > .7 else 0)
-    for y in range(40, 52):                         # the capital's bell
-        hw = 12 + (52 - y) * .5
-        for x in range(int(24 - hw), int(24 + hw) + 1): idx[y, x] = 2 + int(4 * (1 - (x - (24 - hw)) / (2 * hw)) * (1 - (y - 40) / 18))
-    LEAF = ['..aab.', '.abbbc', 'abbccd', 'bccdd.', '.cdd..']   # crockets: leaves curling out and down, lit top left
-    for k in range(5):
-        cx = 7 + k * 7 + rng.randint(-1, 0); cy = 40 + (k % 2); L = LEAF if k < 3 else [r[::-1] for r in LEAF]
-        for dy, row in enumerate(L):
-            for dx, ch in enumerate(row):
-                if ch != '.': idx[cy + dy, cx + dx] = {'a': 7, 'b': 6, 'c': 4, 'd': 2}[ch] - (1 if k >= 3 else 0)
-    for y in range(35, 40):                         # the abacus
-        for x in range(7, 42): t = (x - 7) / 34; idx[y, x] = 7 if y == 35 else ((6 if t < .25 else 5 if t < .75 else 3) if y < 39 else 1)
-    cyl(0, 34, 16, 32, 2, 6); idx[0:35, 21] = np.minimum(idx[0:35, 21], 2); idx[0:35, 27] = np.minimum(idx[0:35, 27], 2)
-    solid = idx >= 0
-    for _ in range(5):                              # cracks
-        x, y = rng.randint(13, 35), rng.randint(56, 150)
-        for s in range(rng.randint(5, 12)):
-            if 0 <= y < H and 0 <= x < W and solid[y, x]: idx[y, x] = 0
-            y += 1; x += rng.choice((-1, 0, 0, 1))
-    tide = 108; wet = solid & (Y > tide); idx[wet] = np.maximum(0, idx[wet] - 1); idx[solid & (Y == tide) & (X % 3 != 0)] = 7
-    img = np.zeros((H, W, 4), np.uint8); SC = np.array([C(c) for c in PS]).astype(np.uint8)
-    img[solid, :3] = SC[np.clip(idx[solid], 0, len(PS) - 1)]; img[solid, 3] = 255
-    r = nr.standard_normal((H, W))
-    for _ in range(2): r = sum(np.roll(np.roll(r, dy, 0), dx, 1) for dy in (-1, 0, 1) for dx in (-1, 0, 1)) / 9
-    mz = (r - r.min()) / (r.max() - r.min()); grow = np.clip((Y - 104) / 50, 0, 1) * .55 + (idx == 1) * .12
-    moss = solid & (mz + grow > 1.06)               # moss climbs from the water and keeps to the joints
-    img[moss, :3] = C(MOSS[1]); img[moss & (mz + grow > 1.16), :3] = C(MOSS[2])
-    img[moss & ~np.roll(moss, 1, 0), :3] = C(MOSS[2]); img[moss & ~np.roll(moss, -1, 0), :3] = C(MOSS[0])
-    p = np.pad(solid, 1); img[~solid & (p[:-2, 1:-1] | p[2:, 1:-1] | p[1:-1, :-2] | p[1:-1, 2:])] = (6, 8, 10, 255)
-    for y in range(46):                             # the top fades into the dark, darker and then dithered away
-        k = y / 46; img[y, :, :3] = (img[y, :, :3] * (.35 + .65 * k)).astype(np.uint8)
-        keep = BAYER[y % 4, np.arange(W) % 4] < k * 1.25; img[y, ~keep, 3] = 0; img[y, keep & (img[y, :, 3] > 0), 3] = (120, 165, 210, 255)[min(3, int(k * 4))]
-    return img
-
-# ---------------- the pews, a pixel at a time ----------------
-WD = ['#0c0805', '#140e09', '#1e150e', '#2a1d13', '#38281a', '#483422', '#5c432c', '#735738']
-def pew(seed, broken=False):
-    W, H = 64, 40; rng = random.Random(seed); idx = np.full((H, W), -1)
-    x0, x1 = 3, 60; xr = 36 if broken else x1
-    def fill(y0, y1, a0, a1, v): idx[y0:y1 + 1, a0:a1 + 1] = v
-    fill(6, 7, x0 + 3, xr - 3, 6); fill(8, 8, x0 + 3, xr - 3, 3); fill(9, 18, x0 + 3, xr - 3, 4)     # the back: rail, board
-    for px_ in range(x0 + 6, xr - 6, 8):                                                              # its sunk panels
-        fill(10, 17, px_, px_ + 5, 2); idx[17, px_:px_ + 6] = 3; idx[10:18, px_] = 1; idx[10, px_:px_ + 6] = 1
-    fill(19, 26, x0 + 3, xr - 3, 5); fill(19, 19, x0 + 3, xr - 3, 7); fill(20, 20, x0 + 3, xr - 3, 6); fill(27, 28, x0 + 3, xr - 3, 2)
-    for _ in range(9):                                                                                # grain
-        y = rng.choice([11, 13, 15, 21, 22, 23, 24, 25]); a = rng.randint(x0 + 4, xr - 12)
-        for x in range(a, min(xr - 3, a + rng.randint(5, 16))):
-            if idx[y, x] in (4, 5): idx[y, x] -= 1
-    fill(29, 35, x0 + 3, xr - 3, 0); fill(32, 32, x0 + 3, xr - 3, 2)                                 # the dark under it, a foot rail
-    for ex, v in [(x0, 5)] + ([] if broken else [(x1 - 3, 3)]):                                       # bench ends with poppy heads
-        fill(4, 36, ex, ex + 3, v); idx[4:37, ex] = v + 1 if ex == x0 else v - 1; idx[22:33, ex + 1:ex + 3] = v - 2
-        for dy, row in enumerate(['.ab.', 'abbc', 'bbcc', '.cc.']):
-            for dx, ch in enumerate(row):
-                if ch != '.': idx[dy, ex + dx] = {'a': 7, 'b': 6, 'c': 4}[ch] - (0 if ex == x0 else 1)
-    if broken:                                                                                        # snapped, a plank fallen
-        for y in range(6, 29):
-            for x in range(xr - 3, xr + 2):
-                if idx[y, x] >= 0 and rng.random() < .55 + (x - xr + 3) * .1: idx[y, x] = -1
-            if rng.random() < .3: idx[y, xr - 3 - rng.randint(0, 2)] = -1
-        for k in range(16): idx[30 + k // 4, 40 + k] = 6 if k < 12 else 5; idx[31 + k // 4, 40 + k] = 3
-    img = np.zeros((H, W, 4), np.uint8); m = idx >= 0; WC = np.array([C(c) for c in WD]).astype(np.uint8)
-    img[m, :3] = WC[idx[m]]; img[m, 3] = 255
-    p = np.pad(m, 1); ring = ~m & (p[:-2, 1:-1] | p[2:, 1:-1] | p[1:-1, :-2] | p[1:-1, 2:]); img[ring] = (6, 5, 4, 255)
-    img[~m & ~ring & np.roll(np.roll(m | ring, 2, 0), 2, 1)] = (0, 0, 0, 90)                          # its shadow
-    return img
-
-# ---------------- the rose window ----------------
-STONE = ['#11151b', '#1a2028', '#252c36', '#323b46', '#424c58', '#56616d']
-GLAZE = {1: '#3a1720', 2: '#1e2c58', 3: '#4a1a26', 4: '#16223f', 5: '#6a4c1e'}   # deep blue and wine, gold petals (glazing 1)
-def rose(W=112, K4=4):
-    N = W * K4; yy, xx = np.mgrid[0:N, 0:N] / K4; u = xx - W / 2 + .125; v = yy - W / 2 + .125
-    R = np.hypot(u, v); A = np.arctan2(v, u); TAU = 2 * math.pi
-    cls = np.full((N, N), -1); disc = R < 54.5; cls[disc] = 0                 # -1 nothing, 0 stone, 1-5 glass, 99 lead
-    k24 = np.floor((A + math.pi) / TAU * 24); c24 = (k24 + .5) / 24 * TAU - math.pi
-    cls[(np.hypot(u - 46.5 * np.cos(c24), v - 46.5 * np.sin(c24)) < 3.6) & disc] = 1           # 24 foiled roundels
-    for f in range(4):
-        fa = f * math.pi / 2 + c24
-        cls[(np.hypot(u - (46.5 * np.cos(c24) + 2.2 * np.cos(fa)), v - (46.5 * np.sin(c24) + 2.2 * np.sin(fa))) < 1.7) & disc] = 1
-    a12 = (A + math.pi) / TAU * 12; f12 = a12 % 1 - .5; k12 = np.floor(a12)
-    half = np.abs(f12) * TAU / 12 * R; top = 39.5 - (half / 5.2) ** 2 * 5                     # twelve lancets, pointed heads
-    lan = (R > 21) & (R < top) & (half < 5.4); cls[lan] = 2 + (k12[lan].astype(int) % 2)
-    cls[lan & ((np.hypot(half, R - 35.5) < 1.6) | (np.hypot(half - 2.6, R - 33) < 1.1) | (np.hypot(half + 2.6, R - 33) < 1.1))] = 0
-    cls[lan & (np.abs(R - 29) < .7)] = 0                                                         # the transom
-    cth = np.floor(a12 + .5) / 12 * TAU - math.pi
-    cls[(np.hypot(u - 40.5 * np.cos(cth), v - 40.5 * np.sin(cth)) < 2.3) & (R < 43.5)] = 4      # trefoils between the heads
-    cls[(R > 12.5) & (R < 19.5) & (np.abs(f12) < .36) & (np.hypot(np.abs(f12) * TAU / 12 * R, R - 16) < 3.6)] = 5   # gold petals
-    cls[lan & (cls >= 2) & (cls <= 3) & ((half < .45) | (np.abs(R - 24.5) < .4) | (np.abs(R - 33.5) < .4))] = 99  # leading
-    blk = cls.reshape(W, K4, W, K4).swapaxes(1, 2).reshape(W, W, K4 * K4); out = np.full((W, W), -1)
-    for y in range(W):
-        for x in range(W):
-            b = blk[y, x]
-            if (b >= 0).sum() >= 8: vals, cnt = np.unique(b[b >= 0], return_counts=True); out[y, x] = vals[np.argmax(cnt)]
-    cv = Canvas(W, W); Y1, X1 = np.mgrid[0:W, 0:W]; uu, vv = X1 + .5 - W / 2, Y1 + .5 - W / 2; RR = np.hypot(uu, vv)
-    paint(cv, shade(out == 0, STONE, flat=1.6), STONE)
-    for k in range(1, 6):
-        m = out == k; g = np.clip(1 - (X1 + Y1) / (2 * W), 0, 1); gr = np.clip((RR - 20) / 26, 0, 1)
-        col = C(GLAZE[k]) * (.55 + .4 * g[..., None] + .35 * gr[..., None])
-        cv.rgba[m, :3] = np.clip(col[m], 0, 255).astype(np.uint8); cv.rgba[m, 3] = 255
-        sp = m & ((X1 - Y1) % 9 == 0) & (X1 + Y1 < W * .9); cv.rgba[sp, :3] = np.clip(cv.rgba[sp, :3].astype(int) + 45, 0, 255)
-    cv.put(out == 99, '#0b0c0e')
-    boss = RR < 12.5; paint(cv, shade(boss, STONE[1:], flat=4), STONE[1:])                       # the carved boss
-    ro = boss & (np.abs(((np.arctan2(vv, uu) + math.pi) / TAU * 8) % 1 - .5) > .38) & (RR > 4) & (RR < 11)
-    cv.rgba[ro, :3] = (cv.rgba[ro, :3] * .55).astype(np.uint8); cv.put(boss & (np.abs(RR - 12) < .7), '#0c0f13')
-    for k in range(32):                                                                          # ball-flowers round the rim
-        a = k / 32 * TAU; bm = (X1 + .5 - W / 2 - 52.3 * math.cos(a)) ** 2 + (Y1 + .5 - W / 2 - 52.3 * math.sin(a)) ** 2 < 2.2
-        paint(cv, shade(bm, STONE[2:], flat=1.2), STONE[2:])
-    cv.rgba[..., :3] = (mix(cv.rgba[..., :3].astype(float), C('#0a1a20'), .16) * .92).astype(np.uint8)
-    outline(cv, cv.opaque(), '#050608', '#262e38'); return cv.rgba
+# ---------------- the pier, the pews and the rose window: PixelLab (Criss, 28 Nov 2026: "pixellab wins in all aspects") ----------------
+# create_image_pro, 10 generations a call, with the Cistern's four columns as the style image (outline, detail, shading) and a hand
+# drawing of each piece as a labelled reference for its shape; the jobs' results download with no token for as long as PixelLab keeps them
+PL = {
+    'col': ('84ea7f27-fbe9-4d5d-a839-4d31047c983a', [0, 1, 2]),        # weathered Gothic piers: cracks, vines, moss, a tide line
+    'pew': ('504c45f4-759a-4df3-baba-c6a304f9610a', [0, 1, 5, 6, 12, 13]),  # waterlogged pews, some mossy
+    'dais': ('26ccbc99-9226-4df2-b380-3e7fe5374572', [0]),               # the rose window, 128 px
+}
+def fetch(o):
+    import urllib.request
+    os.makedirs(os.path.join(o, 'pl'), exist_ok=True)
+    for k, (job, idx) in PL.items():
+        for i in idx:
+            f = os.path.join(o, 'pl', f'{k}{i}.png')
+            if not os.path.exists(f): urllib.request.urlretrieve(f'https://api.pixellab.ai/mcp/images/{job}/download?index={i}', f)
+def pl(o, k, i): return np.asarray(Image.open(os.path.join(o, 'pl', f'{k}{i}.png')).convert('RGBA')).copy()
+def pier(a, fade=34, dim=.88):
+    """a pier stood on the same foot as every other (its lowest pixel on row 155, so PIX_FLOOR's ay holds for all), dimmed a little to the
+    Nave's slate, and its top fading into the dark as the Cistern's columns do: darker, then dithered away, the generator's own bright
+    specks there taken out"""
+    H, W = a.shape[:2]; bot = np.nonzero(a[..., 3].max(1) > 0)[0].max(); out = np.zeros_like(a); sh = 155 - bot
+    out[max(0, sh):H + min(0, sh)] = a[max(0, -sh):H - max(0, sh)]
+    out[..., :3] = (out[..., :3] * dim).astype(np.uint8)
+    L = .299 * out[..., 0] + .587 * out[..., 1] + .114 * out[..., 2]; top = np.nonzero(out[..., 3].max(1) > 0)[0].min()
+    for y in range(top, top + fade):
+        k = (y - top) / fade; row = out[y]; row[(L[y] > 120) & (row[:, 3] > 0), 3] = 0
+        row[:, :3] = (row[:, :3] * (.35 + .65 * k)).astype(np.uint8)
+        keep = BAYER[y % 4, np.arange(W) % 4] < k * 1.25; row[~keep, 3] = 0; row[keep & (row[:, 3] > 0), 3] = (120, 165, 210, 255)[min(3, int(k * 4))]
+    return out
 
 # ---------------- small props ----------------
 def light_pool(seed):
@@ -294,16 +182,16 @@ def atlas(items, w=512):
     return A, at
 
 if __name__ == '__main__':
-    o, cis = sys.argv[1], sys.argv[2]; os.makedirs(o, exist_ok=True)
+    o, cis = sys.argv[1], sys.argv[2]; os.makedirs(o, exist_ok=True); fetch(o)
     S = tiles()
     items = [('slab', np.dstack([slab(v), np.full((T, T), 255)])) for v in range(8)]
-    items += [('col', pier(s)) for s in range(3)] + [('pew', pew(0)), ('pew', pew(1)), ('pew', pew(2, True))]
-    items += [('dais', rose()), ('rift', rift(cis))] + [('light', light_pool(s)) for s in (1, 2, 3)]
+    items += [('col', pier(pl(o, 'col', i))) for i in PL['col'][1]] + [('pew', pl(o, 'pew', i)) for i in PL['pew'][1]]
+    items += [('dais', pl(o, 'dais', 0)), ('rift', rift(cis))] + [('light', light_pool(s)) for s in (1, 2, 3)]
     items += [('book', hymnal(s)) for s in (9, 10)] + [('weed', weed(s)) for s in (4, 5)]
     A, at = atlas(items)
     quant(Image.fromarray(S), 96).save(os.path.join(o, 'tiles.png'), optimize=True)
     quant(Image.fromarray(A), 256).save(os.path.join(o, 'atlas.png'), optimize=True)
-    for k, a in items[:1] + items[8:9] + items[11:12] + items[14:15]:
+    for k, a in items[:1] + items[8:9] + items[11:12] + items[17:18]:
         Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).resize((a.shape[1] * 4, a.shape[0] * 4), Image.NEAREST).save(os.path.join(o, f'{k}_x4.png'))
     json.dump({'at': at, 'wang': [[k % 4 * 64, k // 4 * 64] for k in range(16)]}, open(os.path.join(o, 'nave.json'), 'w'))
     print('nave_floor:', {k: len(v) for k, v in at.items()}, 'atlas', A.shape[1], 'x', A.shape[0])
