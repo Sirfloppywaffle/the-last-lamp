@@ -296,7 +296,7 @@ Up to 3 at a time, each done within one descent: none until the Grimoire holds 1
 | `wretch` | Ichor Wretch | 34 | 0.95 | 1 | 7 | 0.31 | bind, splits into 2 |
 | `shrieker` | Shrieker | 52 | 1 | 1 | 8 | 0.31 | bind, aura |
 | `elite` | Drowned Choirmaster | 380 | 0.5 | 6 | 45 | 0.46 | aura, elite |
-| `boss` | The Keeper Below | 2600 | 0.42 | 99 | 0 | 0.6 | boss, spawner |
+| `boss` | The Keeper Below | 2600 | 0.28 | 99 | 0 | 0.6 | boss, spawner |
 | `stalker` | Abyssal Stalker | 32 | 1.5 | 2 | 8 | 0.26 | veiled |
 | `behemoth` | Trench Behemoth | 420 | 0.35 | 6 | 35 | 0.55 | heavy |
 | `boss2` | The Primordial | 3400 | 0.38 | 99 | 0 | 0.75 | aura, boss, spawner |
@@ -943,12 +943,12 @@ Maps (one is drawn as the floor begins, from a bag per floor; a saved floor keep
 
 ### 4. The Throat
 
-Stipend **130** essence · 1 gate · hue 358
+Stipend **130** essence · 2 gates · hue 358
 
 Maps (one is drawn as the floor begins, from a bag per floor; a saved floor keeps its own):
 
-- **The Gullet**: road 72
-- **The Ribs**: road 63
+- **The Gullet**: road 42, 27
+- **The Ribs**: road 39, 23
 
 - Wave 1 · *Swallowed*: 14× Crawler + 6× Shade + 3× Gnasher
   - or *Eyes in the gullet*: 5× Watcher + 10× Crawler + 5× Shade + 1× Gnasher
