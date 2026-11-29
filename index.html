@@ -1008,7 +1008,7 @@ const pick=a=>a[Math.floor(RNG()*a.length)];
 const dst=(ax,ay,bx,by)=>Math.hypot(ax-bx,ay-by);
 const TAU=Math.PI*2;
 /* shown on the title screen, so it's always clear which build is being played (bump it with each release) */
-const GAME_VERSION='20.3.2';
+const GAME_VERSION='20.3.3';
 const IS_IPHONE=/iPhone|iPod/.test(navigator.userAgent);
 const reduceMotion=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 const PAL={tallow:'#EDB45A',brine:'#6AA99F',mad:'#A97CE2',wound:'#DA5A4B',bone:'#E4DDCC'};
@@ -1029,7 +1029,9 @@ const FOES={
   wretch:{n:'Ichor Wretch',hp:34,spd:.95,oil:1,ess:7,col:'#8AA43B',r:.31,bind:true,split:2},
   shrieker:{n:'Shrieker',hp:52,spd:1,oil:1,ess:8,col:'#C278CF',r:.31,bind:true,aura:true},
   elite:{n:'Drowned Choirmaster',hp:380,spd:.5,oil:6,ess:45,col:'#5E9FB6',r:.46,aura:true,elite:true},
-  boss:{n:'The Keeper Below',hp:2600,spd:.42,oil:99,ess:0,col:'#B8433A',r:.6,boss:true,spawner:true},
+  /* the Keeper Below walks slower since the Throat has two roads (0.42 to 0.28): its road is 42 long, not 72, and at 0.42 the
+     balance simulator found it reached the lamp nine runs in ten; at 0.28 it is under fire about as long as it was (Criss, 28 Nov 2026) */
+  boss:{n:'The Keeper Below',hp:2600,spd:.28,oil:99,ess:0,col:'#B8433A',r:.6,boss:true,spawner:true},
   stalker:{n:'Abyssal Stalker',hp:32,spd:1.5,oil:2,ess:8,col:'#4F7FA6',r:.26,veiled:true},
   behemoth:{n:'Trench Behemoth',hp:420,spd:.35,oil:6,ess:35,col:'#7A8486',r:.55,heavy:true},
   boss2:{n:'The Primordial',hp:3400,spd:.38,oil:99,ess:0,col:'#7A4FB8',r:.75,boss:true,aura:true,spawner:true},
@@ -2460,24 +2462,27 @@ const FLOORS=[
      [['elite',1,1,0,0],['crawler',10,1,3,1],['skitter',10,.5,6,0],['shrieker',2,5,8,1]]
    ]},
   {name:'The Throat',hue:358,mark:'rib',lamp:[6,7],stipend:130,mapN:'The Gullet',
-   /* the gullet: right round the walls, then round the lamp again, closer */
-   paths:[[[0,13],[0,0],[11,0],[11,13],[3,13],[3,3],[8,3],[8,10],[6,10],[6,7]]],
+   /* the gullet, two roads (Criss, 28 Nov 2026: the Throat was the one floor after the first with a single road, between the
+      Nave's two and the Heart's three, and the simulator found it the easiest; he asked for a second). They coil round each
+      other like a throat swallowing: one in from the foot of the west wall, up it and over the top, and down into the lamp
+      from above; the other in from the head of the east wall, down it and under the bottom, and up into the lamp from below.
+      31 and 32 long (the old single road was 72), none crossing */
+   paths:[[[0,13],[0,0],[11,0],[11,4],[3,4],[3,7],[6,7]],[[11,13],[1,13],[1,10],[9,10],[9,7],[6,7]]],
    variants:[
-     /* two ribs across the whole top and two across the bottom, all far from the lamp, then in along the lowest rib and
-        into the lamp from the west. The long straight runs are where a line of wards, or light carried out, pays.
-        Shorter than the Gullet (63 against 72), but less of it passes the lamp: a greedy headless build fared the same */
-     {n:'The Ribs',paths:[[[0,0],[11,0],[11,3],[0,3],[0,13],[11,13],[11,10],[3,10],[3,7],[6,7]]]}],
+     /* the ribs, two roads: the two ribs across the top feed the lamp from the west, the two across the bottom from the
+        east. The long straight runs are where a line of wards, or light carried out, pays. 33 and 31 long */
+     {n:'The Ribs',paths:[[[0,0],[11,0],[11,2],[1,2],[1,5],[9,5],[9,7],[6,7]],[[11,13],[0,13],[0,9],[4,9],[4,7],[6,7]]]}],
    /* the Keeper Below stands in the middle of the floor now, not at its end, and what climbs after it is the Heart's own: the first
       Abyssal Stalkers, then a lone Trench Behemoth (Criss, 28 Nov 2026: the last floor came out of nowhere. The balance simulator
       found the Throat the easiest floor after the first, three waves on one road, and the Heart the first sight of stalkers and
       behemoths at once, on three roads. So the hunters are met here first, on one road, the way Bloons shows a new balloon
       before it brings a swarm of them) */
    waves:[
-     [['crawler',14,.8,0],['shade',6,1.2,4],['gnasher',3,3,8]],
-     [['wretch',6,1.6,0],['shrieker',3,4,3],['watcher',4,2.5,6],['skitter',14,.4,10]],
-     [['boss',1,1,0],['crawler',10,1.2,6],['gnasher',4,5,10]],
-     [['stalker',8,1.2,0],['crawler',12,.8,2],['shade',5,1.3,6],['gnasher',3,3.5,9]],
-     [['behemoth',2,8,0],['skitter',14,.45,3],['stalker',7,1.1,6],['wretch',5,1.8,9]]
+     [['crawler',14,.8,0,0],['shade',6,1.2,4,1],['gnasher',3,3,8,1]],
+     [['wretch',6,1.6,0,0],['shrieker',3,4,3,1],['watcher',4,2.5,6,0],['skitter',14,.4,10,1]],
+     [['boss',1,1,0,0],['crawler',10,1.2,6,1],['gnasher',4,5,10,0]],
+     [['stalker',8,1.2,0,1],['crawler',12,.8,2,0],['shade',5,1.3,6,1],['gnasher',3,3.5,9,0]],
+     [['behemoth',2,8,0,0],['skitter',14,.45,3,1],['stalker',7,1.1,6,0],['wretch',5,1.8,9,1]]
    ]},
   {name:'The Abyssal Heart',hue:275,mark:'ripple',lamp:[6,7],stipend:200,mapN:'The Three Veins',
    /* three veins into the heart: a long one from above, two winding up from the lower corners. None cross. */
@@ -2556,10 +2561,10 @@ const DECKS=[
     {n:'Watchers’ vigil',at:[1],w:[['watcher',6,2.4,0,0],['crawler',8,1,2,1]]},
     {n:'Drowned shriek',at:[2],w:[['shrieker',3,4,0,1],['crawler',10,.9,1,0],['gnasher',3,4,6,1]]},
     {n:'Veils',at:[3],w:[['shade',12,.9,0,0],['wretch',4,2.5,3,1],['crawler',6,1,8,1]]} ],
-  [ {n:'Eyes in the gullet',at:[0],w:[['watcher',5,2.4,0],['crawler',10,.8,2],['shade',5,1.3,6],['gnasher',1,1,10]]},
-    {n:'The gullet',at:[0],w:[['gnasher',4,3,0],['crawler',10,.8,2],['shade',4,1.4,7]]},
-    {n:'Peristalsis',at:[1],w:[['crawler',18,.6,0],['shrieker',4,3.5,3],['gnasher',2,4,9]]},
-    {n:'Bile',at:[1],w:[['wretch',8,1.4,0],['shade',3,1.6,4],['skitter',8,.45,8]]} ],
+  [ {n:'Eyes in the gullet',at:[0],w:[['watcher',5,2.4,0,1],['crawler',10,.8,2,0],['shade',5,1.3,6,1],['gnasher',1,1,10,0]]},
+    {n:'The gullet',at:[0],w:[['gnasher',4,3,0,1],['crawler',10,.8,2,0],['shade',4,1.4,7,1]]},
+    {n:'Peristalsis',at:[1],w:[['crawler',18,.6,0,0],['shrieker',4,3.5,3,1],['gnasher',2,4,9,1]]},
+    {n:'Bile',at:[1],w:[['wretch',8,1.4,0,1],['shade',3,1.6,4,0],['skitter',8,.45,8,0]]} ],
   [ {n:'Hunters',at:[0],w:[['stalker',4,1.6,0,0],['stalker',3,1.6,2,2],['crawler',6,1.1,1,1],['shade',3,1.5,5,2],['gnasher',2,4,6,1]]},
     {n:'The weight below',at:[1],w:[['behemoth',1,1,0,2],['crawler',8,.9,2,0],['wretch',3,2,4,1]]},
     {n:'Leviathan’s wake',at:[3],w:[['behemoth',1,1,0,1],['behemoth',1,1,6,2],['stalker',8,1,2,0],['shrieker',4,3,5,0],['crawler',6,1,9,1]]} ]
