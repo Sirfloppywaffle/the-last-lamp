@@ -4,8 +4,8 @@
 //   npm run sim -- --depth 2 --workers 6      a deeper descent; more browser pages at once
 //   npm run sim -- --save before              keep this batch as .build/sim/before.json
 //   npm run sim -- --compare before           (after a change) a table of what moved, the same seeds before and after
-//   npm run sim -- --bot smart                the smart bot (experimental, see below): rites, the landing, the stair's toll
-//   npm run sim -- --bot smart --no-rites     the smart bot without its rites (what they are worth)
+//   npm run sim -- --bot plain                the first bot: no rites, no landing, no stair toll (for comparing with old reports)
+//   npm run sim -- --no-rites                 the smart bot (the default) without its rites (what they are worth)
 // Writes tests/.build/sim/report.md (read it) and runs.json (every run, for your own sums).
 //
 // What it plays: each floor's waves, as the game runs them (update() in steps of 0.05 s, nothing drawn). Between waves the bot
@@ -20,7 +20,7 @@ const {build}=require('./hook');
 const args=process.argv.slice(2), arg=(k,d)=>args.includes(k)?args[args.indexOf(k)+1]:d;
 const RUNS=+arg('--runs',100), DEPTH=+arg('--depth',0), WORKERS=+arg('--workers',4), SEED0=+arg('--seed',1);
 const KITS=arg('--kits','lamplighter,whaler,galvanist,occultist').split(',');
-const SMART=arg('--bot','plain')==='smart', RITES=!args.includes('--no-rites');
+const SMART=arg('--bot','smart')!=='plain', RITES=!args.includes('--no-rites');
 const OUT=path.join(__dirname,'.build','sim'); fs.mkdirSync(OUT,{recursive:true});
 
 /* ---- in the page: one whole run ---- */
@@ -31,7 +31,27 @@ function playRun({kit,seed,depth,smart,rites:castRites}){
   const PATH={salt:.35,trap:.5};
   T.newRun(kit,depth,{seed}); T.setP(true);
   const out={kit,seed,depth,floors:[],result:'lost',endFloor:0,endWave:0,taker:null};
-  const pts=()=>{const P=[]; for(const p of T.F.paths)for(let d=0;d<p.len;d+=.5){const q=T.posAt(p,d); P.push([q[0],q[1],d/p.len]);} return P;};
+  /* every half tile of every road: x, y, how far along (0 to 1), and which road: its gate, the rift it comes from. A fork's other
+     way is a path of its own after the roots (F.paths[nRoots+k]), and belongs to the gate it splits from (F.forks[k].gate) */
+  const pts=()=>{const F=T.F, n=F.nRoots||1, P=[];
+    F.paths.forEach((p,pi)=>{const gi=pi<n?pi:(F.forks&&F.forks[pi-n]&&F.forks[pi-n].gate!=null?Math.min(F.forks[pi-n].gate,n-1):n-1);
+      for(let d=0;d<p.len;d+=.5){const q=T.posAt(p,d); P.push([q[0],q[1],d/p.len,gi]);}}); return P;};
+  /* the smart bot defends each road by what is about to come down it (Criss, 29 Nov 2026: the sim's two-road problem). The next
+     wave is known before it is called, as it is to a player (the wave strip, the rifts): its health on each road, against the
+     firepower already covering that road, gives each road a weight. A road with more coming and less covering weighs more; one
+     with nothing coming still keeps a quarter, as a wave's late groups and Heralds may turn up there. One road: always 1 */
+  function roadWeights(F,run,P,VALUE,rangeOf){
+    const n=F.nRoots||1; if(n<2)return [1];
+    let W=null; try{W=T.drawnWaves(run.floor,run.draw&&run.draw.cards)[F.wave];}catch(e){}
+    const groups=W&&W.w?W.w:(F.def.waves[F.wave]||[]), need=Array(n).fill(0);
+    for(const g of groups){const d=T.FOES[g[0]]; if(d)need[Math.min(g[4]||0,n-1)]+=(d.hp||10)*(g[1]||1);}
+    const fp=Array(n).fill(0);
+    for(const t of F.towers){if(t.kind!=='ward'||!VALUE[t.type])continue; const R=rangeOf(t.type);
+      for(const q of P)if(Math.hypot(q[0]-t.x,q[1]-t.y)<=R)fp[q[3]]+=VALUE[t.type];}
+    const nT=need.reduce((a,b)=>a+b,0)||1, fT=fp.reduce((a,b)=>a+b,0), c=8;
+    const w=need.map((x,g)=>Math.min(4,Math.max(.25,(x/nT)/((fp[g]+c)/(fT+c*n)))));
+    return w.every(Number.isFinite)?w:Array(n).fill(1);
+  }
   const rangeOf=ty=>{try{const st=T.wstat({type:ty,br:{},kind:'ward'}); return st.range||st.light||0;}catch(e){return 0;}};
   /* the bot: buy the best value until nothing is worth it or the essence is gone */
   function bot(fl){
@@ -42,6 +62,7 @@ function playRun({kit,seed,depth,smart,rites:castRites}){
     const candleR=rangeOf('candle'), litByCandle=q=>F.towers.some(t=>t.type==='candle'&&Math.hypot(t.x-q[0],t.y-q[1])<=candleR);
     for(let k=0;k<40;k++){
       const lit=veiledFloor?P.map(litByCandle):null;
+      const RW=smart?roadWeights(F,run,P,VALUE,rangeOf):null, rw=q=>RW?RW[q[3]]||1:1;
       let best=null;
       for(const ty of run.wards){
         /* the Whaler's Try-pot is built once, like a Tithe Bowl, where things die: its Blubber Lamps drink from it, not the lamp */
@@ -62,7 +83,7 @@ function playRun({kit,seed,depth,smart,rites:castRites}){
         for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
           if(T.placeProblem(it,c,r)!=='')continue;
           const x=c+.5, y=r+.5; let v=0;
-          if(isDmg||isTithe){let cov=0, late=0, seen=0; P.forEach((q,qi)=>{const dd=Math.hypot(q[0]-x,q[1]-y); if(dd<=R){cov++; late+=q[2]; if(lit&&lit[qi])seen++;}});
+          if(isDmg||isTithe){let cov=0, late=0, seen=0; P.forEach((q,qi)=>{const dd=Math.hypot(q[0]-x,q[1]-y); if(dd<=R){const k=rw(q); cov+=k; late+=q[2]*k; if(lit&&lit[qi])seen+=k;}});
             v=(cov+late*.5+seen*.8)*(ty==='trypot'?2:isTithe?.4:VALUE[ty])/cost;}
           else if(isPath){const q=P.find(q=>Math.floor(q[0])===c&&Math.floor(q[1])===r); v=q?(.6+q[2])*PATH[ty]*6/cost:0;
             if(F.towers.filter(t=>t.type===ty).length>=4)v*=.3;}
@@ -70,7 +91,7 @@ function playRun({kit,seed,depth,smart,rites:castRites}){
             let gain=0; for(let rr=Math.max(0,r-4);rr<Math.min(rows,r+5);rr++)for(let cc=Math.max(0,c-4);cc<Math.min(cols,c+5);cc++){
               if(Math.hypot(cc-c,rr-r)>R||T.buildLit(cc,rr))continue; if(P.some(q=>Math.hypot(q[0]-cc-.5,q[1]-rr-.5)<2.2))gain++;}
             const nC=F.towers.filter(t=>t.type==='candle').length;
-            let cov=0; P.forEach((q,qi)=>{if(Math.hypot(q[0]-x,q[1]-y)<=R&&!(lit&&lit[qi]))cov++;});
+            let cov=0; P.forEach((q,qi)=>{if(Math.hypot(q[0]-x,q[1]-y)<=R&&!(lit&&lit[qi]))cov+=rw(q);});
             v=(gain*.9+cov*(veiledFloor?2:.3)/(1+nC*(veiledFloor?.15:.5)))/cost;}
           if(v>0&&(!best||v>best.v))best={v,ty,c,r};
         }
@@ -94,12 +115,11 @@ function playRun({kit,seed,depth,smart,rites:castRites}){
       for(let bi=0;bi<tree.length&&!bought;bi++){const s=T.branchState(w,bi); if(!s.max&&!s.lock&&s.cost<=T.run.ess){const e0=T.run.ess; T.buyBranch(w,bi); bought=T.run.ess<e0; if(bought){fl.branches++; fl.spent+=e0-T.run.ess;}}}
       if(!bought)break;}
   }
-  /* ---- the smart bot (--bot smart; the plain bot stays the default) ---- It casts its rites in a wave, takes the landing as a
-     player does (gift, door, room) and pays the stair's toll, which the plain bot skips. That makes it the more faithful bot and
-     the weaker one: with the toll it arrives on the Drowned Nave with about 480 essence, not 640, and its harpoons pile onto one
-     of the two roads, so the Lamplighter dies there four runs in five (Criss's runs don't). Spreading the wards over both roads
-     made every kit worse. Read its numbers as "a plain build under the real economy", and floor 2's (it lights the road against
-     Shades) as its best part. Built and measured 29 Nov 2026; see the PR. ----
+  /* ---- the smart bot (the default since 29 Nov 2026; --bot plain for the first one) ---- It casts its rites in a wave, takes
+     the landing as a player does (gift, door, room), pays the stair's toll (which the plain bot skips), lights the road against
+     Shades, and defends each road by what the next wave sends down it (roadWeights). With the roads weighed it wins about a
+     quarter to two fifths of its runs with every kit; before (#203), piling its wards onto one road, it lost the Drowned Nave
+     nine runs in ten with the Lamplighter. ----
      Rites, every half second of a wave, each only when it pays: Flare and the Great Bell when three or more veiled creatures are
      on the board; the Drowning Bell at eight creatures, or a boss near the lamp; Pillar of Salt on the thickest knot past the
      path's middle (three caught, or a boss); Kindle on the toughest creature it can see in the first half of the path; Haul Away
