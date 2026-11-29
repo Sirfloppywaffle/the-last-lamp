@@ -4,7 +4,8 @@ const {chromium}=require('playwright');
   const errs=[]; p.on('pageerror',e=>errs.push(e.message)); p.on('console',m=>{if(m.type()==='error'&&!m.text().includes('ERR_TUNNEL'))errs.push(m.text())});
   await p.goto('file://'+process.argv[2]); await p.waitForTimeout(400);
   for(const [f,tag] of [[3,'keeper'],[4,'prim']]){
-    await p.evaluate((f)=>{const T=__t; T.newRun(); T.run.floor=f; T.beginFloor(null); T.run.oil=T.run.oilMax=999; T.F.wave=T.F.def.waves.length-1; T.setP(false); T.callWave();},f);
+    /* the boss's own wave (since v20.3.2 the Keeper Below stands in the middle of the Throat, not at its end) */
+    await p.evaluate((f)=>{const T=__t; T.newRun(); T.run.floor=f; T.beginFloor(null); T.run.oil=T.run.oilMax=999; T.F.wave=T.F.def.waves.findIndex(w=>w.some(g=>g[0].indexOf('boss')===0)); T.setP(false); T.callWave();},f);
     for(const ms of [700,1500,2600]){await p.waitForTimeout(ms===700?700:ms===1500?800:1100); await p.screenshot({path:`${process.argv[3]}/intro-${tag}-${ms}.png`});}
     await p.waitForTimeout(2600);
     await p.screenshot({path:`${process.argv[3]}/intro-${tag}-after.png`});
