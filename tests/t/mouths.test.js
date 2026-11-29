@@ -103,11 +103,11 @@ const fails=[]; const ok=(c,m,d)=>{if(!c)fails.push(m+(d!==undefined?' '+JSON.st
     field('gnasher',2); out.claimedSlip=T.slipChance();
     T.F.towers=T.F.towers.filter(t=>t.kind!=='horror'); T.run.att={}; field('keeper',0); field('keeper',1);
     const bs=T.spawnFoe('boss',0,1), cr=T.spawnFoe('crawler',0,1); bs.spawnT=99; T.update(.001); const b0=bs.d, c0=cr.d; T.update(.1);
-    out.lean=T.madTier(); out.bossSpd=+((bs.d-b0)/.1).toFixed(3); out.crawlSpd=+((cr.d-c0)/.1).toFixed(3);
+    out.lean=T.madTier(); out.bossBase=T.FOES.boss.spd; out.bossSpd=+((bs.d-b0)/.1).toFixed(3); out.crawlSpd=+((cr.d-c0)/.1).toFixed(3);
     clearFoes(); return out;});
   console.log(JSON.stringify(claim));
   ok(claim.plain===0&&claim.claimedWhispers===.2&&claim.claimedSlip===.5,'Claimed: 20% at Whispers, half at Slipping',claim);
-  ok(claim.lean===3&&Math.abs(claim.bossSpd-.42)<.02&&Math.abs(claim.crawlSpd-1.14)<.02,'Leaning hastens a crawler 20%, never the Keeper Below',claim);
+  ok(claim.lean===3&&Math.abs(claim.bossSpd-claim.bossBase)<.02&&Math.abs(claim.crawlSpd-1.14)<.02,'Leaning hastens a crawler 20%, never the Keeper Below',claim);
 
   /* Teeth in the Stair: the first one each wave is eaten, every one after costs 1 more */
   const teeth=await p.evaluate(()=>{const T=fresh(), out={}; T.run.offs=['teeth']; T.F.queue=[]; T.startWave(); T.F.queue=[];
