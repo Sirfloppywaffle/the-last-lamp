@@ -42,7 +42,7 @@ There are **two palette systems**, one for each half of the game.
 | `pieces` | the kit lamps, wards and board marks | 80 |
 
 - **Each floor owns one hue** (`FLOORS[].hue`: Cistern 188, Ossuary 36, Nave 205, Throat 358, Heart 275). Its stone and water lean that way. Lamplight, bone and the near-blacks are shared by every floor.
-- **A new floor starts from its proposed palette.** Pass it to PixelLab with the prompt. When Criss approves the floor's art, run `style.py palette` again, and the set is learned from the real art and loses "proposed".
+- **A new floor starts from its proposed palette.** Pass it to PixelLab with the prompt. When Criss approves the floor's art, run `style.py palette --set floor:<key>` in its PR, and that set is learned from the real art and loses "proposed"; every other set stays as it is.
 - **Creatures share one palette on every floor,** so they read the same wherever they walk.
 
 ## 4. Sizes and the grid
@@ -90,7 +90,8 @@ python tools/pixel/style.py check piece.png --set floor:throat --snap fixed.png 
 ```bash
 python tools/pixel/style.py audit          # every piece of stair art in index.html against its set (npm run check runs this)
 python tools/pixel/style.py check a.png --set creatures
-python tools/pixel/style.py palette        # relearn art/palette.json from the approved art
+python tools/pixel/style.py palette --set floor:heart   # relearn one set from its approved art; the others stay as they are
+python tools/pixel/style.py palette        # relearn every set (the same art always gives the same file)
 ```
 
 (`python3` on Linux and macOS.)
@@ -111,7 +112,7 @@ What it checks, per piece:
 - Saltmouth's town palette checked as a stair piece: 23%;
 - the Watcher recoloured garishly: 80%, and too bright.
 
-**Relearning:** run `palette` only after Criss approves new art for a set, and commit `art/palette.json` and `art/palette.png` with that art. The file is reviewed like code: a palette that drifts to fit bad art defeats the check.
+**Relearning:** run `palette --set <set>` only after Criss approves new art for that set, and commit `art/palette.json` and `art/palette.png` with that art. Each piece's pixels are sampled from its own seed, so the same art always gives the same file and new art moves only its own set (until 29 Nov 2026 one random stream fed every piece, so adding the Throat's tiles moved every set and failed the Bellringer's lamp). The file is reviewed like code: a palette that drifts to fit bad art defeats the check.
 
 ## 8. Before a PR
 
