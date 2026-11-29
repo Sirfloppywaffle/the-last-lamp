@@ -54,10 +54,11 @@ const fails=[]; const ok=(c,m,d)=>{if(!c)fails.push(m+(d!==undefined?' '+JSON.st
     /* the rift is chosen once, marked in the break before, and is where it climbs out */
     fresh(1); const hh=T.run.draw.herald; T.F.wave=hh.wave; T.F.phase='build'; const g0=T.heraldGate(hh); T.startWave(); const q=T.F.queue.find(x=>x.type===hh.type);
     out.gate={marked:g0!==undefined,same:!!q&&q.gate===g0}; T.F.queue=[]; T.F.foes=[];
-    /* a boss's rift is marked in the break before its wave, on every map, and is where it climbs out; nothing is marked before */
+    /* a boss's rift is marked in the break before its wave, on every map, and is where it climbs out; nothing is marked before. The
+       boss's wave is found, not assumed last: since v20.3.2 the Keeper Below stands in the middle of the Throat */
     out.bossRift=[];
     for(const [fl,mv] of [[3,0],[3,1],[4,0],[4,1]]){
-      T.setMapV(mv); fresh(fl); const last=T.F.def.waves.length-1; T.F.wave=last-1; T.F.phase='build';
+      T.setMapV(mv); fresh(fl); const last=T.F.def.waves.findIndex(w=>w.some(g=>g[0].indexOf('boss')===0)); T.F.wave=last-1; T.F.phase='build';
       const early=T.riftDue().filter(x=>x.boss).length;
       T.F.wave=last; const due=T.riftDue().filter(x=>x.boss); T.startWave();
       const mid=T.riftDue().filter(x=>x.boss), bq=T.F.queue.find(x=>T.F.def.waves[last].some(g=>g[0]===x.type&&x.type.indexOf('boss')===0));
