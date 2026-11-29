@@ -10533,13 +10533,16 @@ function paintBoardPixel(c,o){
        square that meets the path, a strip (edges: h for its top and bottom, v for its sides, set in from that side's wall by inset
        [N,S,W,E]) */
     const EG=D.edges; let ne=0;
-    if(at&&EG){const h=A[EG.h]&&A[EG.h][0], v=A[EG.v]&&A[EG.v][0], n=EG.inset||[2,2,2,2];
+    if(at&&EG){const h=A[EG.h]&&A[EG.h][0], v=A[EG.v]&&A[EG.v][0], n=EG.inset||[2,2,2,2], mf=EG.flip?-1:1;
+      /* with flip, a strip is drawn for the path above it (h) or left of it (v) and mirrored for the other side, so what it shows (the
+         Throat's teeth) always faces the path */
+      const eput=(r,X,Y,sx,sy)=>{g.save(); g.translate(X+(sx<0?r[2]:0),Y+(sy<0?r[3]:0)); g.scale(sx,sy); g.drawImage(at,r[0],r[1],r[2],r[3],0,0,r[2],r[3]); g.restore();};
       for(let y=Math.max(0,Math.floor(y0)-1);y<Math.min(rows,Math.ceil(y1)+1);y++)for(let x=Math.max(0,Math.floor(x0)-1);x<Math.min(cols,Math.ceil(x1)+1);x++){
         if(!up(x,y))continue; const X=x*TS, Y=y*TS;
-        if(h&&onP(x,y-1)){g.drawImage(at,h[0],h[1],h[2],h[3],X+(TS-h[2]>>1),Y+n[0],h[2],h[3]); ne++;}
-        if(h&&onP(x,y+1)){g.drawImage(at,h[0],h[1],h[2],h[3],X+(TS-h[2]>>1),Y+TS-h[3]-n[1],h[2],h[3]); ne++;}
-        if(v&&onP(x-1,y)){g.drawImage(at,v[0],v[1],v[2],v[3],X+n[2],Y+(TS-v[3]>>1),v[2],v[3]); ne++;}
-        if(v&&onP(x+1,y)){g.drawImage(at,v[0],v[1],v[2],v[3],X+TS-v[2]-n[3],Y+(TS-v[3]>>1),v[2],v[3]); ne++;}}}
+        if(h&&onP(x,y-1)){eput(h,X+(TS-h[2]>>1),Y+n[0],1,1); ne++;}
+        if(h&&onP(x,y+1)){eput(h,X+(TS-h[2]>>1),Y+TS-h[3]-n[1],1,mf); ne++;}
+        if(v&&onP(x-1,y)){eput(v,X+n[2],Y+(TS-v[3]>>1),1,1); ne++;}
+        if(v&&onP(x+1,y)){eput(v,X+TS-v[2]-n[3],Y+(TS-v[3]>>1),mf,1); ne++;}}}
     PIX.edged=ne;
     let nl=0;
     if(at&&D.props)for(let y=Math.max(0,Math.floor(y0)-1);y<Math.min(rows,Math.ceil(y1)+1);y++)for(let x=Math.max(0,Math.floor(x0)-1);x<Math.min(cols,Math.ceil(x1)+1);x++){
