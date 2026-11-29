@@ -4,6 +4,8 @@
 //   npm run sim -- --depth 2 --workers 6      a deeper descent; more browser pages at once
 //   npm run sim -- --save before              keep this batch as .build/sim/before.json
 //   npm run sim -- --compare before           (after a change) a table of what moved, the same seeds before and after
+//   npm run sim -- --bot smart                the smart bot (experimental, see below): rites, the landing, the stair's toll
+//   npm run sim -- --bot smart --no-rites     the smart bot without its rites (what they are worth)
 // Writes tests/.build/sim/report.md (read it) and runs.json (every run, for your own sums).
 //
 // What it plays: each floor's waves, as the game runs them (update() in steps of 0.05 s, nothing drawn). Between waves the bot
@@ -18,10 +20,11 @@ const {build}=require('./hook');
 const args=process.argv.slice(2), arg=(k,d)=>args.includes(k)?args[args.indexOf(k)+1]:d;
 const RUNS=+arg('--runs',100), DEPTH=+arg('--depth',0), WORKERS=+arg('--workers',4), SEED0=+arg('--seed',1);
 const KITS=arg('--kits','lamplighter,whaler,galvanist,occultist').split(',');
+const SMART=arg('--bot','plain')==='smart', RITES=!args.includes('--no-rites');
 const OUT=path.join(__dirname,'.build','sim'); fs.mkdirSync(OUT,{recursive:true});
 
 /* ---- in the page: one whole run ---- */
-function playRun({kit,seed,depth}){
+function playRun({kit,seed,depth,smart,rites:castRites}){
   /* how much a tile of path in reach is worth, per essence, for each ward that harms. The Whaler's Tether Harpoon holds rather
      than kills, so its kit leans on the Whaling Gun */
   const T=__t, VALUE=Object.assign({harpoon:1,censer:1.25,coil:1.35,lance:1.5,chime:1.1,effigy:.55},kit==='whaler'?{harpoon:.45,lance:2.2}:{});
@@ -33,7 +36,12 @@ function playRun({kit,seed,depth}){
   /* the bot: buy the best value until nothing is worth it or the essence is gone */
   function bot(fl){
     const F=T.F, run=T.run, P=pts(), cols=T.COLS, rows=T.ROWS;
+    /* Shades and Stalkers can't be hit until candlelight (or a Flare) unveils them: on a floor that sends them, road in a
+       candle's light is worth more to a harpoon, and a candle over the road is worth much more (smart bot only) */
+    const veiledFloor=smart&&F.def.waves.some(w=>w.some(g=>g[0]==='shade'||g[0]==='stalker'));
+    const candleR=rangeOf('candle'), litByCandle=q=>F.towers.some(t=>t.type==='candle'&&Math.hypot(t.x-q[0],t.y-q[1])<=candleR);
     for(let k=0;k<40;k++){
+      const lit=veiledFloor?P.map(litByCandle):null;
       let best=null;
       for(const ty of run.wards){
         /* the Whaler's Try-pot is built once, like a Tithe Bowl, where things die: its Blubber Lamps drink from it, not the lamp */
@@ -49,19 +57,29 @@ function playRun({kit,seed,depth}){
         for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
           if(T.placeProblem(it,c,r)!=='')continue;
           const x=c+.5, y=r+.5; let v=0;
-          if(isDmg||isTithe){let cov=0, late=0; for(const q of P){const dd=Math.hypot(q[0]-x,q[1]-y); if(dd<=R){cov++; late+=q[2];}} v=(cov+late*.5)*(ty==='trypot'?2:isTithe?.4:VALUE[ty])/cost;}
+          if(isDmg||isTithe){let cov=0, late=0, seen=0; P.forEach((q,qi)=>{const dd=Math.hypot(q[0]-x,q[1]-y); if(dd<=R){cov++; late+=q[2]; if(lit&&lit[qi])seen++;}});
+            v=(cov+late*.5+seen*.8)*(ty==='trypot'?2:isTithe?.4:VALUE[ty])/cost;}
           else if(isPath){const q=P.find(q=>Math.floor(q[0])===c&&Math.floor(q[1])===r); v=q?(.6+q[2])*PATH[ty]*6/cost:0;
             if(F.towers.filter(t=>t.type===ty).length>=4)v*=.3;}
           else if(isCandle){/* light opens tiles beside the path to build on, and on the path it unveils Shades and slows */
             let gain=0; for(let rr=Math.max(0,r-4);rr<Math.min(rows,r+5);rr++)for(let cc=Math.max(0,c-4);cc<Math.min(cols,c+5);cc++){
               if(Math.hypot(cc-c,rr-r)>R||T.buildLit(cc,rr))continue; if(P.some(q=>Math.hypot(q[0]-cc-.5,q[1]-rr-.5)<2.2))gain++;}
-            const lit=F.towers.filter(t=>t.type==='candle').length;
-            let cov=0; for(const q of P)if(Math.hypot(q[0]-x,q[1]-y)<=R)cov++;
-            v=(gain*.9+cov*.3/(1+lit*.5))/cost;}
+            const nC=F.towers.filter(t=>t.type==='candle').length;
+            let cov=0; P.forEach((q,qi)=>{if(Math.hypot(q[0]-x,q[1]-y)<=R&&!(lit&&lit[qi]))cov++;});
+            v=(gain*.9+cov*(veiledFloor?2:.3)/(1+nC*(veiledFloor?.15:.5)))/cost;}
           if(v>0&&(!best||v>best.v))best={v,ty,c,r};
         }
       }
+      /* an upgrade weighed against a new ward (smart bot): a level on a striking ward is worth the road it covers times what the
+         level adds (about 45%, then 35%, then 25%; a level that adds no damage, such as the Flare Harpoon's wider flare, 15%) */
+      if(smart)for(const w of F.towers){if(w.kind!=='ward'||!VALUE[w.type])continue;
+        const tree=T.treeOf(w.type)||[], R=rangeOf(w.type); let cov=0, late=0; for(const q of P)if(Math.hypot(q[0]-w.x,q[1]-w.y)<=R){cov++; late+=q[2];}
+        for(let bi=0;bi<tree.length;bi++){const st=T.branchState(w,bi); if(st.max||st.lock||!(st.cost<=run.ess))continue;
+          const lvl=(w.br&&w.br[tree[bi].k])||0, dmg=/damage|faster|reload|strike|harder|bolt/i.test(st.desc||'');
+          const g=dmg?[.45,.35,.25][Math.min(2,lvl)]:.15, v=(cov+late*.5)*VALUE[w.type]*g/st.cost;
+          if(!best||v>best.v)best={v,branch:true,w,bi};}}
       if(!best||best.v<.05)break;
+      if(best.branch){const e0=run.ess; T.buyBranch(best.w,best.bi); if(run.ess>=e0)break; fl.branches++; fl.spent+=e0-run.ess; continue;}
       const e0=run.ess; T.setSel({kind:'ward',type:best.ty}); T.tryPlace(best.c,best.r); T.setSel(null); fl.spent+=Math.max(0,e0-run.ess);
       fl.built[best.ty]=(fl.built[best.ty]||0)+1;
     }
@@ -71,27 +89,91 @@ function playRun({kit,seed,depth}){
       for(let bi=0;bi<tree.length&&!bought;bi++){const s=T.branchState(w,bi); if(!s.max&&!s.lock&&s.cost<=T.run.ess){const e0=T.run.ess; T.buyBranch(w,bi); bought=T.run.ess<e0; if(bought){fl.branches++; fl.spent+=e0-T.run.ess;}}}
       if(!bought)break;}
   }
+  /* ---- the smart bot (--bot smart; the plain bot stays the default) ---- It casts its rites in a wave, takes the landing as a
+     player does (gift, door, room) and pays the stair's toll, which the plain bot skips. That makes it the more faithful bot and
+     the weaker one: with the toll it arrives on the Drowned Nave with about 480 essence, not 640, and its harpoons pile onto one
+     of the two roads, so the Lamplighter dies there four runs in five (Criss's runs don't). Spreading the wards over both roads
+     made every kit worse. Read its numbers as "a plain build under the real economy", and floor 2's (it lights the road against
+     Shades) as its best part. Built and measured 29 Nov 2026; see the PR. ----
+     Rites, every half second of a wave, each only when it pays: Flare and the Great Bell when three or more veiled creatures are
+     on the board; the Drowning Bell at eight creatures, or a boss near the lamp; Pillar of Salt on the thickest knot past the
+     path's middle (three caught, or a boss); Kindle on the toughest creature it can see in the first half of the path; Haul Away
+     on the foremost creature once it is past two thirds; Raise the Dead on the biggest pile of bones; Name the Thing on the kind
+     there are six or more of. It never casts the Anchor, Unbind, Overload, the Wisp or the Toll. */
+  function rites(fl){
+    const F=T.F, run=T.run, ready=k=>run.rites.includes(k)&&(F.cd[k]||0)<=0;
+    const live=F.foes.filter(e=>!e.dead&&e.d>0), prog=e=>e.d/((F.paths[e.gate]||F.paths[0]).len);
+    const cast=(k,fn)=>{fn(); fl.casts[k]=(fl.casts[k]||0)+1;};
+    if(!live.length)return;
+    const veiled=live.filter(e=>e.def.veiled).length;
+    for(const k of ['flare','greatbell'])if(ready(k)&&veiled>=3)cast(k,()=>T.castRite(k));
+    if(ready('bell')&&(live.length>=8||live.some(e=>e.def.boss&&prog(e)>.6)))cast('bell',()=>T.castRite('bell'));
+    if(ready('pillar')){let best=null; for(const e of live){if(prog(e)<.45)continue; const n=live.filter(o=>Math.hypot(o.x-e.x,o.y-e.y)<=1.6);
+        const v=n.length+(n.some(o=>o.def.boss&&prog(o)>.7)?3:0); if(!best||v>best.v)best={v,x:e.x,y:e.y};}
+      if(best&&best.v>=3)cast('pillar',()=>T.castPillar(best.x,best.y));}
+    if(ready('kindle')){const c=live.filter(e=>!e.def.boss&&prog(e)<.5&&T.canSee(e)).sort((a,b)=>b.hp-a.hp)[0]; if(c&&c.hp>=40)cast('kindle',()=>T.castKindle(c));}
+    if(ready('haul')){const e=live.slice().sort((a,b)=>prog(b)-prog(a))[0]; if(e&&prog(e)>.66)cast('haul',()=>T.castHaul(e.x,e.y));}
+    if(ready('raise')&&F.bodies&&F.bodies.size){let b=null; for(const v of F.bodies.values())if(!b||v.n>b.n)b=v; if(b&&b.n>=3)cast('raise',()=>T.castRaise(b.x,b.y));}
+    if(run.rites.includes('name')&&!F.nameUsed){const n={}; for(const e of live)if(T.canSee(e)&&!e.def.boss)n[e.type]=(n[e.type]||0)+1;
+      const top=Object.entries(n).sort((a,b)=>b[1]-a[1])[0]; if(top&&top[1]>=6)cast('name',()=>T.castName(live.find(e=>e.type===top[0]&&T.canSee(e))));}
+  }
+  /* the landing, through its own cards: the gift (a relic, then a ward, then a rite it can cast, then the first); a patron's
+     offering refused; a relic step's first; then a door, never a descent (a touch game), a Trial, the Deep Stair, a cage, a
+     shrine or the bones table: Rest when the lamp is under 60%, else a Reliquary, a Merchant with 100 essence, an Event, then
+     anything left. In the room: Rest tends the lamp, a Merchant sells its first ware it can pay for when 250 or more is in hand
+     (what the next floor's wards need comes first), a Reliquary its first
+     gift, an Event its first choice; then the stair, and its toll, as descend() takes it */
+  function landing(fl,salvage){
+    T.openDraft(salvage,0);
+    const CAST=['flare','greatbell','bell','pillar','kindle','haul','raise','name'];
+    let bought=false;
+    for(let s=0;s<20;s++){
+      const F=T.F, d=F&&F.draft; if(!d||d.done||F.phase!=='draft')return true;
+      const ch=[...document.querySelectorAll('#mChoices .choice')].filter(c=>!c.classList.contains('off'));
+      const act=t=>[...document.querySelectorAll('#mActions button')].find(b=>t.test(b.textContent));
+      if(d.step==='gift'&&d.patron){const a=act(/^Refuse/); if(a){a.click(); continue;}}
+      if(d.step==='gift'){const o=d.opts, rank=x=>x.kind==='relic'?0:x.kind==='ward'?1:x.kind==='rite'&&CAST.includes(x.key)?2:3;
+        let i=0; for(let j=1;j<o.length;j++)if(rank(o[j])<rank(o[i]))i=j;
+        fl.gift=o[i]?o[i].kind+':'+o[i].key:'none'; const all=[...document.querySelectorAll('#mChoices .choice')]; if(all[i]){all[i].click(); continue;}}
+      if(d.step==='relic'&&ch[0]){ch[0].click(); continue;}
+      if(d.step==='fork'){
+        const ok=d.doors.map((x,i)=>({x,i})).filter(({x})=>!x.descent&&!x.trial&&!['deep','cage','shrine','bones'].includes(x.room));
+        const R=T.run, want=R.oil<R.oilMax*.6?['rest','reliquary','merchant','event']:R.ess>=100?['reliquary','merchant','event','rest']:['reliquary','event','rest','merchant'];
+        let pick=null; for(const r of want){pick=ok.find(o=>o.x.room===r); if(pick)break;}
+        if(!pick)pick=ok[0]||d.doors.map((x,i)=>({x,i})).find(o=>!o.x.descent); if(!pick)return false;
+        fl.door=pick.x.room; T.chooseDoor(d,pick.i); continue;}
+      if(d.step==='room'){const r=d.room;
+        if(r.type==='merchant'&&!bought&&ch.length&&T.run.ess>=250){bought=true; ch[0].click(); continue;}
+        if((r.type==='rest'||r.type==='reliquary'||r.type==='event')&&ch.length){ch[0].click(); continue;}
+        const a=act(/Take the stair|Walk away|Descend/); if(a){a.click(); continue;}}
+      if(ch.length){ch[0].click(); continue;}
+      const a=act(/Take the stair|Walk away|Descend|Continue/); if(a){a.click(); continue;}
+      return false;
+    }
+    return false;
+  }
   for(let guard=0;guard<40;guard++){
     const F=T.F, run=T.run;
     const fl={floor:run.floor,name:F.def.name,entries:F.nRoots,elite:!!F.elite,omen:F.omen||null,ess0:run.ess,oil0:run.oil,oilMax:run.oilMax,
-      waves:[],built:{},branches:0,spent:0,earned:0,leak:{},kill:{}};
+      waves:[],built:{},branches:0,spent:0,earned:0,leak:{},kill:{},casts:{}};
     out.floors.push(fl);
-    let dead=false;
+    let dead=false, lastInv=0;
     while(true){
-      if(F.phase==='build'){bot(fl); T.startWave();
+      if(F.phase==='build'){bot(fl); if(!fl.layout0)fl.layout0={ess:run.ess,towers:F.towers.map(t=>t.type+'@'+t.c+','+t.r),lit:(()=>{let n=0; for(let r=0;r<T.ROWS;r++)for(let c=0;c<T.COLS;c++)if(T.buildLit(c,r))n++; return n;})(),light:F.L.map(L=>+L.r.toFixed(1)).join(' ')}; T.startWave();
         /* what came (every creature, the health it came with) and what the wave paid: essence in, less the half of what was built
            that a cleared floor hands back (that is salvage, not earnings) */
         const w={n:F.wave,oil0:run.oil,ess0:run.ess,leaked:0,killed:0,t:0,spawned:0,hp:0,types:{}}; fl.waves.push(w);
-        const inv=F.towers.reduce((s,t)=>s+(t.kind==='ward'?t.invested||0:0),0);
+        const inv=F.towers.reduce((s,t)=>s+(t.kind==='ward'?t.invested||0:0),0); lastInv=inv;
+        if(smart)T.setP(false);
         const seen=new Map(), met=new Set();
         for(let i=0;i<20*600;i++){
-          T.update(.05); w.t+=.05;
+          T.update(.05); w.t+=.05; if(smart&&castRites&&i%10===5&&F.phase==='wave')rites(fl);
           for(const e of F.foes)if(!seen.has(e)&&!met.has(e)){seen.set(e,e); met.add(e); w.spawned++; w.hp+=e.max||e.hp||0; w.types[e.type]=(w.types[e.type]||0)+1;}
           for(const e of seen.keys()){if(!e.dead)continue; seen.delete(e); const P=F.paths[e.gate]||F.paths[0], leak=e.d>=P.len-.45&&e.hp>0;
             if(leak){w.leaked++; fl.leak[e.type]=(fl.leak[e.type]||0)+1;} else {w.killed++; fl.kill[e.type]=(fl.kill[e.type]||0)+1;}}
           if(F.phase!=='wave'||T.F!==F)break;
         }
-        w.oil1=run.oil; w.t=+w.t.toFixed(1); w.hp=Math.round(w.hp);
+        T.setP(true); w.oil1=run.oil; w.t=+w.t.toFixed(1); w.hp=Math.round(w.hp);
         w.earned=run.ess-w.ess0-(F.phase==='cleared'&&run.floor<T.FLOORS.length-1?Math.floor(inv*.5):0); fl.earned+=w.earned;
         if(F.phase==='wave'){out.result='stuck'; dead=true; break;}
         continue;}
@@ -103,7 +185,10 @@ function playRun({kit,seed,depth}){
     out.endFloor=run.floor; out.endWave=F.wave;
     if(dead){if(out.result==='lost'&&F.phase!=='over')out.result='stuck'; break;}
     if(run.floor>=T.FLOORS.length-1){out.result='won'; break;}
-    /* the gift: a relic first, else a ward; then straight down */
+    if(smart){const f0=run.floor; const ok=landing(fl,Math.floor(lastInv*.5));
+      if(T.run.floor===f0+1&&T.F!==F){T.setP(true); continue;}
+      out.result='stuck at the landing'+(ok?'':' (no way on)'); break;}
+    /* the plain bot: a relic first, else a ward; then straight down, with no toll */
     try{const opts=T.draftOptions(3,F.elite)||[]; const o=opts.find(o=>o.kind==='relic')||opts.find(o=>o.kind==='ward');
       if(o&&o.kind==='relic'){T.addRelic(o.key); fl.gift='relic:'+o.key;} else if(o){run.wards.push(o.key); fl.gift='ward:'+o.key;}}catch(e){fl.gift='error';}
     document.getElementById('modal').hidden=true; F.blocking=null;
@@ -178,7 +263,7 @@ function compare(old,runs,name){
 
 (async()=>{
   const {hooked}=build();
-  const jobs=[]; for(const kit of KITS)for(let i=0;i<RUNS;i++)jobs.push({kit,seed:SEED0+i,depth:DEPTH});
+  const jobs=[]; for(const kit of KITS)for(let i=0;i<RUNS;i++)jobs.push({kit,seed:SEED0+i,depth:DEPTH,smart:SMART,rites:RITES});
   const b=await chromium.launch(), runs=[], t0=Date.now(); let done=0;
   const worker=async()=>{const ctx=await b.newContext({viewport:{width:412,height:860}}), p=await ctx.newPage();
     p.on('pageerror',e=>console.log('PAGEERR',e.message));
