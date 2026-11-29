@@ -2,7 +2,8 @@
 // map of the floor; since step 6c turned inside out: a path square is the causeway's stone, every other square the flooded hall's water,
 // with columns standing in it and a pier rising under each ward built there) and the five piloted creatures come from their sheets,
 // lit, dark and as echoes (every creature but the Heralds and the Primordial, steps 6 and 6b); the Ossuary is laid too (step 7: slabs a
-// square, a sunken aisle, its forks); every floor not yet drawn keeps its painted tiles, wards and marks, and its creatures come from their
+// square, a sunken aisle, its forks), and the Drowned Nave (step 8: a checkered aisle under water, slate and pews, Gothic piers lining
+// the aisle, its forks); every floor not yet drawn keeps its painted tiles, wards and marks, and its creatures come from their
 // sheets too (step 6b); turning it off puts the paint back.
 const {chromium}=require('playwright');
 const fails=[]; const ok=(c,m,d)=>{if(!c)fails.push(m+(d!==undefined?' '+JSON.stringify(d):''));};
@@ -118,9 +119,54 @@ const fails=[]; const ok=(c,m,d)=>{if(!c)fails.push(m+(d!==undefined?' '+JSON.st
     return o;});
   ok(ost.track&&ost.built&&ost.s1===ost.s0+1&&ost.s2===ost.s0,'on the Ossuary, a pyramid beside a ward shows only its broken base, and stands whole again when the ward is gone',ost);
   ok(ost.diff<50,'the Ossuary laid again round a ward is the Ossuary laid whole',ost.diff);
-  const rest=await p.evaluate(()=>{const T=__t, o={}; T.setMapV(0); T.newRun('lamplighter',0,{seed:9}); T.run.floor=2; T.beginFloor(null); o.nave=T.pixOn(); o.art=!!T.artOf('gnasher').pix;
+  /* the Drowned Nave (pixel stair step 8), on all three maps, a Gothic nave (Criss, 28 Nov 2026: direction D from his photos, glazing 1):
+     the aisle a checker of pale and black marble under a sheet of water, sunk a step, and every fork's detour the same; the rest plain
+     dark slate under rows of pews; Gothic piers lining the aisle a square back from it (hug), none on it; lamplight glinting on the aisle's
+     water and nowhere else. A square's checker is read at the middles of its sixteen cells, so a prop on a square here and there is
+     allowed for */
+  for(const mv of [0,1,2]){
+    const r=await p.evaluate((mv)=>{const T=__t; T.setMapV(mv); T.newRun('lamplighter',0,{seed:9}); T.run.floor=2; T.beginFloor(null); T.setP(false);
+      const o={pix:T.pixOn()}, g=T.floorPx, s=g.canvas.width/T.COLS, P=T.F.pathTiles, isP=(x,y)=>P.has(x+','+y);
+      const L=(x,y)=>{const d=g.getImageData(Math.floor(x*s),Math.floor(y*s),1,1).data; return d[0]*.299+d[1]*.587+d[2]*.114;};
+      const chk=(x,y)=>{let a=0,b=0; for(let j=0;j<4;j++)for(let i=0;i<4;i++){const v=L(x+(i+.5)/4,y+(j+.5)/4); if((i+j)%2)b+=v; else a+=v;} return Math.abs(a-b)/8;};
+      let pc=0,pn=0,fc=0,fn=0; for(let y=0;y<T.ROWS;y++)for(let x=0;x<T.COLS;x++){const c=chk(x,y); if(isP(x,y)){pn++; if(c>6)pc++;} else{fn++; if(c>6)fc++;}}
+      o.aisle=pc/pn; o.plain=1-fc/fn;
+      o.forks=T.F.forks.length; o.fork=0; o.forkChk=0;
+      for(let k=T.F.nRoots;k<T.F.paths.length;k++){const Q=T.F.paths[k], seen=new Set();
+        for(let d=0;d<Q.len;d+=.25){const q=T.posAt(Q,d), x=Math.floor(q[0]), y=Math.floor(q[1]); if(x<0||y<0||x>=T.COLS||y>=T.ROWS||seen.has(x+','+y))continue; seen.add(x+','+y); o.fork++; if(chk(x,y)>6)o.forkChk++;}}
+      const C=T.PIX.cols||[]; o.cols=C.length/2; o.colOnPath=0; o.colAway=0;
+      for(let i=0;i<C.length;i+=2){const x=C[i], y=C[i+1]; if(isP(x-1,y-1)||isP(x,y-1)||isP(x-1,y)||isP(x,y))o.colOnPath++;
+        let near=false; for(let dy=-2;dy<=1;dy++)for(let dx=-2;dx<=1;dx++)if(isP(x+dx,y+dy))near=true; if(!near)o.colAway++;}
+      o.water=T.PIX.water?T.PIX.water.length/4:-1; o.paths=P.size; o.laid=T.PIX.laid;
+      return o;},mv);
+    ok(r.pix,'map '+mv+': the Drowned Nave is a pixel floor',r);
+    ok(r.aisle>=.75&&r.plain>=.85,'map '+mv+': the path is the checkered aisle, the rest plain slate',r);
+    ok(r.forks>=1&&r.fork>4&&r.forkChk>=r.fork*.75,'map '+mv+': every fork\'s detour is the checkered aisle too',r);
+    ok(r.cols>=4&&!r.colOnPath&&!r.colAway,'map '+mv+': Gothic piers line the aisle a square back from it, none on it',[r.cols,r.colOnPath,r.colAway]);
+    ok(r.water===r.paths,'map '+mv+': the lamplight glints on the aisle\'s water and nowhere else',[r.water,r.paths]);
+    ok(r.laid>=20,'map '+mv+': rows of pews stand on the floor',r.laid);
+  }
+  /* a pew gives way to a ward built on its square and stands again when the ward is gone; a pier beside a ward breaks to its base; the
+     floor laid again round them is the floor laid whole */
+  const nv=await p.evaluate(()=>{const T=__t, o={}; T.setMapV(0); T.newRun('lamplighter',0,{seed:9}); T.run.floor=2; T.beginFloor(null); T.setP(true); T.run.ess=9999; T.render();
+    const n0=T.PIX.laid, P=T.F.pathTiles, it={kind:'ward',type:'harpoon'}; o.n0=n0; o.track=T.PIX.track;
+    for(let r=0;r<T.ROWS&&!o.q;r++)for(let c=0;c<T.COLS&&!o.q;c++){if(P.has(c+','+r)||T.placeProblem(it,c,r))continue;
+      T.setSel(it); T.tryPlace(c,r); T.setSel(null); T.render(); T.boardArtSet('pixel');
+      if(T.PIX.laid===n0-1)o.q=[c,r]; else{T.sellTower(T.F.towers[T.F.towers.length-1],true); T.render();}}
+    if(o.q){T.boardArtSet('pixel'); const g=T.floorPx, W=g.canvas.width, H=g.canvas.height; o.n1=T.PIX.laid;
+      T.sellTower(T.F.towers[T.F.towers.length-1],true); T.render(); const a=g.getImageData(0,0,W,H).data.slice(); T.boardArtSet('pixel'); const c=g.getImageData(0,0,W,H).data;
+      let n=0; for(let i=0;i<a.length;i++)if(Math.abs(a[i]-c[i])>4)n++; o.diff=n; o.n2=T.PIX.laid;}
+    const C=T.PIX.cols; o.s0=T.PIX.stumps; let best=null;
+    for(let i=0;i<C.length;i+=2){const q=[C[i],C[i+1]-1]; if(P.has(q.join(','))||T.placeProblem(it,q[0],q[1]))continue; const d=Math.hypot(C[i]-T.F.lx,C[i+1]-T.F.ly); if(!best||d<best[2])best=[C[i],C[i+1],d];}
+    T.setSel(it); T.tryPlace(best[0],best[1]-1); T.setSel(null); T.render(); o.s1=T.PIX.stumps;
+    T.sellTower(T.F.towers[T.F.towers.length-1],true); T.render(); o.s2=T.PIX.stumps;
+    return o;});
+  ok(nv.track&&nv.q&&nv.n1===nv.n0-1&&nv.n2===nv.n0,'on the Nave, a pew gives way to a ward built on its square and stands again when it is gone',nv);
+  ok(nv.diff<50,'the Nave laid again round a ward is the Nave laid whole',nv.diff);
+  ok(nv.s1===nv.s0+1&&nv.s2===nv.s0,'on the Nave, a pier beside a ward shows only its broken base, and stands whole again when the ward is gone',nv);
+  const rest=await p.evaluate(()=>{const T=__t, o={}; T.setMapV(0); T.newRun('lamplighter',0,{seed:9}); T.run.floor=3; T.beginFloor(null); o.nave=T.pixOn(); o.art=!!T.artOf('gnasher').pix;
     T.run.floor=0; T.beginFloor(null); T.boardArtSet('painted'); o.off=T.pixOn(); o.artOff=!!T.artOf('gnasher').pix; o.st=localStorage.getItem('ll-board'); T.setP(false); for(let i=0;i<5;i++)T.render(); return o;});
-  ok(!rest.nave&&rest.art,'a floor not yet drawn (the Drowned Nave) keeps its painted tiles; its creatures come from their sheets (step 6b)',rest);
+  ok(!rest.nave&&rest.art,'a floor not yet drawn (the Throat) keeps its painted tiles; its creatures come from their sheets (step 6b)',rest);
   ok(!rest.off&&!rest.artOff&&/painted/.test(rest.st||''),'turned off, the paint is back',rest);
   /* the five kit lamps (pixel stair step 1): on a pixel Cistern the board's lamp is drawn from its kit's sheet, each unlike the others
      and unlike the paint; icons and the descent map (no board flag) stay painted; another floor, or the painted board, is untouched;
@@ -134,7 +180,7 @@ const fails=[]; const ok=(c,m,d)=>{if(!c)fails.push(m+(d!==undefined?' '+JSON.st
       o.px[k]=__lampImg(k,true,1); o.pt[k]=__lampImg(k,false,1); o.anim[k]=new Set([.1,.3,.5,.7,.9].map(tm=>__lampImg(k,true,tm))).size;
       for(let i=0;i<5;i++)T.render();}
     T.F.lampRing=1; o.toll=__lampImg('bellringer',true,1.2); T.F.lampRing=0;
-    T.newRun('galvanist',0,{seed:9}); T.run.floor=2; T.beginFloor(null); o.oss=T.pixOn(); o.ossSame=__lampImg('galvanist',true,1)===__lampImg('galvanist',false,1);
+    T.newRun('galvanist',0,{seed:9}); T.run.floor=3; T.beginFloor(null); o.oss=T.pixOn(); o.ossSame=__lampImg('galvanist',true,1)===__lampImg('galvanist',false,1);
     T.run.floor=0; T.beginFloor(null); T.boardArtSet('painted'); o.offSame=__lampImg('galvanist',true,1)===__lampImg('galvanist',false,1); return o;},[kits,lampProbe.toString()]);
   ok(lamps.on&&kits.every(k=>lamps.ready[k]),'the five kit lamps load',lamps.ready);
   ok(new Set(kits.map(k=>lamps.px[k])).size===5,'on a pixel Cistern each kit draws its own lamp',lamps.px);
@@ -179,7 +225,7 @@ const fails=[]; const ok=(c,m,d)=>{if(!c)fails.push(m+(d!==undefined?' '+JSON.st
     T.setP(false); T.F.phase='wave'; T.F.queue=[{t:0,type:'crawler',gate:0},{t:.5,type:'crawler',gate:0}];
     for(let i=0;i<120;i++){T.update(1/30); T.render();}
     T.F.towers.length=0; for(let i=0;i<5;i++)T.render();
-    at('pixel','bellringer',2); o.oss=T.pixOn(); o.ossSame=W10.every(w=>__wardImg(w,null,1)===o.pt[w]);
+    at('pixel','bellringer',3); o.oss=T.pixOn(); o.ossSame=W10.every(w=>__wardImg(w,null,1)===o.pt[w]);
     at('painted','bellringer',0); o.offSame=W10.every(w=>__wardImg(w,null,1)===o.pt[w]); return o;},[W10,LOOPS,DARKS,KITS5,wardProbe.toString()]);
   ok(wards.on&&wards.cap&&W10.every(w=>wards.ready[w]),'the nine base wards load',wards.ready);
   ok(W10.every(w=>wards.px[w]!==wards.pt[w]),'on a pixel Cistern each base ward draws from its sheet, not its paint',{px:wards.px,pt:wards.pt});
@@ -358,7 +404,7 @@ const fails=[]; const ok=(c,m,d)=>{if(!c)fails.push(m+(d!==undefined?' '+JSON.st
       try{T.update(1/30); T.render();}catch(err){errs++; o.err=String(err);}}
     o.errs=errs; o.cachedWave=T.WATER_PX.body===body;
     /* another floor, and the painted board, build no water of their own */
-    at('pixel',2); T.render(); o.oss=T.pixOn(); o.ossNone=T.WATER_PX.lines!==T.F.waterLines;
+    at('pixel',3); T.render(); o.oss=T.pixOn(); o.ossNone=T.WATER_PX.lines!==T.F.waterLines;
     at('painted',0); T.render(); o.offNone=T.WATER_PX.lines!==T.F.waterLines;
     return o;});
   ok(s5.on&&s5.water>0&&s5.spots>0&&s5.hallow,'a pixel Cistern with her water, the Wrong Sun\'s spots and the Hallowed Ground',s5);
@@ -406,7 +452,7 @@ const fails=[]; const ok=(c,m,d)=>{if(!c)fails.push(m+(d!==undefined?' '+JSON.st
     o.errs=errs;
     /* one drawing for the Keeper: red as the Keeper Below, magenta once bound */
     o.kb=[one('keeper',.3).h,one('boss',.3).h];
-    at('pixel',2); o.oss=T.pixOn(); o.ossArt=NEW6.every(k=>T.artOf(k).pix);
+    at('pixel',3); o.oss=T.pixOn(); o.ossArt=NEW6.every(k=>T.artOf(k).pix);
     at('painted',0); o.offArt=NEW6.some(k=>T.artOf(k).pix);
     return o;},[NEW6,foeProbe.toString()]);
   ok(s6.on&&NEW6.every(k=>s6.ready[k]&&s6.whole[k]),'every new sheet loads, its frames all there',s6.whole);
