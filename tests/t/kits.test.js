@@ -131,17 +131,17 @@ const fails=[]; const ok=(cond,msg,detail)=>{if(!cond)fails.push(msg+(detail!==u
     // every lamp drinks: three lamps with no pot cost 3
     {const extra=tiles().filter(([c,r])=>T.placeProblem({kind:'ward',type:'candle'},c,r)==='').slice(0,2); extra.forEach(([c,r])=>placeAt('candle',c,r)); T.update(1/30);
      T.F.phase='build'; T.run.oil=20; out.wh.due=T.blubberDue(); T.startWave(); out.wh.toll3=20-T.run.oil;}
-    // a Try-pot renders the dead: 6 Gnashers (2 oil each) make one measure, which feeds the next wave
+    // a Try-pot renders the dead: 3 oil of the dead make a measure (POT_MEASURE, 6 until 29 Nov 2026), so 3 Gnashers (2 oil each) make two, and one feeds the next wave
     setup('whaler'); T.run.oil=T.run.oilMax=20;
     placeAt('candle',edge[0],edge[1]); T.update(1/30);
     const PW=T.F.paths[0]; let pd=PW.len-2; const pq=T.posAt(PW,pd);
     const pt=tiles().filter(([c,r])=>T.placeProblem({kind:'ward',type:'trypot'},c,r)==='').sort((a,b)=>Math.hypot(a[0]+.5-pq[0],a[1]+.5-pq[1])-Math.hypot(b[0]+.5-pq[0],b[1]+.5-pq[1]))[0];
     const pot=placeAt('trypot',pt[0],pt[1]); T.update(1/30);
-    for(let i=0;i<6;i++){const g=T.spawnFoe('gnasher',0,pd); g.x=pot.x+.3; g.y=pot.y; T.hurt(g,1e6);}
+    for(let i=0;i<3;i++){const g=T.spawnFoe('gnasher',0,pd); g.x=pot.x+.3; g.y=pot.y; T.hurt(g,1e6);}
     out.wh.meas=pot.meas||0;
     T.startWave(); out.wh.fed={oil:T.run.oil, meas:pot.meas};
     // a full pot pours into the lamp
-    pot.meas=4; T.run.oil=10; for(let i=0;i<6;i++){const g=T.spawnFoe('gnasher',0,pd); g.x=pot.x+.3; g.y=pot.y; T.hurt(g,1e6);}
+    pot.meas=4; T.run.oil=10; for(let i=0;i<3;i++){const g=T.spawnFoe('gnasher',0,pd); g.x=pot.x+.3; g.y=pot.y; T.hurt(g,1e6);}
     out.wh.pour=T.run.oil;
     // what is left when the floor ends pours in
     pot.meas=3; T.run.oil=10; out.wh.endPour=[T.potsPour(),T.run.oil,pot.meas];
@@ -241,7 +241,7 @@ const fails=[]; const ok=(cond,msg,detail)=>{if(!cond)fails.push(msg+(detail!==u
   ok(r.wh.light===.8,'a Blubber Lamp burns 0.8 wider',r.wh.light);
   ok(r.wh.toll===1,'one Blubber Lamp drinks 1 oil a wave with no pot',r.wh.toll);
   ok(r.wh.toll3===3&&r.wh.due.lamps===3,'every Blubber Lamp drinks: three cost 3',[r.wh.toll3,r.wh.due]);
-  ok(r.wh.meas===2&&r.wh.fed.oil===20&&r.wh.fed.meas===1,'six Gnashers render two measures, and one feeds the lamp',[r.wh.meas,r.wh.fed]);
+  ok(r.wh.meas===2&&r.wh.fed.oil===20&&r.wh.fed.meas===1,'three Gnashers render two measures, and one feeds the lamp',[r.wh.meas,r.wh.fed]);
   ok(r.wh.pour===12,'a full pot pours its overflow into the lamp',r.wh.pour);
   ok(r.wh.endPour.join()==='3,13,0','what is left at the floor end pours in',r.wh.endPour);
   ok(!r.wh.lampHasPot,'other kits have no Try-pot');

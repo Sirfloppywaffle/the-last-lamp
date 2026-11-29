@@ -1008,7 +1008,7 @@ const pick=a=>a[Math.floor(RNG()*a.length)];
 const dst=(ax,ay,bx,by)=>Math.hypot(ax-bx,ay-by);
 const TAU=Math.PI*2;
 /* shown on the title screen, so it's always clear which build is being played (bump it with each release) */
-const GAME_VERSION='20.3.3';
+const GAME_VERSION='20.3.4';
 const IS_IPHONE=/iPhone|iPod/.test(navigator.userAgent);
 const reduceMotion=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 const PAL={tallow:'#EDB45A',brine:'#6AA99F',mad:'#A97CE2',wound:'#DA5A4B',bone:'#E4DDCC'};
@@ -1100,8 +1100,10 @@ const LEAP=4, GLINT_R=1.3, GLINT_T=1.5, GLINT_MAX=8, STAR_R=3, STAR_T=4;
 /* Kindle: how long a creature burns, how far its light reaches, how hard it burns and how fast it runs */
 const KINDLE_T=8, KINDLE_R=1.8, KINDLE_DPS=5, KINDLE_RUN=1.25, THREAD_T=2;
 /* the Whaler: how much wider a Blubber Lamp burns; the Try-pot's reach, its measure and how many it holds;
-   how fast the line's grip tightens and how far it goes; how often Reel In hauls */
-const BLUBBER_LIGHT=.8, POT_R=2.4, POT_MEASURE=6, POT_MAX=4, TETHER_RATE=.12, TETHER_MAX=.4, HAUL_EVERY=4;
+   how fast the line's grip tightens and how far it goes; how often Reel In hauls. A measure is 3 oil of the dead, not 6 (Criss,
+   29 Nov 2026): at 6 a pot made 2 to 3.5 measures a floor while each Blubber Lamp drinks one a wave, so every lamp cost the lamp
+   2 to 4 oil a floor; at 3 the balance simulator has that about halved */
+const BLUBBER_LIGHT=.8, POT_R=2.4, POT_MEASURE=3, POT_MAX=4, TETHER_RATE=.12, TETHER_MAX=.4, HAUL_EVERY=4;
 /* the Occultist: how far from a body a Corpse Candle can stand; how many bones a pile holds, how near a death has to be
    to join a pile, and how many bodies a floor keeps (the oldest crumble first); what each tier of madness adds to a Bone Spear and
    to every horror; how fast an unbound horror charges, and what it deals (a base, and more for each point of its madness) */
