@@ -586,6 +586,13 @@ const fails=[]; const ok=(c,m,d)=>{if(!c)fails.push(m+(d!==undefined?' '+JSON.st
       for(let i=0;i<d.length;i+=4){hs=(hs*31+d[i]+d[i+1]*3+d[i+2]*7)>>>0; if(d[i]+d[i+1]+d[i+2]>120)lit++;} return {intro:!!T.F.intro,pix:!!T.artOf('boss').pix,tiles:T.pixOn(),hs,lit};});
   }
   ok(rev.pixel.intro&&rev.pixel.pix&&rev.pixel.tiles&&rev.pixel.lit>500,'with Pixel on, the Keeper Below rises from its sheet over the pixel Throat',rev);
+  /* the Primordial's reveal (step 10): with Pixel on it rises from its own sheet over the pixel Heart */
+  await p.evaluate(()=>{const T=__t; T.boardArtSet('pixel'); T.newRun('lamplighter',0,{seed:9}); T.run.floor=4; T.beginFloor(null); T.run.oil=T.run.oilMax=999; T.F.wave=T.F.def.waves.findIndex(w=>w.some(g=>g[0]==='boss2')); T.setP(false); T.callWave();});
+  await p.waitForTimeout(1300);
+  const rv2=await p.evaluate(()=>{const T=__t, cv=document.getElementById('board'), c=cv.getContext('2d'); T.setP(true); if(T.F.intro)T.F.intro.t=1.9; T.render();
+    const w=cv.width, h=cv.height, d=c.getImageData(Math.round(w*.25),Math.round(h*.15),Math.round(w*.5),Math.round(h*.4)).data; let lit=0;
+    for(let i=0;i<d.length;i+=4)if(d[i]+d[i+1]+d[i+2]>120)lit++; return {intro:!!T.F.intro,pix:!!T.artOf('boss2').pix,tiles:T.pixOn(),lit};});
+  ok(rv2.intro&&rv2.pix&&rv2.tiles&&rv2.lit>500,'with Pixel on, the Primordial rises from its sheet over the pixel Heart',rv2);
   ok(rev.painted.intro&&!rev.painted.pix&&rev.pixel.hs!==rev.painted.hs,'painted, the reveal is the paint',rev);
   /* the creature icons (Criss, 18 Nov 2026: "replace icons with new"): with Pixel chosen, the icons of the wave preview, the Grimoire and
      the lesson cards come from the sheets, run or no run, sized among themselves as the paint's were; a creature not yet met is its
