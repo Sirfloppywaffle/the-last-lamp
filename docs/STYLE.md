@@ -38,7 +38,7 @@ There are **two palette systems**, one for each half of the game.
 | `floor:nave` | the Drowned Nave: cold blue stone, stained glass | 24 |
 | `floor:throat` | the Throat: wet red flesh, ivory teeth (learned from step 9's art; the other sets as they were) | 24 |
 | `floor:heart` | the Abyssal Heart: black glass, a starry void, violet light (learned from step 10's art) | 24 |
-| `creatures` | every creature, Herald, horror and boss sheet (learned again in step 10, with the Primordial); a creature's effects (`PIX_SRC.fx`, the Primordial's aura) are checked against it but are light: no brightness limit, and left out when it is learned | 56 |
+| `creatures` | every creature, Herald, horror and boss sheet (learned again in step 10, with the Primordial); a floor's rift sheet (`PIX_SRC.rifts`, step 11) is checked against its floor's set instead; a creature's effects (`PIX_SRC.fx`, the Primordial's aura) are checked against it but are light: no brightness limit, and left out when it is learned | 56 |
 | `pieces` | the kit lamps, wards and board marks | 80 |
 
 - **Each floor owns one hue** (`FLOORS[].hue`: Cistern 188, Ossuary 36, Nave 205, Throat 358, Heart 275). Its stone and water lean that way. Lamplight, bone and the near-blacks are shared by every floor.

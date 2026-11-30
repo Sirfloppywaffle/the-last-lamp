@@ -26,7 +26,7 @@
 | 8 | The Drowned Nave (floor 3) | | done: a Gothic nave (Criss's direction D, 28 Nov 2026), its pier, pews and rose window by PixelLab (40 generations) |
 | 9 | The Throat (floor 4) and the Keeper Below | #206 | done: the Gullet with great fangs (Criss's pick, 29 Nov 2026), the pieces by PixelLab (90 generations) |
 | 10 | The Abyssal Heart (floor 5) and the Primordial | | done: the Abyss (Criss's pick, 30 Nov 2026), every piece by PixelLab, eyes that open, the Primordial at 256 px with its aura (140 generations) |
-| 11 | Heralds, rifts, forks and the Weir | | |
+| 11 | Heralds, rifts, forks and the Weir | | rifts done: the wound (Criss's pick, 30 Nov 2026); Heralds, forks and the Weir to come |
 | 12 | The six descents (the mini-games) | | |
 | 13 | Pixel becomes the default; the pilot's Settings switch goes | | |
 
@@ -228,6 +228,8 @@ For each: a tileset (path and floor in that floor's own materials), its props wh
 ### Step 11: Heralds, rifts, forks and the Weir
 
 The three Heralds (the Last Keeper, the Tithe-taker, the Bellfather) as sheets; rifts as broken floor (`pixRift` exists, and the painted swirl is still drawn over it in `render()`); the fork's markers; the Weir.
+
+**The rifts: done (Criss, 30 Nov 2026).** He asked whether the swirling entrance should get a new look; three directions were drawn by hand and animated on the Cistern, the Throat and the Heart: **A, the wound alive** (no swirl; each floor's own rift, its hole churning in the floor's colour), **B, the tear** (a rip of cold violet light, the same on every floor) and **C, the well** (a shaft sinking in rings, fingers on its rim). He chose A, with two changes: the churn must sit "underneath the entrance and not above it", and the rifts sized to fit (the Cistern's was smaller than the path and left gaps). `tools/pixel/rift_floor.py` splits each floor's own rift into its rim and its hole, churns the hole in colours picked from the floor's own palette, darker toward the rim so it sinks under it, and lays the rim back over it (`PIX_SRC.rifts[deco]`); each floor's `riftW` draws its rim 1.6 squares across (the Cistern, Ossuary and Nave 1.75, the Throat 1.92, the Heart 2). `drawRifts()` (the painted swirl moved into it, unchanged) draws them every frame, twice: the whole rift right over the floor, so a ward built beside it and what climbs out of it stand on its rim, and its hole alone over the dark, as added light, so a rift shows in the dark (as the swirl did) without hiding what stands in it; a rift a Herald or a boss is about to climb out of churns red (`PIX_SRC.fx.riftRed_<deco>`, laid over it) and is ringed in red pixels with a pixel `!` (`!!` and a second dashed ring for a boss: `pixRiftDue`); something climbing out bursts out of it once (`riftEmerge`, a `vfx_workbench` puff recoloured to each floor, drawn under the creature). Lite draws only the hole over the dark, still; Reduce Motion holds every rift still and draws no burst. Still painted: the boss reveal's glow (light, as the dark's are). No generations (the effects tool is free).
 
 ### Step 12: the six descents
 

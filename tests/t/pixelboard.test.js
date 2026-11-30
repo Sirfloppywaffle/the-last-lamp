@@ -264,6 +264,38 @@ const fails=[]; const ok=(c,m,d)=>{if(!c)fails.push(m+(d!==undefined?' '+JSON.st
     await p2.close();}
   ok(he.prim&&he.fx,'the Primordial is a 256 px sheet of eight frames, and its aura is loaded',he);
   ok(he.p0!==he.p1&&he.pl0!==he.p0,'the Primordial moves, and its aura is left out in Lite',he);
+  /* the rifts alive (pixel stair step 11, Criss's direction A, the wound): on every pixel floor the floor's own rift is drawn as big as it
+     needs to span the path (riftW), and every frame its hole churns in the floor's colour under its rim (PIX_SRC.rifts); a rift a Herald
+     or a boss is about to climb out of churns red, ringed in red pixels with its sign; something climbing out bursts out of it once.
+     The painted board keeps the painted swirl; Lite and Reduce Motion are tested below */
+  const rf=await p.evaluate(()=>{const T=__t, o={floors:[]}, cv=document.getElementById('board'), c=cv.getContext('2d');
+    const at=(x,y,u)=>{const d=c.getImageData(Math.max(0,Math.round((x-.9)*u)),Math.max(0,Math.round((y-.9)*u)),Math.round(1.8*u),Math.round(1.8*u)).data; let k=0; for(let i=0;i<d.length;i+=4)k=(k*31+d[i]+d[i+1]*3+d[i+2]*7)>>>0; return k;};
+    for(let fl=0;fl<5;fl++){T.boardArtSet('pixel'); T.setMapV(0); T.newRun('lamplighter',0,{seed:9}); T.run.floor=fl; T.beginFloor(null); T.setP(false);
+      const deco=T.THEMES?T.THEMES[fl].deco:['cistern','ossuary','nave','throat','heart'][fl], im=T.PIX.rifts[deco], u=cv.width/T.COLS, [x,y]=T.F.paths[0].start, q={deco};
+      q.sheet=!!im&&im.width===768&&im.height===288; q.w=T.PIX_FLOOR[deco].riftW;
+      T.F.time=5; T.render(); q.a=at(x,y,u); T.F.time=5.26; T.render(); q.b=at(x,y,u);
+      o.floors.push(q);}
+    /* a Herald or a boss due: the Throat's last wave is the Keeper Below's */
+    T.newRun('lamplighter',0,{seed:9}); T.run.floor=3; T.beginFloor(null); T.setP(false); const u=cv.width/T.COLS;
+    const bw=T.F.def.waves.findIndex(w=>w.some(g=>T.FOES[g[0]]&&T.FOES[g[0]].boss)); const gate=Math.min(T.F.def.waves[bw].find(g=>T.FOES[g[0]].boss)[4]||0,T.F.nRoots-1), [gx,gy]=T.F.paths[gate].start;
+    T.F.wave=bw-1>=0?bw-1:0; T.F.time=5; T.render(); o.calm=at(gx,gy,u); T.F.wave=bw; T.render(); o.due=at(gx,gy,u);
+    /* something climbs out */
+    T.F.phase='wave'; T.F.waveT=0; T.F.queue=[{t:0,type:'crawler',gate:0}]; T.update(1/30); o.emerge=T.F.fx.filter(f=>f.k==='emerge').length;
+    T.boardArtSet('painted'); T.newRun('lamplighter',0,{seed:9}); T.run.floor=3; T.beginFloor(null); T.setP(false); T.F.phase='wave'; T.F.waveT=0; T.F.queue=[{t:0,type:'crawler',gate:0}]; T.update(1/30);
+    o.paintedEmerge=T.F.fx.filter(f=>f.k==='emerge').length; T.F.time=5; T.render(); o.painted=at(gx,gy,u); T.boardArtSet('pixel');
+    return o;});
+  ok(rf.floors.every(q=>q.sheet&&q.w>=1.7),'every floor\'s rift has its sheet, and is drawn big enough to span the path',rf.floors);
+  ok(rf.floors.every(q=>q.a!==q.b),'on every pixel floor the rift churns',rf.floors);
+  ok(rf.calm!==rf.due,'a rift a Herald or a boss is about to climb out of is marked',rf);
+  ok(rf.emerge===1&&rf.paintedEmerge===0,'something climbing out of a rift bursts out of it on a pixel floor, not on the painted board',rf);
+  {const p2=await b.newPage({viewport:{width:412,height:860},reducedMotion:'reduce'}); await p2.goto('file://'+process.argv[2]); await p2.waitForTimeout(600);
+    await p2.waitForFunction(()=>__t.PIX.ready&&Object.keys(__t.PIX.rifts).length===5,null,{timeout:20000});   /* the art loads after the page: under load it can be later than 600 ms */
+    const rm=await p2.evaluate(()=>{const T=__t, o={}, cv=document.getElementById('board'), c=cv.getContext('2d'); T.boardArtSet('pixel'); T.setMapV(0); T.newRun('lamplighter',0,{seed:9}); T.run.floor=3; T.beginFloor(null); T.setP(false); T.setLite(false);
+      const u=cv.width/T.COLS, [x,y]=T.F.paths[0].start, at=()=>{const d=c.getImageData(Math.max(0,Math.round((x-.9)*u)),Math.max(0,Math.round((y-.9)*u)),Math.round(1.8*u),Math.round(1.8*u)).data; let k=0; for(let i=0;i<d.length;i+=4)k=(k*31+d[i]+d[i+1]*3+d[i+2]*7)>>>0; return k;};
+      T.F.time=5; T.render(); o.a=at(); T.F.time=5.26; T.render(); o.b=at();
+      T.F.phase='wave'; T.F.waveT=0; T.F.queue=[{t:0,type:'crawler',gate:0}]; T.update(1/30); o.emerge=T.F.fx.filter(f=>f.k==='emerge').length; return o;});
+    ok(rm.a===rm.b&&rm.emerge===0,'under Reduce Motion the rifts hold still and nothing bursts out of them',rm);
+    await p2.close();}
   const rest=await p.evaluate(()=>{const T=__t, o={}; T.setMapV(0); T.newRun('lamplighter',0,{seed:9}); const HT=T.PIX.tiles.heart; delete T.PIX.tiles.heart; T.run.floor=4; T.beginFloor(null); o.nave=T.pixOn(); o.art=!!T.artOf('gnasher').pix; T.PIX.tiles.heart=HT;
     T.run.floor=0; T.beginFloor(null); T.boardArtSet('painted'); o.off=T.pixOn(); o.artOff=!!T.artOf('gnasher').pix; o.st=localStorage.getItem('ll-board'); T.setP(false); for(let i=0;i<5;i++)T.render(); return o;});
   ok(!rest.nave&&rest.art,'a floor with no pixel tiles (since step 10 every floor has them, so the test takes away the Heart tiles) keeps its painted tiles; its creatures come from their sheets (step 6b)',rest);
