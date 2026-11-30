@@ -34,6 +34,9 @@ RULES={'floor':{'off':.05,'bright':.40,'cols':160,'semi':.08},
        'pieces':{'off':.08,'bright':.85,'cols':160,'semi':.02}}
 # pieces that lie on the path see-through on purpose (the floor shows through them): their half-clear pixels are the design
 TRANSLUCENT={'wards.salt','wards.trap','marks.tangle'}
+# a creature's effects (PIX_SRC.fx, since step 10: the Primordial's motes) are light, as the glow is: checked against the creatures'
+# colours but not for brightness, and left out when the palette is learned, so a few bright motes do not pull the creatures' colours
+LIGHT_GROUPS={'fx'}
 
 # ---- colour: sRGB <-> CIE Lab (D65), and LCh for turning a hue ----
 def _lin(c): return np.where(c<=.04045,c/12.92,((c+.055)/1.055)**2.4)
@@ -66,7 +69,7 @@ def stair_art(html):
     return out
 def set_of(g,k):
     if g in ('tiles','props'): return 'floor:'+k
-    if g=='foes': return 'creatures'
+    if g in ('foes','fx'): return 'creatures'   # fx: a creature's effects (the Primordial's aura, step 10)
     return 'pieces'
 def kind(st): return 'floor' if st.startswith('floor:') else st
 
@@ -96,7 +99,7 @@ def learn(html,only=None):
     # sample and every set came out a little different, enough to fail the Bellringer's lamp
     for (g,k),im in art.items():
         st=set_of(g,k)
-        if only and st not in only: continue
+        if (only and st not in only) or g in LIGHT_GROUPS: continue
         rng=np.random.default_rng(zlib.crc32((g+'.'+k).encode()))
         px=opaque(im)[0]; sets.setdefault(st,[]).append(px[rng.choice(len(px),min(len(px),4000),replace=False)] if len(px) else px)
     if only:
@@ -143,6 +146,7 @@ def load():
 def check(im,st,pal=None,name=None):
     pal=pal or load(); P=lab(np.array([unhex(h) for h in pal[st]['colors']])); R=dict(RULES[kind(st)])
     if name in TRANSLUCENT: R['semi']=1
+    if name and name.split('.')[0] in LIGHT_GROUPS: R['bright']=1
     px,al=opaque(im)
     if not len(px): return {'ok':True,'notes':['empty']}
     X=lab(px); d=np.sqrt(((X[:,None,:]-P[None])**2).sum(-1)).min(1)

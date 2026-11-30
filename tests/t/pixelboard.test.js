@@ -1,10 +1,11 @@
 // The pixel board (pilot): Settings turns it on and keeps it; on the Cistern the floor is laid in pixel tiles from the path (every
 // map of the floor; since step 6c turned inside out: a path square is the causeway's stone, every other square the flooded hall's water,
 // with columns standing in it and a pier rising under each ward built there) and the five piloted creatures come from their sheets,
-// lit, dark and as echoes (every creature but the Heralds and the Primordial, steps 6 and 6b); the Ossuary is laid too (step 7: slabs a
+// lit, dark and as echoes (every creature but the Heralds, steps 6, 6b and 10); the Ossuary is laid too (step 7: slabs a
 // square, a sunken aisle, its forks), and the Drowned Nave (step 8: a checkered aisle under water, slate and pews, Gothic piers lining
-// the aisle, its forks); every floor not yet drawn keeps its painted tiles, wards and marks, and its creatures come from their
-// sheets too (step 6b); turning it off puts the paint back.
+// the aisle, its forks), the Throat (step 9: a gullet lined with teeth, great fangs, veins that glow) and the Abyssal Heart (step 10:
+// the path a starry void, shattered glass, eyes that open, the Primordial's sheet and its aura); a floor with no pixel tiles keeps its
+// painted tiles, wards and marks, and its creatures come from their sheets too (step 6b); turning it off puts the paint back.
 const {chromium}=require('playwright');
 const fails=[]; const ok=(c,m,d)=>{if(!c)fails.push(m+(d!==undefined?' '+JSON.stringify(d):''));};
 (async()=>{
@@ -27,10 +28,10 @@ const fails=[]; const ok=(c,m,d)=>{if(!c)fails.push(m+(d!==undefined?' '+JSON.st
       /* a hall of columns on the grid's corners, none touching the path */
       const C=T.PIX.cols||[]; o.cols=C.length/2; o.colOnPath=0;
       for(let i=0;i<C.length;i+=2){const x=C[i], y=C[i+1]; if(P.has((x-1)+','+(y-1))||P.has(x+','+(y-1))||P.has((x-1)+','+y)||P.has(x+','+y))o.colOnPath++;}
-      /* every creature and the Keeper Below is a sheet (pixel stair steps 6 and 6b); the Primordial and the Heralds stay painted until
-         steps 10 and 11 */
+      /* every creature, the Keeper Below and the Primordial is a sheet (pixel stair steps 6, 6b and 10); the Heralds stay painted until
+         step 11 */
       const kinds=['crawler','skitter','gnasher','watcher','shade','wretch','shrieker','elite','stalker','behemoth','gibberer','gorger','husk','keeper'];
-      o.px=kinds.every(k=>T.artOf(k).pix)&&!!T.artOf('boss').pix; o.other=['boss2','lastkeeper','tithetaker','bellfather'].every(k=>!T.artOf(k).pix);
+      o.px=kinds.every(k=>T.artOf(k).pix)&&!!T.artOf('boss').pix&&!!T.artOf('boss2').pix; o.other=['lastkeeper','tithetaker','bellfather'].every(k=>!T.artOf(k).pix);
       const L=T.F.paths[0]; kinds.filter(k=>k!=='keeper').forEach((k,i)=>{const e=T.spawnFoe(k,0,L.len*(.05+.065*i)); e.hp=e.max=1e6;});
       for(let i=0;i<40;i++){T.update(1/30); T.render();} o.sprites=T.nSprites;
       return o;},mv);
@@ -39,7 +40,7 @@ const fails=[]; const ok=(c,m,d)=>{if(!c)fails.push(m+(d!==undefined?' '+JSON.st
     ok(r.hallWater>=.9,'map '+mv+': every other square is the hall\'s dark water',r);
     ok(r.n===r.squares-r.paths&&r.n>10,'map '+mv+': the lamplight on the water falls on every square but the path',[r.n,r.squares,r.paths]);
     ok(r.cols>=10&&!r.colOnPath,'map '+mv+': a hall of columns stands in the water, none on the path',[r.cols,r.colOnPath]);
-    ok(r.px&&r.other,'map '+mv+': every creature and the Keeper Below come from their sheets; the Primordial and the Heralds are painted',r);
+    ok(r.px&&r.other,'map '+mv+': every creature, the Keeper Below and the Primordial come from their sheets; the Heralds are painted',r);
     ok(r.sprites>0,'map '+mv+': they draw, lit and dark',r.sprites);
   }
   /* piers (pixel stair step 6c): building in the hall raises a square of the causeway's stone under the ward, laid again only round it;
@@ -207,9 +208,65 @@ const fails=[]; const ok=(c,m,d)=>{if(!c)fails.push(m+(d!==undefined?' '+JSON.st
   ok(th.track&&th.s1===th.s0+1&&th.s2===th.s0,'on the Throat, a fang beside a ward shows only its broken base, and stands whole again when the ward is gone',th);
   ok(th.diff<50&&th.veinsSame,'the Throat laid again round a ward is the Throat laid whole',th);
   ok(th.vein,'a vein under a ward stays, so its glow still matches the floor',th);
-  const rest=await p.evaluate(()=>{const T=__t, o={}; T.setMapV(0); T.newRun('lamplighter',0,{seed:9}); T.run.floor=4; T.beginFloor(null); o.nave=T.pixOn(); o.art=!!T.artOf('gnasher').pix;
+  /* the Abyssal Heart (pixel stair step 10), on both maps, the Abyss (Criss, 30 Nov 2026: direction 2, "go all out on it"): the path is
+     the void itself, darker than the shattered glass of the floor; the glass broken off along every side of the floor that meets it; no
+     lamplight glinting on the void; stars and motes over the path's squares only; eyes in the floor, none on the path, and the frames
+     they open with; fissures whose glow (and the plinth's violet ring) is laid in the glow layer, on floor squares only */
+  for(const mv of [0,1]){
+    const r=await p.evaluate((mv)=>{const T=__t; T.setMapV(mv); T.newRun('lamplighter',0,{seed:9}); T.run.floor=4; T.beginFloor(null); T.setP(false);
+      const o={pix:T.pixOn()}, g=T.floorPx, s=g.canvas.width/T.COLS, P=T.F.pathTiles, isP=(x,y)=>P.has(x+','+y);
+      const Lu=(x,y,w,h)=>{const d=g.getImageData(Math.floor(x),Math.floor(y),Math.max(1,Math.round(w)),Math.max(1,Math.round(h))).data; let t=0; for(let i=0;i<d.length;i+=4)t+=d[i]*.299+d[i+1]*.587+d[i+2]*.114; return t/(d.length/4);};
+      const mid=(x,y)=>Lu((x+.3)*s,(y+.3)*s,.4*s,.4*s), ps=[], fs=[];
+      for(let y=0;y<T.ROWS;y++)for(let x=0;x<T.COLS;x++)(isP(x,y)?ps:fs).push(mid(x,y));
+      const med=a=>a.slice().sort((u,v)=>u-v)[a.length>>1]; o.medP=med(ps); o.medF=med(fs); o.void=ps.filter(v=>v<o.medF*.6).length/ps.length;
+      o.cols=(T.PIX.cols||[]).length; o.water=T.PIX.water?T.PIX.water.length:-1; o.paths=P.size; o.edged=T.PIX.edged;
+      o.sides=0; for(let y=0;y<T.ROWS;y++)for(let x=0;x<T.COLS;x++){if(isP(x,y))continue; for(const [dx,dy] of [[0,-1],[0,1],[-1,0],[1,0]]){const X=x+dx, Y=y+dy; if(X>=0&&Y>=0&&X<T.COLS&&Y<T.ROWS&&isP(X,Y))o.sides++;}}
+      const V=T.PIX.voids; o.voids=V.length/4; o.voidOff=0; for(let i=0;i<V.length;i+=4)if(!isP(V[i],V[i+1]))o.voidOff++;
+      const A=T.PIX.anims; o.eyes=A.length/6; o.eyeOnPath=0; for(let i=0;i<A.length;i+=6)if(isP(A[i+4],A[i+5]))o.eyeOnPath++; o.frames=(T.PIX.animR||[]).length;
+      const G=T.PIX.glows, ts=T.PIX.TS; o.glows=G.length/5; o.glowOnPath=0;
+      for(let i=0;i<G.length;i+=5){const x=Math.floor(G[i+1]/ts), y=Math.floor(G[i+2]/ts); if(isP(x,y)&&Math.hypot(x+.5-T.F.lx,y+.5-T.F.ly)>1.5)o.glowOnPath++;}
+      const gc=T.glowCv; o.glowSize=!!gc&&gc.width===g.canvas.width&&gc.height===g.canvas.height;
+      if(gc){const d=gc.getContext('2d').getImageData(0,0,gc.width,gc.height).data; let n=0; for(let i=0;i<d.length;i+=4)if(d[i+3]&&d[i+2]>150&&d[i]>80&&d[i+1]<110)n++; o.violet=n;}
+      return o;},mv);
+    ok(r.pix,'map '+mv+': the Abyssal Heart is a pixel floor',r);
+    ok(r.void>=.8&&r.medP<r.medF*.6,'map '+mv+': the path is the void, darker than the glass of the floor',r);
+    ok(r.edged>=r.sides&&r.sides>20,'map '+mv+': the glass is broken off along every side of the floor that meets the void',[r.edged,r.sides]);
+    ok(!r.cols&&r.water===0,'map '+mv+': no columns, and no lamplight glinting on the void',[r.cols,r.water]);
+    ok(r.voids>=r.paths-12&&r.voids<=r.paths&&!r.voidOff,'map '+mv+': stars and motes over the void\'s squares, and nowhere else',[r.voids,r.paths,r.voidOff]);
+    ok(r.eyes>=2&&!r.eyeOnPath&&r.frames===16,'map '+mv+': eyes lie shut in the floor, none on the path, with the frames they open in',r);
+    ok(r.glows>=5&&!r.glowOnPath&&r.glowSize&&r.violet>200,'map '+mv+': fissures and the plinth\'s ring glow in the glow layer, the board\'s size',r);
+  }
+  /* what moves (pixAnim): an eye opens in its own time and shuts again; the board drawn with it open differs from the board drawn with it
+     shut; under Reduce Motion and in Lite it stays as the floor laid it. A ward on its square keeps it shut. The Primordial is its sheet
+     (256 px, eight frames), its frames move, and its aura draws round it, but not in Lite */
+  const he=await p.evaluate(()=>{const T=__t, o={}; T.setMapV(0); T.newRun('lamplighter',0,{seed:9}); T.run.floor=4; T.beginFloor(null); T.setP(false); T.setLite(false);
+    const A=T.PIX.anims, cv=document.getElementById('board'), c=cv.getContext('2d'), u=cv.width/T.COLS, ts=T.PIX.TS;
+    const x=A[0]/ts, y=A[1]/ts, h=A[3], E=T.EYE_T, at=t=>((t-h*E)%E+E)%E;
+    const shot=t=>{T.F.time=t; T.render(); const d=c.getImageData(Math.round((x-.4)*u),Math.round((y-.3)*u),Math.round(.8*u),Math.round(.6*u)).data; let k=0; for(let i=0;i<d.length;i+=4)k=(k*31+d[i]+d[i+1]*3+d[i+2]*7)>>>0; return k;};
+    o.f0=T.eyeFrame(0,at(10)); o.f8=T.eyeFrame(0,at(1.9)); o.shut=shot(at(10)+26); o.open=shot(at(1.9)+26);
+    /* held still: the board at the open time is the board with no eyes drawn over the floor at all */
+    const bare=t=>{const keep=A.slice(); A.length=0; const k=shot(t); for(const v of keep)A.push(v); return k;};
+    T.setLite(true); o.liteOpen=shot(at(1.9)+26); o.liteBare=bare(at(1.9)+26); T.setLite(false);
+    const B=T.ART_PX.boss2; o.prim=!!T.artOf('boss2').pix&&B.fs===256&&B.n===8&&B.img.width===256*8; o.fx=!!T.PIX.fx.primB&&!!T.PIX.fx.primF;
+    const pc=document.createElement('canvas'); pc.width=pc.height=200; const q=pc.getContext('2d');
+    const draw=(tm)=>{q.setTransform(1,0,0,1,0,0); q.clearRect(0,0,200,200); q.setTransform(30,0,0,30,100,100); T.drawCreature(q,'boss2',0,0,.75,tm,{}); q.setTransform(1,0,0,1,0,0); const d=q.getImageData(0,0,200,200).data; let k=0; for(let i=0;i<d.length;i+=4)k=(k*31+d[i]+d[i+1]*3+d[i+2]*7+d[i+3])>>>0; return k;};
+    o.p0=draw(0); o.p1=draw(1.3); T.setLite(true); o.pl0=draw(0); T.setLite(false);
+    return o;});
+  ok(he.f0===0&&he.f8===8,'an eye is shut most of its cycle and wide open in it',he);
+  ok(he.open!==he.shut,'an eye opening in the floor is drawn over it',he);
+  ok(he.liteOpen===he.liteBare,'in Lite the eyes stay shut, as the floor laid them',he);
+  {const p2=await b.newPage({viewport:{width:412,height:860},reducedMotion:'reduce'}); await p2.goto('file://'+process.argv[2]); await p2.waitForTimeout(600);
+    const rm=await p2.evaluate(()=>{const T=__t, o={}; T.boardArtSet('pixel'); T.setMapV(0); T.newRun('lamplighter',0,{seed:9}); T.run.floor=4; T.beginFloor(null); T.setP(false); T.setLite(false);
+      const A=T.PIX.anims, cv=document.getElementById('board'), c=cv.getContext('2d'), u=cv.width/T.COLS, ts=T.PIX.TS, x=A[0]/ts, y=A[1]/ts, h=A[3], E=T.EYE_T, t=((1.9-h*E)%E+E)%E+26;
+      const shot=()=>{T.F.time=t; T.render(); const d=c.getImageData(Math.round((x-.4)*u),Math.round((y-.3)*u),Math.round(.8*u),Math.round(.6*u)).data; let k=0; for(let i=0;i<d.length;i+=4)k=(k*31+d[i]+d[i+1]*3+d[i+2]*7)>>>0; return k;};
+      o.open=shot(); const keep=A.slice(); A.length=0; o.bare=shot(); for(const v of keep)A.push(v); return o;});
+    ok(rm.open===rm.bare,'under Reduce Motion the eyes stay shut, as the floor laid them',rm);
+    await p2.close();}
+  ok(he.prim&&he.fx,'the Primordial is a 256 px sheet of eight frames, and its aura is loaded',he);
+  ok(he.p0!==he.p1&&he.pl0!==he.p0,'the Primordial moves, and its aura is left out in Lite',he);
+  const rest=await p.evaluate(()=>{const T=__t, o={}; T.setMapV(0); T.newRun('lamplighter',0,{seed:9}); const HT=T.PIX.tiles.heart; delete T.PIX.tiles.heart; T.run.floor=4; T.beginFloor(null); o.nave=T.pixOn(); o.art=!!T.artOf('gnasher').pix; T.PIX.tiles.heart=HT;
     T.run.floor=0; T.beginFloor(null); T.boardArtSet('painted'); o.off=T.pixOn(); o.artOff=!!T.artOf('gnasher').pix; o.st=localStorage.getItem('ll-board'); T.setP(false); for(let i=0;i<5;i++)T.render(); return o;});
-  ok(!rest.nave&&rest.art,'a floor not yet drawn (the Abyssal Heart) keeps its painted tiles; its creatures come from their sheets (step 6b)',rest);
+  ok(!rest.nave&&rest.art,'a floor with no pixel tiles (since step 10 every floor has them, so the test takes away the Heart tiles) keeps its painted tiles; its creatures come from their sheets (step 6b)',rest);
   ok(!rest.off&&!rest.artOff&&/painted/.test(rest.st||''),'turned off, the paint is back',rest);
   /* the five kit lamps (pixel stair step 1): on a pixel Cistern the board's lamp is drawn from its kit's sheet, each unlike the others
      and unlike the paint; icons and the descent map (no board flag) stay painted; another floor, or the painted board, is untouched;
@@ -223,14 +280,14 @@ const fails=[]; const ok=(c,m,d)=>{if(!c)fails.push(m+(d!==undefined?' '+JSON.st
       o.px[k]=__lampImg(k,true,1); o.pt[k]=__lampImg(k,false,1); o.anim[k]=new Set([.1,.3,.5,.7,.9].map(tm=>__lampImg(k,true,tm))).size;
       for(let i=0;i<5;i++)T.render();}
     T.F.lampRing=1; o.toll=__lampImg('bellringer',true,1.2); T.F.lampRing=0;
-    T.newRun('galvanist',0,{seed:9}); T.run.floor=4; T.beginFloor(null); o.oss=T.pixOn(); o.ossSame=__lampImg('galvanist',true,1)===__lampImg('galvanist',false,1);
+    T.newRun('galvanist',0,{seed:9}); const HT=T.PIX.tiles.heart; delete T.PIX.tiles.heart; T.run.floor=4; T.beginFloor(null); o.oss=T.pixOn(); o.ossSame=__lampImg('galvanist',true,1)===__lampImg('galvanist',false,1); T.PIX.tiles.heart=HT;
     T.run.floor=0; T.beginFloor(null); T.boardArtSet('painted'); o.offSame=__lampImg('galvanist',true,1)===__lampImg('galvanist',false,1); return o;},[kits,lampProbe.toString()]);
   ok(lamps.on&&kits.every(k=>lamps.ready[k]),'the five kit lamps load',lamps.ready);
   ok(new Set(kits.map(k=>lamps.px[k])).size===5,'on a pixel Cistern each kit draws its own lamp',lamps.px);
   ok(kits.every(k=>lamps.px[k]!==lamps.pt[k]),'the board\'s lamp is the sheet, not the paint; a call without the board flag is painted',lamps);
   ok(kits.every(k=>lamps.anim[k]>1),'every lamp moves: the flame flickers',lamps.anim);
   ok(lamps.toll!==lamps.px.bellringer,'the Bellringer\'s bell swings and its crack burns as it tolls',lamps.toll);
-  ok(!lamps.oss&&lamps.ossSame,'another floor draws the painted lamp',lamps);
+  ok(!lamps.oss&&lamps.ossSame,'a floor with no pixel tiles draws the painted lamp',lamps);
   ok(lamps.offSame,'with the painted board chosen, the lamp is painted',lamps);
   {const p2=await b.newPage({viewport:{width:412,height:860},reducedMotion:'reduce'}); await p2.goto('file://'+process.argv[2]); await p2.waitForTimeout(600);
     const rm=await p2.evaluate(([kits,probe])=>{eval('('+probe+')')(); const T=__t, o={}; T.boardArtSet('pixel');
@@ -268,7 +325,7 @@ const fails=[]; const ok=(c,m,d)=>{if(!c)fails.push(m+(d!==undefined?' '+JSON.st
     T.setP(false); T.F.phase='wave'; T.F.queue=[{t:0,type:'crawler',gate:0},{t:.5,type:'crawler',gate:0}];
     for(let i=0;i<120;i++){T.update(1/30); T.render();}
     T.F.towers.length=0; for(let i=0;i<5;i++)T.render();
-    at('pixel','bellringer',4); o.oss=T.pixOn(); o.ossSame=W10.every(w=>__wardImg(w,null,1)===o.pt[w]);
+    {const HT=T.PIX.tiles.heart; delete T.PIX.tiles.heart; at('pixel','bellringer',4); o.oss=T.pixOn(); o.ossSame=W10.every(w=>__wardImg(w,null,1)===o.pt[w]); T.PIX.tiles.heart=HT;}
     at('painted','bellringer',0); o.offSame=W10.every(w=>__wardImg(w,null,1)===o.pt[w]); return o;},[W10,LOOPS,DARKS,KITS5,wardProbe.toString()]);
   ok(wards.on&&wards.cap&&W10.every(w=>wards.ready[w]),'the nine base wards load',wards.ready);
   ok(W10.every(w=>wards.px[w]!==wards.pt[w]),'on a pixel Cistern each base ward draws from its sheet, not its paint',{px:wards.px,pt:wards.pt});
@@ -281,7 +338,7 @@ const fails=[]; const ok=(c,m,d)=>{if(!c)fails.push(m+(d!==undefined?' '+JSON.st
   ok(wards.turn&&wards.kick,'the harpoon and the whaling gun turn to aim; the gun kicks back',wards);
   ok(wards.fade&&wards.ring,'salt fades as it dissolves; the chime rings',wards);
   ok(wards.candles&&wards.lampHarp,'the Corpse Candle and the Arc Lamp are pixel (step 4); a plain candle, which no kit builds, stays painted; every harpoon is the pixel ballista',wards);
-  ok(!wards.oss&&wards.ossSame,'another floor draws the painted wards',wards);
+  ok(!wards.oss&&wards.ossSame,'a floor with no pixel tiles draws the painted wards',wards);
   ok(wards.placed===9,'all nine stand on a pixel Cistern through a wave',wards.placed);
   ok(wards.offSame,'with the painted board chosen, the wards are painted',wards.offSame);
   {const p2=await b.newPage({viewport:{width:412,height:860},reducedMotion:'reduce'}); await p2.goto('file://'+process.argv[2]); await p2.waitForTimeout(600);
@@ -447,7 +504,7 @@ const fails=[]; const ok=(c,m,d)=>{if(!c)fails.push(m+(d!==undefined?' '+JSON.st
       try{T.update(1/30); T.render();}catch(err){errs++; o.err=String(err);}}
     o.errs=errs; o.cachedWave=T.WATER_PX.body===body;
     /* another floor, and the painted board, build no water of their own */
-    at('pixel',4); T.render(); o.oss=T.pixOn(); o.ossNone=T.WATER_PX.lines!==T.F.waterLines;
+    {const HT=T.PIX.tiles.heart; delete T.PIX.tiles.heart; at('pixel',4); T.render(); o.oss=T.pixOn(); o.ossNone=T.WATER_PX.lines!==T.F.waterLines; T.PIX.tiles.heart=HT;}
     at('painted',0); T.render(); o.offNone=T.WATER_PX.lines!==T.F.waterLines;
     return o;});
   ok(s5.on&&s5.water>0&&s5.spots>0&&s5.hallow,'a pixel Cistern with her water, the Wrong Sun\'s spots and the Hallowed Ground',s5);
@@ -457,7 +514,7 @@ const fails=[]; const ok=(c,m,d)=>{if(!c)fails.push(m+(d!==undefined?' '+JSON.st
   ok(s5.bands<=7&&s5.bands>=3&&s5.spotKeys>=1,'a glow is laid in bands of art pixels, not a smooth ramp',s5);
   ok(!s5.unchanged.length,'each mark, shot and effect draws on a pixel floor',s5.unchanged);
   ok(!s5.errs,'all of it at once through a wave, with no hitch',s5);
-  ok(!s5.oss&&s5.ossNone&&s5.offNone,'another floor and the painted board build no pixel water',s5);
+  ok(!s5.oss&&s5.ossNone&&s5.offNone,'a floor with no pixel tiles, and the painted board, build no pixel water',s5);
   {const p2=await b.newPage({viewport:{width:412,height:860},reducedMotion:'reduce'}); await p2.goto('file://'+process.argv[2]); await p2.waitForTimeout(600);
     const rm=await p2.evaluate(()=>{const T=__t; T.boardArtSet('pixel'); T.newRun('lamplighter',0,{seed:9}); T.run.floor=0; T.beginFloor(null); T.setP(true);
       T.run.spots={floor:0,tiles:[[0,5]]}; T.spotSync(); T.GLOW_PX.clear(); for(let i=0;i<12;i++){T.F.time=i*.37; T.render();} return (T.GLOW_PX.get('spot')||new Map()).size;});
@@ -495,7 +552,7 @@ const fails=[]; const ok=(c,m,d)=>{if(!c)fails.push(m+(d!==undefined?' '+JSON.st
     o.errs=errs;
     /* one drawing for the Keeper: red as the Keeper Below, magenta once bound */
     o.kb=[one('keeper',.3).h,one('boss',.3).h];
-    at('pixel',4); o.oss=T.pixOn(); o.ossArt=NEW6.every(k=>T.artOf(k).pix);
+    {const HT=T.PIX.tiles.heart; delete T.PIX.tiles.heart; at('pixel',4); o.oss=T.pixOn(); o.ossArt=NEW6.every(k=>T.artOf(k).pix); T.PIX.tiles.heart=HT;}
     at('painted',0); o.offArt=NEW6.some(k=>T.artOf(k).pix);
     return o;},[NEW6,foeProbe.toString()]);
   ok(s6.on&&NEW6.every(k=>s6.ready[k]&&s6.whole[k]),'every new sheet loads, its frames all there',s6.whole);
@@ -507,7 +564,7 @@ const fails=[]; const ok=(c,m,d)=>{if(!c)fails.push(m+(d!==undefined?' '+JSON.st
   ok(s6.hBoard!==s6.hIcon,'a horror on the pixel board stands in a binding of art pixels; the tray\'s icon keeps the painted ring',s6);
   ok(s6.hTurn>1,'the binding\'s runes turn',s6.hTurn);
   ok(!s6.errs,'every horror, a charge and the new creatures through a wave on a pixel floor, with no hitch',s6);
-  ok(!s6.oss&&s6.ossArt&&!s6.offArt,'another floor keeps its painted tiles and draws these creatures from their sheets; the painted board keeps the painted ones',s6);
+  ok(!s6.oss&&s6.ossArt&&!s6.offArt,'a floor with no pixel tiles keeps its painted tiles and draws these creatures from their sheets; the painted board keeps the painted ones',s6);
   /* the Abyssal Stalker's lure (step 6b): a bare lantern on its sheet, its glow laid as light over the dark, as much as the Stalker is
      seen: seen in the dark, the board round the lantern is brighter than with Lite (no glow); veiled in the dark, nothing is there */
   const lure=await p.evaluate(()=>{const T=__t, o={}; T.boardArtSet('pixel'); T.setMapV(0); T.newRun('lamplighter',0,{seed:9}); T.run.floor=0; T.beginFloor(null);
@@ -532,16 +589,16 @@ const fails=[]; const ok=(c,m,d)=>{if(!c)fails.push(m+(d!==undefined?' '+JSON.st
   ok(rev.painted.intro&&!rev.painted.pix&&rev.pixel.hs!==rev.painted.hs,'painted, the reveal is the paint',rev);
   /* the creature icons (Criss, 18 Nov 2026: "replace icons with new"): with Pixel chosen, the icons of the wave preview, the Grimoire and
      the lesson cards come from the sheets, run or no run, sized among themselves as the paint's were; a creature not yet met is its
-     shape and its eyes; one with no sheet (the Primordial) stays painted; turning Pixel off puts the painted icons back */
+     shape and its eyes; one with no sheet (a Herald) stays painted; turning Pixel off puts the painted icons back */
   const ic=await p.evaluate(()=>{const T=__t, o={};
     const icon=(type,sil)=>{const cv=document.createElement('canvas'); cv.width=cv.height=44; const c=cv.getContext('2d');
       if(sil){c.setTransform(44,0,0,44,0,0); T.foeShape(c,type,.5,.5,.33,.4,true);} else T.drawIcon(cv,{kind:'foe',type});
       const d=c.getImageData(0,0,44,44).data; let h=0, lit=0, n=0;
       for(let i=0;i<d.length;i+=4){h=(h*31+d[i]+d[i+1]*3+d[i+2]*7+d[i+3]*11)>>>0; if(d[i+3]>200){n++; if(d[i]+d[i+1]+d[i+2]>240)lit++;}} return {h,lit,n};};
     const kinds=['crawler','gnasher','watcher','shade','gorger','husk','behemoth','skitter','keeper'];
-    T.boardArtSet('painted'); o.pt=kinds.map(k=>icon(k).h); o.p2=icon('boss2').h; const a0=T.artIcon('foe','gorger');
+    T.boardArtSet('painted'); o.pt=kinds.map(k=>icon(k).h); o.p2=icon('lastkeeper').h; const a0=T.artIcon('foe','gorger');
     T.boardArtSet('pixel'); o.px=kinds.map(k=>icon(k).h); o.n=kinds.map(k=>icon(k).n); o.sil=icon('gorger',true); o.full=icon('gorger',false);
-    o.x2=icon('boss2').h; const a1=T.artIcon('foe','gorger'); o.fresh=a0!==a1;
+    o.x2=icon('lastkeeper').h; const a1=T.artIcon('foe','gorger'); o.fresh=a0!==a1;
     T.boardArtSet('painted'); o.back=kinds.map(k=>icon(k).h); return o;});
   ok(ic.px.every((h,i)=>h!==ic.pt[i])&&ic.n.every(n=>n>150),'with Pixel chosen each creature\'s icon is drawn from its sheet',ic);
   ok(ic.sil.lit>0&&ic.sil.lit*4<ic.full.lit,'an icon for a creature not yet met is its shape and its eyes',[ic.sil,ic.full]);
