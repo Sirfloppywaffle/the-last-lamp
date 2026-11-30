@@ -9,7 +9,7 @@ Gemini and Jules are paused (`AGENTS.md` §1), so Claude reviews its own PRs. Be
 
 ## 1. Run the diff against §6
 
-`npm run check` catches `hash()` arity, inline handlers, external scripts, and `pointerdown` dismissal on `#mapOverlay`/`#modal`/`#bossCard` only. Check the rest by reading `git diff origin/main`. Rule text: `AGENTS.md` §6; town rules: runbook §2.
+`npm run check` catches `hash()` arity, inline handlers, external scripts, and `pointerdown` dismissal on `#mapOverlay`/`#modal`/`#bossCard`, and `F.foes` loops that call `hurt()`/`killFoe()`/`gridShock()` directly (rule 12) only. A loop that hurts through another function is still yours to read. Check the rest by reading `git diff origin/main`. Rule text: `AGENTS.md` §6; town rules: runbook §2.
 
 - [ ] **`hash(a,b,s)` has three arguments** everywhere the diff calls it (rule 11).
 - [ ] **Overlays and cards dismiss on `click`**, not `pointerdown`, including any new town card or button (rule 5).

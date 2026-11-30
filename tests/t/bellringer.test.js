@@ -156,6 +156,11 @@ const fails=[]; const ok=(c,m,d)=>{if(!c)fails.push(m+(d!==undefined?' '+JSON.st
     /* one tap, one ward: placing puts the choice away */
     {let sp=null; for(let rr=0;rr<T.ROWS&&!sp;rr++)for(let c=0;c<T.COLS&&!sp;c++)if(!T.placeProblem({kind:'ward',type:'harpoon'},c,rr))sp=[c,rr]; T.run.ess=999; T.setSel({kind:'ward',type:'harpoon'}); T.tryPlace(sp[0],sp[1]); out.afterPlace=T.sel;}
 
+    /* rule 12: a Wretch the splash kills leaves two skitters beside it, and the same splash must not reach them */
+    fresh(); wave();
+    {const a=hold('crawler',6), w=hold('wretch',6.1); w.hp=1; for(let i=0;i<3;i++)T.crack(a,1); T.shatterAll();
+      const sk=T.F.foes.filter(e=>e.type==='skitter'&&!e.dead); out.split={wretchDead:w.dead,n:sk.length,hurt:sk.filter(e=>e.hp<e.max).length};}
+
     /* Resonance: three cracks shatter a crawler and crack what stands beside it; a boss takes 8; cracks fade */
     fresh(); wave();
     const ra=hold('crawler',6), rb=hold('crawler',6.3), boss=hold('boss',8);
@@ -243,6 +248,7 @@ const fails=[]; const ok=(c,m,d)=>{if(!c)fails.push(m+(d!==undefined?' '+JSON.st
   ok(!['toll','greatbell','overload','anchor','raise','unbind','kindle','haul'].some(k=>r.pool.includes(k))&&r.pool.length>0,'kit rites are never gifted to another kit',r.pool);
   ok(r.afterPlace===null,'placing a ward puts the choice away',r.afterPlace);
   ok(r.res1.cracks===2,'two cracks hold',r.res1);
+  ok(r.split.wretchDead&&r.split.n===2&&r.split.hurt===0,'a Wretch the splash kills splits into two skitters the same splash does not hurt (rule 12)',r.split);
   ok(r.res2.cracks===0&&r.res2.hurt>=20&&r.res2.splash>=12&&r.res2.nearCrack>=1&&r.res2.fx,'the third crack shatters it, hurting and cracking what stands beside it',r.res2);
   ok(r.boss7.cracks===7,'a boss holds 7 cracks without shattering',r.boss7);
   ok(r.fade===0,'cracks fade when nothing rings',r.fade);

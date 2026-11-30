@@ -1008,7 +1008,7 @@ const pick=a=>a[Math.floor(RNG()*a.length)];
 const dst=(ax,ay,bx,by)=>Math.hypot(ax-bx,ay-by);
 const TAU=Math.PI*2;
 /* shown on the title screen, so it's always clear which build is being played (bump it with each release) */
-const GAME_VERSION='20.3.4';
+const GAME_VERSION='20.3.5';
 const IS_IPHONE=/iPhone|iPod/.test(navigator.userAgent);
 const reduceMotion=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 const PAL={tallow:'#EDB45A',brine:'#6AA99F',mad:'#A97CE2',wound:'#DA5A4B',bone:'#E4DDCC'};
@@ -3346,7 +3346,7 @@ function updateGrid(dt){
       gridShock(f,e.dmg,e.stun);
       if(!f.dead)thunder(e.a.t||e.b.t,f);
       /* Live Water: a wire that touches water shocks everything standing in it */
-      if(hasOff('livewater')&&F.water.size)for(const w of F.foes)if(w!==f&&!w.dead&&inWater(w)&&wireWet(e))gridShock(w,e.dmg,e.stun);
+      if(hasOff('livewater')&&F.water.size)for(let fI=0,fN=F.foes.length;fI<fN;fI++){const w=F.foes[fI]; if(w!==f&&!w.dead&&inWater(w)&&wireWet(e))gridShock(w,e.dmg,e.stun);}
       for(const nd of [e.a,e.b]){if(nd.t)nd.t.zaps=(nd.t.zaps||0)+1;
         /* Wired Specimens: a shock on a horror's wire sheds half a second of its wait */
         if(nd.horror)nd.horror.cd=Math.max(0,(nd.horror.cd||0)-ARC_SHED);}
@@ -3388,7 +3388,7 @@ function castOverload(){
   run.oil-=OVER_OIL; F.fx.push({k:'float',x:F.lx,y:F.ly-.65,txt:'−'+OVER_OIL+' oil',col:PAL.wound,t:0,dur:1.2,size:.3});
   const fry=overloadFry(); F.heat=(F.heat||0)+1;
   for(const e of live){
-    for(const f of F.foes)if(!f.dead&&!f.def.fly&&segDist(f.x,f.y,e.a.x,e.a.y,e.b.x,e.b.y)<=.45)gridShock(f,e.dmg*OVER_MUL,e.stun*2);
+    for(let fI=0,fN=F.foes.length;fI<fN;fI++){const f=F.foes[fI]; if(!f.dead&&!f.def.fly&&segDist(f.x,f.y,e.a.x,e.a.y,e.b.x,e.b.y)<=.45)gridShock(f,e.dmg*OVER_MUL,e.stun*2);}
     F.wireCd.set(e.key,0);
   }
   F.fx.push({k:'surge',segs:live.map(e=>[e.a.x,e.a.y-.35,e.b.x,e.b.y-.35]),t:0,dur:.7,seed:Math.random()*99});
@@ -3406,7 +3406,7 @@ function updateStatic(dt){
   if(!lstat().staticBurst)return;
   if((F.staticCd||0)>0){F.staticCd-=dt; return;}
   if(!F.foes.some(e=>!e.dead&&dst(e.x,e.y,F.lx,F.ly)<=STATIC_TRIG))return;
-  for(const e of F.foes){if(e.dead||dst(e.x,e.y,F.lx,F.ly)>STATIC_R)continue; hurt(e,10,'grid'); e.revealT=WIRE_REVEAL; if(!e.dead&&!e.def.heavy)e.stunT=Math.max(e.stunT,e.def.boss?.4:STATIC_STUN);}
+  for(let fI=0,fN=F.foes.length;fI<fN;fI++){const e=F.foes[fI]; if(e.dead||dst(e.x,e.y,F.lx,F.ly)>STATIC_R)continue; hurt(e,10,'grid'); e.revealT=WIRE_REVEAL; if(!e.dead&&!e.def.heavy)e.stunT=Math.max(e.stunT,e.def.boss?.4:STATIC_STUN);}
   F.fx.push({k:'static',x:F.lx,y:F.ly,r:STATIC_R,t:0,dur:.6,seed:Math.random()*99}); F.staticCd=STATIC_CD; AUDIO.static(); F.shake=Math.max(F.shake,.2);
 }
 /* ---------------- the Bellringer: she sees by sound ----------------
@@ -3568,7 +3568,7 @@ function shatterAll(){
     hurt(e,e.def.boss?SHATTER_BOSS:SHATTER_DMG+SHATTER_PCT*e.max,'shatter');
     F.fx.push({k:'shatter',x:e.x,y:e.y,r:Math.max(.35,e.def.r*1.6),t:0,dur:.55,seed:Math.random()*99});
     F.fx.push({k:'ring',x:e.x,y:e.y,r0:.15,r1:SHATTER_R,t:0,dur:.35,col:'214,228,236'});
-    for(const o of F.foes){if(o===e||o.dead||dst(o.x,o.y,e.x,e.y)>SHATTER_R)continue; hurt(o,SHATTER_SPLASH,'shatter'); crack(o,1);}
+    for(let fI=0,fN=F.foes.length;fI<fN;fI++){const o=F.foes[fI]; if(o===e||o.dead||dst(o.x,o.y,e.x,e.y)>SHATTER_R)continue; hurt(o,SHATTER_SPLASH,'shatter'); crack(o,1);}
     AUDIO.shatter(); caption(e.x,e.y-.4,'CRACK',.22);
   }
 }
@@ -3589,7 +3589,7 @@ function updateTocsin(dt){
   }
 }
 function tocsinLand(s){
-  for(const e of F.foes){if(e.dead||dst(e.x,e.y,s.tx,s.ty)>s.r)continue;
+  for(let fI=0,fN=F.foes.length;fI<fN;fI++){const e=F.foes[fI]; if(e.dead||dst(e.x,e.y,s.tx,s.ty)>s.r)continue;
     if(s.hear)hear(e,s.hear,true); if(s.stagger&&!e.def.heavy)e.stunT=Math.max(e.stunT,e.def.boss?.2:.5);
     hurt(e,s.dmg,'tocsin'); crack(e,s.cracks);}
   F.fx.push({k:'burst',x:s.tx,y:s.ty,col:'#D4A462',r:s.r*.8,t:0,dur:.45}); F.fx.push({k:'ring',x:s.tx,y:s.ty,r0:.2,r1:s.r,t:0,dur:.4,col:'255,214,140'});
@@ -3641,7 +3641,7 @@ function updateArcLamps(){
   for(const t of F.towers){if(t.type!=='candle'||t.dead)continue;
     const ph=(F.time+hash(t.id,3,7)*ARC_PERIOD)%ARC_PERIOD;
     if(F.phase==='wave'&&t.arcPh!=null&&t.arcPh<ARC_OFF&&ph>=ARC_OFF&&!t.dark){const st=wstat(t);
-      for(const e of F.foes){if(e.dead||dst(e.x,e.y,t.x,t.y)>st.light)continue; hurt(e,st.flare,'arc'); if(!e.dead&&!e.def.heavy&&!e.def.boss){e.stunT=Math.max(e.stunT,ARC_STUN); if(hasOff('sun_arc')&&!e.def.herald&&!e.lost){e.lost=true; e.disorientT=2;}}}
+      for(let fI=0,fN=F.foes.length;fI<fN;fI++){const e=F.foes[fI]; if(e.dead||dst(e.x,e.y,t.x,t.y)>st.light)continue; hurt(e,st.flare,'arc'); if(!e.dead&&!e.def.heavy&&!e.def.boss){e.stunT=Math.max(e.stunT,ARC_STUN); if(hasOff('sun_arc')&&!e.def.herald&&!e.lost){e.lost=true; e.disorientT=2;}}}
       sunBurst(t.x,t.y,st.light);
       F.fx.push({k:'ring',x:t.x,y:t.y-.3,r0:.2,r1:st.light,t:0,dur:.35,col:'150,200,255'}); t.ping=.3; AUDIO.arcflare();}
     t.arcPh=ph;}
@@ -7673,7 +7673,7 @@ function updateFoes(dt){
   const auras=F.foes.filter(e=>!e.dead&&e.def.aura);
   const choirs=F.towers.filter(t=>t.kind==='horror'&&t.type==='elite'&&!t.dark);
   const keepers=F.towers.filter(t=>t.kind==='horror'&&t.type==='keeper'&&!t.dark);
-  for(const e of F.foes){
+  for(let fI=0,fN=F.foes.length;fI<fN;fI++){const e=F.foes[fI]; 
     if(e.dead)continue;
     if(e.hitT>0)e.hitT-=dt;
     if(e.revealT>0)e.revealT-=dt;
