@@ -29,6 +29,18 @@ for(const m of html.matchAll(/<script[^>]*\bsrc=["']([^"']+)/g))problems.push(`e
 // 5. overlays should dismiss on click, not pointerdown (touch ghost-taps)
 for(const m of js.matchAll(/\$\(['"]#(mapOverlay|modal|bossCard)['"]\)\.addEventListener\(\s*['"]pointerdown/g))problems.push(`#${m[1]} listens on pointerdown: use click (AGENTS.md rule 5)`);
 
+// 5b. a loop over F.foes that hurts must fix its length first (AGENTS.md rule 12): a dying Wretch pushes two skitters onto F.foes,
+// and a for...of, a forEach or an i<F.foes.length loop goes on to hit them the moment they appear. Only direct calls are seen
+{const body=(i)=>{while(/\s/.test(js[i]))i++; const open=js[i]==='{'; let d=0;
+    for(let j=i;j<js.length;j++){const c=js[j]; if('{(['.includes(c))d++; else if('})]'.includes(c)){d--; if(open&&!d)return js.slice(i,j+1);} else if(c===';'&&!d&&!open)return js.slice(i,j+1);}
+    return js.slice(i);};
+  const hurts=/\b(hurt|killFoe|gridShock)\(/;
+  const where=(i,len)=>{const k=html.indexOf(js.slice(i,i+len)); return k<0?'':'line '+lineOf(k)+': ';};
+  for(const m of js.matchAll(/for\s*\(\s*(?:const|let|var)\s+\w+\s+of\s+F\.foes\s*\)|for\s*\([^;()]*;[^;()]*<\s*F\.foes\.length[^;()]*;[^()]*\)/g))
+    if(hurts.test(body(m.index+m[0].length)))problems.push(`${where(m.index,m[0].length+60)}${m[0].replace(/\s+/g,' ')} calls hurt() and also visits creatures born mid-loop: use for(let i=0,n=F.foes.length;i<n;i++) (AGENTS.md rule 12)`);
+  for(const m of js.matchAll(/F\.foes\.forEach\(/g)){let d=0,j=m.index+m[0].length-1; for(;j<js.length;j++){if(js[j]==='(')d++; else if(js[j]===')'&&!--d)break;}
+    if(hurts.test(js.slice(m.index,j)))problems.push(`${where(m.index,60)}F.foes.forEach calls hurt(): use a fixed-length index loop (AGENTS.md rule 12)`);}}
+
 // 6. the placement card must stay out of the stage (AGENTS.md rule 1)
 const stage=html.match(/<main class="stage"[\s\S]*?<\/main>/);
 if(stage&&/id="modebar"/.test(stage[0]))problems.push('#modebar is inside the stage again: it covered the board in v13 (AGENTS.md rule 1)');

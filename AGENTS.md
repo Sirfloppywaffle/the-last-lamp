@@ -206,7 +206,7 @@ In Claude's cloud container, skip both install lines: Playwright and Chromium ar
 - `tests/t/devices.test.js` checks 14 screen sizes. With a ward selected, it confirms that nothing overlaps the board, nothing shifts, and no control sits in a notch zone. If you add UI, extend it.
 - Tests play **map 0** of every floor (`tests/hook.js` pins it); `maps.test.js` and `forks.test.js` walk every map. `LL_MAPV=2 node run.js --only <name>` runs any test on another map.
 - Add a test for every bug you fix, and for every new mechanic (e.g., spawn a creature, run `__t.update(1/30)` a few hundred times, assert the effect). Tests live in `tests/t/*.test.js`; a test fails by printing a line starting with `FAIL` or exiting non-zero, and any page error or `console.error` fails it automatically. `tests/t/mechanics.test.js` is the model to copy.
-- The static checks (`npm run check`) also enforce some section 6 rules: `hash()` arity, no inline handlers, no external scripts, overlays dismissed on `click`, and the placement card staying out of the stage.
+- The static checks (`npm run check`) also enforce some section 6 rules: `hash()` arity, no inline handlers, no external scripts, overlays dismissed on `click`, loops over `F.foes` that call `hurt()` fixing their length first (rule 12, direct calls only), and the placement card staying out of the stage.
 
 ---
 
