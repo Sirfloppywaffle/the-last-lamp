@@ -333,13 +333,17 @@ const fails=[]; const ok=(c,m,d)=>{if(!c)fails.push(m+(d!==undefined?' '+JSON.st
     ok(rm.px[0]===rm.px[1]&&rm.pt[0]===rm.pt[1],'under Reduce Motion the fork\'s chevrons hold still, pixel and painted',rm);
     await p2.close();}
   /* the Ossuary redone with PixelLab (Criss, 1 Dec 2026: B): its floor squares are PixelLab's hexes, a hex across a square's edge the
-     same in every square, so any square meets any other with no seam; four pyramids of skulls */
+     same in every square, so any square meets any other with no seam; four pyramids of skulls, spread over the whole floor */
   const os=await p.evaluate(async()=>{const T=__t; for(let i=0;i<50&&!T.PIX.props.ossuary;i++)await new Promise(r=>setTimeout(r,100));
     const im=T.PIX.props.ossuary, D=T.PIX_FLOOR.ossuary, cv=document.createElement('canvas'); cv.width=im.width; cv.height=im.height;
     const c=cv.getContext('2d'); c.drawImage(im,0,0); const ring=r=>{const d=c.getImageData(r[0],r[1],r[2],r[3]).data, w=r[2]; let s='';
       for(let y=0;y<r[3];y++)for(let x=0;x<w;x++)if(!x||!y||x===w-1||y===r[3]-1){const i=(y*w+x)*4; s+=d[i]+','+d[i+1]+','+d[i+2]+';';} return s;};
-    const rings=D.at.slab.map(ring); return {n:D.at.slab.length, same:rings.every(r=>r===rings[0]), cols:D.at.col.length};});
+    const rings=D.at.slab.map(ring), low=[];
+    for(const mv of [0,1,2]){T.boardArtSet('pixel'); T.setMapV(mv); T.newRun('lamplighter',0,{seed:9}); T.run.floor=1; T.beginFloor(null); T.setP(false); T.render();
+      const C=T.PIX.cols; let n=0, near=99; for(let i=1;i<C.length;i+=2){if(C[i]>T.ROWS/2)n++; for(let j=i+2;j<C.length;j+=2)near=Math.min(near,Math.hypot(C[i-1]-C[j-1],C[i]-C[j]));} low.push([n,C.length/2,near]);}
+    return {n:D.at.slab.length, same:rings.every(r=>r===rings[0]), cols:D.at.col.length, low};});
   ok(os.n===8&&os.same&&os.cols===4,'the Ossuary floor squares all share their edges, so any meets any; four pyramids',os);
+  ok(os.low.every(([n,t,near])=>n>=3&&near>=2.2)&&os.low.reduce((s,v)=>s+v[1],0)>=26,'the pyramids of the Ossuary spread down the floor too, not only along its top (Criss, 1 Dec 2026)',os);
   const rest=await p.evaluate(()=>{const T=__t, o={}; T.setMapV(0); T.newRun('lamplighter',0,{seed:9}); const HT=T.PIX.tiles.heart; delete T.PIX.tiles.heart; T.run.floor=4; T.beginFloor(null); o.nave=T.pixOn(); o.art=!!T.artOf('gnasher').pix; T.PIX.tiles.heart=HT;
     T.run.floor=0; T.beginFloor(null); T.boardArtSet('painted'); o.off=T.pixOn(); o.artOff=!!T.artOf('gnasher').pix; o.st=localStorage.getItem('ll-board'); T.setP(false); for(let i=0;i<5;i++)T.render(); return o;});
   ok(!rest.nave&&rest.art,'a floor with no pixel tiles (since step 10 every floor has them, so the test takes away the Heart tiles) keeps its painted tiles; its creatures come from their sheets (step 6b)',rest);
