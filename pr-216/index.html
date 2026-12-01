@@ -10330,7 +10330,7 @@ const PIX_FLOOR={cistern:{ts:64,riftW:1.75,inv:true,
       col:[[0,0,48,128],[48,0,48,128],[96,0,48,128],[144,0,48,128]],
       friezeH:[[64,192,64,14]],friezeV:[[448,128,14,64]],dais:[[192,0,128,128]],rift:[[320,0,96,96]],chips:[[462,128,32,32],[0,192,32,32],[32,192,32,32]]},
     edges:{h:'friezeH',v:'friezeV',inset:[3,2,9,3]},
-    cols:{step:3,clear:1.6,ay:115,stump:40,refl:0,shA:.4,shW:.28,shLen:5},
+    cols:{step:3,gap:2.2,clear:1.6,ay:115,stump:40,refl:0,shA:.4,shW:.28,shLen:5},
     props:[{k:'chips',p:.16,salt:90,path:1,rot:1,jit:.3}]},
   nave:{ts:64,riftW:1.75,tint:[[0,0,0,.2],[120,150,170,.04]],
     at:{slab:[[368,0,64,64],[432,0,64,64],[0,160,64,64],[64,160,64,64],[128,160,64,64],[192,160,64,64],[256,160,64,64],[320,160,64,64]],col:[[0,0,48,160],[48,0,48,160],[96,0,48,160]],pew:[[144,272,64,40],[208,272,64,40],[272,272,64,40],[336,272,64,40],[400,272,64,40],[0,320,64,40]],dais:[[144,0,128,128]],rift:[[272,0,96,96]],shard:[[384,160,48,48],[432,160,48,48],[0,224,48,48],[48,224,48,48],[96,224,48,48],[144,224,48,48],[192,224,48,48]],fallen:[[240,224,48,48],[288,224,48,48],[336,224,48,48],[384,224,48,48],[432,224,48,48],[0,272,48,48]],book:[[64,320,32,32],[96,320,32,32]],weed:[[48,272,48,48],[96,272,48,48]]},
@@ -10552,7 +10552,14 @@ function paintBoardPixel(c,o){
   /* the columns: a lattice on every second corner, each corner touching no square of the path, clear of the lamp and the rifts; of the
      lattice's offsets, the one that stands the most (the layout decides, so a map always has the same hall, and building moves none) */
   const CO=D.cols, CR=A.col, CL=[];
-  if(at&&CO&&CR){const st=CO.step||2; let best=-1;
+  /* gap (the Ossuary's pyramids; Criss, 1 Dec 2026: spread them past the lattice): any free corner, in the layout's own shuffled order,
+     kept gap squares from every one already stood, so the narrow floor between the lower aisles gets its share too */
+  if(at&&CO&&CR&&CO.gap){const C=[];
+    for(let vy=1;vy<rows;vy++)for(let vx=1;vx<cols;vx++){if(onP(vx-1,vy-1)||onP(vx,vy-1)||onP(vx-1,vy)||onP(vx,vy))continue;
+      if(Math.hypot(vx-lx,vy-ly)<CO.clear||nearRift(vx,vy,1.5))continue; C.push([H(vx,vy,23),vx,vy]);}
+    C.sort((a,b)=>a[0]-b[0]);
+    for(const [,vx,vy] of C){let ok=true; for(let i=0;i<CL.length;i+=2)if(Math.hypot(CL[i]-vx,CL[i+1]-vy)<CO.gap){ok=false; break;} if(ok)CL.push(vx,vy);}}
+  else if(at&&CO&&CR){const st=CO.step||2; let best=-1;
     for(let oy=0;oy<st;oy++)for(let ox=0;ox<st;ox++){const L=[];
       for(let vy=1;vy<rows;vy++)for(let vx=1;vx<cols;vx++){
         if((vx-ox)%st||(vy-oy)%st)continue; if(onP(vx-1,vy-1)||onP(vx,vy-1)||onP(vx-1,vy)||onP(vx,vy))continue;
