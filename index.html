@@ -10397,10 +10397,11 @@ const ART_PX={
   /* step 10: the Primordial redrawn at 256 px (its painted self spans five squares with its arms), its idle played forward and back */
   /* step 11: the Heralds (Criss, 30 Nov 2026: the Last Keeper 7, the Bellfather 4, a new Tithe-taker B3), each walking. The Last
      Keeper's lantern burns black at its heart, the dark in it drifting toward your lamp (keeperWisps); the Bellfather's arm swings its
-     hammer into the bell as it tolls (act: its frames 8-14, timed by bellT and tollT, bellAct) */
-  lastkeeper:{n:8,fs:128,seq:PX_RUN(8),wseq:PX_RUN(8),stride:.5,period:1.6,ext:1.9,eye:pxEye('62995b 86d2bd dc894a e98637'),post:(c,w,M,lk)=>keeperWisps(c,w,M,lk)},
-  tithetaker:{n:8,fs:128,seq:PX_RUN(8),wseq:PX_RUN(8),stride:.45,period:1.6,ext:1.8,eye:pxEye('86d2bd 87c2ac 92ceb6 9ee1c8 b66866')},
-  bellfather:{n:15,fs:128,seq:PX_RUN(8),wseq:PX_RUN(8),stride:.55,period:2,ext:2,eye:pxEye('eaf6ff'),act:e=>bellAct(e)},
+     hammer into the bell as it tolls (act: its frames 8-14, timed by bellT and tollT, bellAct). Each stands a little taller than its
+     paint, about 1.2 squares (ext), so walking along a row it keeps to the path and does not stand on the squares beside it (Criss) */
+  lastkeeper:{n:8,fs:128,seq:PX_RUN(8),wseq:PX_RUN(8),stride:.5,period:1.6,ext:1.3,eye:pxEye('62995b 86d2bd dc894a e98637'),post:(c,w,M,lk)=>keeperWisps(c,w,M,lk)},
+  tithetaker:{n:8,fs:128,seq:PX_RUN(8),wseq:PX_RUN(8),stride:.45,period:1.6,ext:1.48,eye:pxEye('86d2bd 87c2ac 92ceb6 9ee1c8 b66866')},
+  bellfather:{n:15,fs:128,seq:PX_RUN(8),wseq:PX_RUN(8),stride:.55,period:2,ext:1.27,eye:pxEye('eaf6ff'),act:e=>bellAct(e)},
   boss2:{n:8,fs:256,aura:{b:'primB',f:'primF',n:24,fps:12,foot:[128,246],cols:5,behind:[280,66,-141,-169],front:[282,69,-142,-116]},seq:PX_SEQ(8),period:4.2,ext:2.3,flip:false,eye:pxEye('858869 8709e5 929e6e 9665c0 970df7 9a18ef 9d78c3 a715eb ab89c1 b320f5 bc16fb bf8ce2 d13bf7 d21efe d466f7 d75af6 d884f4 e74cfe e969fa ef7ffa')}
 };
 /* the lamp, a sheet a kit (pixel stair step 1): 48 px frames in a row, played in seq order over period seconds. u is how many board
