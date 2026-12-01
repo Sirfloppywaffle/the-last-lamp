@@ -68,7 +68,7 @@ def stair_art(html):
     for mm in re.finditer(r'^PIX_SRC\.(\w+)=(\{.*?\});$',s,re.M): add(mm.group(1),json.loads(mm.group(2)))
     return out
 def set_of(g,k):
-    if g in ('tiles','props'): return 'floor:'+k
+    if g in ('tiles','props','rifts'): return 'floor:'+k   # rifts: each floor's rift alive (step 11)
     if g in ('foes','fx'): return 'creatures'   # fx: a creature's effects (the Primordial's aura, step 10)
     return 'pieces'
 def kind(st): return 'floor' if st.startswith('floor:') else st
