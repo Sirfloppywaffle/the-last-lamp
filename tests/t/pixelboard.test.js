@@ -1,7 +1,7 @@
 // The pixel board (pilot): Settings turns it on and keeps it; on the Cistern the floor is laid in pixel tiles from the path (every
 // map of the floor; since step 6c turned inside out: a path square is the causeway's stone, every other square the flooded hall's water,
 // with columns standing in it and a pier rising under each ward built there) and the five piloted creatures come from their sheets,
-// lit, dark and as echoes (every creature but the Heralds, steps 6, 6b and 10); the Ossuary is laid too (step 7: slabs a
+// lit, dark and as echoes (every creature, steps 6, 6b, 10 and 11); the Ossuary is laid too (step 7: slabs a
 // square, a sunken aisle, its forks), and the Drowned Nave (step 8: a checkered aisle under water, slate and pews, Gothic piers lining
 // the aisle, its forks), the Throat (step 9: a gullet lined with teeth, great fangs, veins that glow) and the Abyssal Heart (step 10:
 // the path a starry void, shattered glass, eyes that open, the Primordial's sheet and its aura); a floor with no pixel tiles keeps its
@@ -28,10 +28,9 @@ const fails=[]; const ok=(c,m,d)=>{if(!c)fails.push(m+(d!==undefined?' '+JSON.st
       /* a hall of columns on the grid's corners, none touching the path */
       const C=T.PIX.cols||[]; o.cols=C.length/2; o.colOnPath=0;
       for(let i=0;i<C.length;i+=2){const x=C[i], y=C[i+1]; if(P.has((x-1)+','+(y-1))||P.has(x+','+(y-1))||P.has((x-1)+','+y)||P.has(x+','+y))o.colOnPath++;}
-      /* every creature, the Keeper Below and the Primordial is a sheet (pixel stair steps 6, 6b and 10); the Heralds stay painted until
-         step 11 */
+      /* every creature, the Keeper Below, the Primordial and the Heralds is a sheet (pixel stair steps 6, 6b, 10 and 11) */
       const kinds=['crawler','skitter','gnasher','watcher','shade','wretch','shrieker','elite','stalker','behemoth','gibberer','gorger','husk','keeper'];
-      o.px=kinds.every(k=>T.artOf(k).pix)&&!!T.artOf('boss').pix&&!!T.artOf('boss2').pix; o.other=['lastkeeper','tithetaker','bellfather'].every(k=>!T.artOf(k).pix);
+      o.px=kinds.every(k=>T.artOf(k).pix)&&!!T.artOf('boss').pix&&!!T.artOf('boss2').pix; o.other=['lastkeeper','tithetaker','bellfather'].every(k=>T.artOf(k).pix);
       const L=T.F.paths[0]; kinds.filter(k=>k!=='keeper').forEach((k,i)=>{const e=T.spawnFoe(k,0,L.len*(.05+.065*i)); e.hp=e.max=1e6;});
       for(let i=0;i<40;i++){T.update(1/30); T.render();} o.sprites=T.nSprites;
       return o;},mv);
@@ -40,7 +39,7 @@ const fails=[]; const ok=(c,m,d)=>{if(!c)fails.push(m+(d!==undefined?' '+JSON.st
     ok(r.hallWater>=.9,'map '+mv+': every other square is the hall\'s dark water',r);
     ok(r.n===r.squares-r.paths&&r.n>10,'map '+mv+': the lamplight on the water falls on every square but the path',[r.n,r.squares,r.paths]);
     ok(r.cols>=10&&!r.colOnPath,'map '+mv+': a hall of columns stands in the water, none on the path',[r.cols,r.colOnPath]);
-    ok(r.px&&r.other,'map '+mv+': every creature, the Keeper Below and the Primordial come from their sheets; the Heralds are painted',r);
+    ok(r.px&&r.other,'map '+mv+': every creature, the Keeper Below, the Primordial and the Heralds come from their sheets',r);
     ok(r.sprites>0,'map '+mv+': they draw, lit and dark',r.sprites);
   }
   /* piers (pixel stair step 6c): building in the hall raises a square of the causeway's stone under the ward, laid again only round it;
@@ -300,6 +299,18 @@ const fails=[]; const ok=(c,m,d)=>{if(!c)fails.push(m+(d!==undefined?' '+JSON.st
       T.F.phase='wave'; T.F.waveT=0; T.F.queue=[{t:0,type:'crawler',gate:0}]; T.update(1/30); o.emerge=T.F.fx.filter(f=>f.k==='emerge').length; return o;});
     ok(rm.a===rm.b&&rm.a!==rm.empty&&rm.emerge===0,'under Reduce Motion the rifts hold still and nothing bursts out of them',rm);
     await p2.close();}
+  /* the Heralds (pixel stair step 11; Criss: the Last Keeper 7, the Bellfather 4, a new Tithe-taker): each a sheet of 128 px frames that
+     walks; the Bellfather's hammer swings into its bell over the moment before it tolls and back after; the Last Keeper's light is
+     corrupted (faint, cold) with the sheets on */
+  const hr=await p.evaluate(()=>{const T=__t, o={}; T.boardArtSet('pixel'); T.setMapV(0); T.newRun('lamplighter',0,{seed:9}); T.run.floor=1; T.beginFloor(null); T.setP(false);
+    o.sheets=['lastkeeper','tithetaker','bellfather'].map(k=>{const A=T.ART_PX[k]; return A.ready&&A.fs===128&&A.img.width===128*A.n&&!!A.wseq;});
+    const L=T.F.paths[0]; const b=T.spawnFoe('bellfather',0,L.len*.3), k=T.spawnFoe('lastkeeper',0,L.len*.5); const A=T.ART_PX.bellfather;
+    b.bellT=2; b.tollT=0; o.walk=A.act(b); b.bellT=.2; o.swing=A.act(b); b.bellT=.01; o.hit=A.act(b); b.bellT=5; b.tollT=.45; o.back=A.act(b); b.tollT=.05; o.rest=A.act(b);
+    o.corrupt=T.lightsNow().some(l=>l.corrupt);
+    return o;});
+  ok(hr.sheets.every(Boolean),'the three Heralds are sheets that walk',hr);
+  ok(hr.walk===-1&&hr.swing>8&&hr.swing<14&&hr.hit>=13&&hr.back>=12&&hr.rest<=9,'the Bellfather swings its hammer into the bell as it tolls, and back',hr);
+  ok(hr.corrupt,'the Last Keeper carries a corrupted light',hr);
   const rest=await p.evaluate(()=>{const T=__t, o={}; T.setMapV(0); T.newRun('lamplighter',0,{seed:9}); const HT=T.PIX.tiles.heart; delete T.PIX.tiles.heart; T.run.floor=4; T.beginFloor(null); o.nave=T.pixOn(); o.art=!!T.artOf('gnasher').pix; T.PIX.tiles.heart=HT;
     T.run.floor=0; T.beginFloor(null); T.boardArtSet('painted'); o.off=T.pixOn(); o.artOff=!!T.artOf('gnasher').pix; o.st=localStorage.getItem('ll-board'); T.setP(false); for(let i=0;i<5;i++)T.render(); return o;});
   ok(!rest.nave&&rest.art,'a floor with no pixel tiles (since step 10 every floor has them, so the test takes away the Heart tiles) keeps its painted tiles; its creatures come from their sheets (step 6b)',rest);
@@ -632,7 +643,7 @@ const fails=[]; const ok=(c,m,d)=>{if(!c)fails.push(m+(d!==undefined?' '+JSON.st
   ok(rev.painted.intro&&!rev.painted.pix&&rev.pixel.hs!==rev.painted.hs,'painted, the reveal is the paint',rev);
   /* the creature icons (Criss, 18 Nov 2026: "replace icons with new"): with Pixel chosen, the icons of the wave preview, the Grimoire and
      the lesson cards come from the sheets, run or no run, sized among themselves as the paint's were; a creature not yet met is its
-     shape and its eyes; one with no sheet (a Herald) stays painted; turning Pixel off puts the painted icons back */
+     shape and its eyes; one with no sheet stays painted; turning Pixel off puts the painted icons back */
   const ic=await p.evaluate(()=>{const T=__t, o={};
     const icon=(type,sil)=>{const cv=document.createElement('canvas'); cv.width=cv.height=44; const c=cv.getContext('2d');
       if(sil){c.setTransform(44,0,0,44,0,0); T.foeShape(c,type,.5,.5,.33,.4,true);} else T.drawIcon(cv,{kind:'foe',type});
@@ -641,11 +652,11 @@ const fails=[]; const ok=(c,m,d)=>{if(!c)fails.push(m+(d!==undefined?' '+JSON.st
     const kinds=['crawler','gnasher','watcher','shade','gorger','husk','behemoth','skitter','keeper'];
     T.boardArtSet('painted'); o.pt=kinds.map(k=>icon(k).h); o.p2=icon('lastkeeper').h; const a0=T.artIcon('foe','gorger');
     T.boardArtSet('pixel'); o.px=kinds.map(k=>icon(k).h); o.n=kinds.map(k=>icon(k).n); o.sil=icon('gorger',true); o.full=icon('gorger',false);
-    o.x2=icon('lastkeeper').h; const a1=T.artIcon('foe','gorger'); o.fresh=a0!==a1;
+    T.ART_PX.lastkeeper.ready=false; T.boardArtSet('pixel'); o.x2=icon('lastkeeper').h; T.ART_PX.lastkeeper.ready=true; T.boardArtSet('pixel'); const a1=T.artIcon('foe','gorger'); o.fresh=a0!==a1;
     T.boardArtSet('painted'); o.back=kinds.map(k=>icon(k).h); return o;});
   ok(ic.px.every((h,i)=>h!==ic.pt[i])&&ic.n.every(n=>n>150),'with Pixel chosen each creature\'s icon is drawn from its sheet',ic);
   ok(ic.sil.lit>0&&ic.sil.lit*4<ic.full.lit,'an icon for a creature not yet met is its shape and its eyes',[ic.sil,ic.full]);
-  ok(ic.x2===ic.p2,'a creature with no sheet keeps its painted icon',ic);
+  ok(ic.x2===ic.p2,'a creature with no sheet (since step 11 every one has one: so the test takes away the sheet of the Last Keeper) keeps its painted icon',ic);
   ok(ic.fresh&&ic.back.every((h,i)=>h===ic.pt[i]),'switching the board art redraws the icons, and painted puts the paint back',ic);
   /* walking (Criss, 18 Nov 2026: legs that step, not a glide): a creature with legs walks by the ground it covers, a cycle every stride
      tiles whatever the clock says, so one held still stops mid-stride; the robed, the flying and the Shrieker on its stalk glide on their
