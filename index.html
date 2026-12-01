@@ -12169,13 +12169,14 @@ function render(){
     const vg=g.createRadialGradient(0,0,0,0,0,.48);
     vg.addColorStop(0,'rgba(0,0,0,.95)'); vg.addColorStop(.55,'rgba(30,8,48,.75)'); vg.addColorStop(.85,'rgba(150,90,220,.25)'); vg.addColorStop(1,'rgba(150,90,220,0)');
     g.fillStyle=vg; g.beginPath(); g.arc(0,0,.48,0,TAU); g.fill();
-    g.rotate(tm*.9); g.lineCap='round';
+    g.rotate(reduceMotion?0:tm*.9); g.lineCap='round';
     for(let k=0;k<4;k++){
       g.strokeStyle='rgba(190,140,255,'+(.5-k*.08)+')'; g.lineWidth=.03;
       g.beginPath(); for(let j=0;j<=12;j++){const a=k/4*TAU+j*.32, rr=.06+j*.028; const px=Math.cos(a)*rr, py=Math.sin(a)*rr; j?g.lineTo(px,py):g.moveTo(px,py);} g.stroke();
     }
     g.restore();
-    for(let k=0;k<4;k++){const p=(tm*.6+k/4+x*.13)%1; g.fillStyle='rgba(200,160,255,'+(.7*(1-p))+')'; g.fillRect(x+Math.sin(k*2.3+tm)*.25*p-.012,y-p*.7,.024,.024);}
+    const rt=reduceMotion?0:tm;   /* the swirl and its motes hold still under Reduce Motion (rule 18) */
+    for(let k=0;k<4;k++){const p=(rt*.6+k/4+x*.13)%1; g.fillStyle='rgba(200,160,255,'+(.7*(1-p))+')'; g.fillRect(x+Math.sin(k*2.3+rt)*.25*p-.012,y-p*.7,.024,.024);}
   }
   /* the Hallowed Ground: chalk round each patch and a cross scratched on each free tile, drawn over the dark so you can
      see where you may build before any light reaches it */
