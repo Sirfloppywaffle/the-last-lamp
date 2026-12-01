@@ -69,7 +69,18 @@ def hole_of(a):
             m[y, x] = True; st += [(y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)]
     for _ in range(2):
         p = np.pad(m, 1); m = m | ((p[:-2, 1:-1] & p[2:, 1:-1]) | (p[1:-1, :-2] & p[1:-1, 2:]))
+    # and the hole's own dark at its edge that the fill missed (Criss, 30 Nov 2026: "bits of darkness around the bottom right" of the
+    # Cistern's): grown a pixel at a time into dark next to it, within the rim
+    near = (np.hypot(XX + .5 - cx, (YY + .5 - cy) * 1.1) < .38 * (xs.max() - xs.min())) & (a[..., 3] > 0) & (lum < thr + 30)
+    for _ in range(6):
+        p = np.pad(m, 1); m = m | ((p[:-2, 1:-1] | p[2:, 1:-1] | p[1:-1, :-2] | p[1:-1, 2:]) & near)
     return m
+def centred(a):
+    """the rift moved so its hole's middle is the cell's middle (Criss, 30 Nov 2026: the red ring looked off the entrance), as the ring and
+    the burst are centred there"""
+    H = hole_of(a); ys, xs = np.nonzero(H); dx, dy = int(round(W / 2 - (xs.mean() + .5))), int(round(W / 2 - (ys.mean() + .5)))
+    out = np.zeros_like(a); out[max(0, dy):W + min(0, dy), max(0, dx):W + min(0, dx)] = a[max(0, -dy):W - max(0, dy), max(0, -dx):W - max(0, dx)]
+    return out, (dx, dy)
 def dist_in(m):
     d = np.where(m, 99., 0.)
     for _ in range(12):
@@ -113,6 +124,7 @@ if __name__ == '__main__':
     o = sys.argv[1]; html = sys.argv[2] if len(sys.argv) > 2 else os.path.join(os.path.dirname(__file__), '..', '..', 'index.html')
     os.makedirs(o, exist_ok=True); size = {}
     for d, rift in rifts(html).items():
+        rift, mv = centred(rift); print(' ', d, 'moved', mv)
         cols = snap_ramp(RAMP[d], 'floor:' + d); red = snap_ramp(WARN, 'creatures')
         quant(Image.fromarray(snap_far(np.clip(np.concatenate([frames(rift, cols, cols), emerge(o, cols), frames(rift, cols, cols, 1.0, True)], 0), 0, 255).astype(np.uint8), 'floor:' + d)), 255).save(os.path.join(o, f'rift_{d}.png'), optimize=True)
         quant(Image.fromarray(np.clip(frames(rift, red, red, 1.5, True), 0, 255).astype(np.uint8)), 32).save(os.path.join(o, f'red_{d}.png'), optimize=True)
