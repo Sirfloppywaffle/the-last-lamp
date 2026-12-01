@@ -311,6 +311,27 @@ const fails=[]; const ok=(c,m,d)=>{if(!c)fails.push(m+(d!==undefined?' '+JSON.st
   ok(hr.sheets.every(Boolean),'the three Heralds are sheets that walk',hr);
   ok(hr.walk===-1&&hr.swing>8&&hr.swing<14&&hr.hit>=13&&hr.back>=12&&hr.rest<=9,'the Bellfather swings its hammer into the bell as it tolls, and back',hr);
   ok(hr.corrupt,'the Last Keeper carries a corrupted light',hr);
+  /* the Weir and the fork's marks (pixel stair step 11; Criss: B5, standing straight across the way it shuts, either way; marker 1):
+     on a pixel floor the Weir is its sheet, seen from the front across a way up or down and end-on across one left or right, dark when it is
+     out and wrecked when a Behemoth has smashed it; the chevrons are art pixels */
+  const wr=await p.evaluate(()=>{const T=__t, o={}; T.boardArtSet('pixel'); T.setMapV(0); T.newRun('lamplighter',0,{seed:9}); T.run.floor=1; T.beginFloor(null); T.setP(false);
+    const A=T.WEIR_PX, fk=T.F.forks[0]; o.ready=A.ready&&A.img.width===A.cell*6;
+    const cv=document.createElement('canvas'); cv.width=cv.height=256; const c=cv.getContext('2d');
+    const draw=t=>{c.setTransform(1,0,0,1,0,0); c.clearRect(0,0,256,256); c.setTransform(64,0,0,64,128-fk.x*64,128-fk.y*64); const r=T.pixWeir(c,t); c.setTransform(1,0,0,1,0,0);
+      const d=c.getImageData(0,0,256,256).data; let k=0, n=0, y0=999, x0=999, x1=-1; for(let i=0;i<d.length;i+=4)if(d[i+3]){k=(k*31+d[i]+d[i+1]*3)>>>0; n++; const q=i/4, x=q%256, y=q/256|0; y0=Math.min(y0,y); x0=Math.min(x0,x); x1=Math.max(x1,x);} return {r,k,n,w:x1-x0,h:256-y0};};
+    const t={c:fk.c,r:fk.r,x:fk.x,y:fk.y,open:0}; o.a=draw(t); t.open=1; o.b=draw(t); t.dark=true; o.dark=draw(t); t.dark=false; t.smashed=true; o.sm=draw(t);
+    o.dirs=fk.dirs; return o;});
+  const horiz=(d)=>d[0]!==0;
+  ok(wr.ready&&wr.a.r&&wr.b.r,'the Weir is drawn from its sheet on a pixel floor',wr);
+  ok(wr.a.k!==wr.b.k&&(horiz(wr.dirs[1])?wr.a.w<wr.b.w:wr.a.w>wr.b.w),'it stands across the way it shuts: from the front across a way up or down, end-on across one left or right',wr);
+  ok(wr.dark.k!==wr.b.k&&wr.sm.k!==wr.b.k&&wr.sm.k!==wr.dark.k,'gone dark it is dark, and smashed its doors lie wrecked',wr);
+  {const p2=await b.newPage({viewport:{width:412,height:860},reducedMotion:'reduce'}); await p2.goto('file://'+process.argv[2]); await p2.waitForFunction(()=>__t.PIX.ready,null,{timeout:20000});
+    const rm=await p2.evaluate(()=>{const T=__t, o={}, cv=document.getElementById('board'), c=cv.getContext('2d'); T.setMapV(0); T.newRun('lamplighter',0,{seed:9}); T.run.floor=1; T.beginFloor(null); T.setP(false);
+      const u=cv.width/T.COLS, at=()=>{const d=c.getImageData(0,0,cv.width,cv.height).data; let k=0; for(let i=0;i<d.length;i+=4)k=(k*31+d[i]+d[i+1]*3+d[i+3])>>>0; return k;};
+      const only=(art,t)=>{T.boardArtSet(art); c.setTransform(1,0,0,1,0,0); c.clearRect(0,0,cv.width,cv.height); c.setTransform(u,0,0,u,0,0); T.drawForkMarks(t); c.setTransform(1,0,0,1,0,0); return at();};
+      o.px=[only('pixel',5),only('pixel',5.4)]; o.pt=[only('painted',5),only('painted',5.4)]; T.boardArtSet('pixel'); return o;});
+    ok(rm.px[0]===rm.px[1]&&rm.pt[0]===rm.pt[1],'under Reduce Motion the fork\'s chevrons hold still, pixel and painted',rm);
+    await p2.close();}
   const rest=await p.evaluate(()=>{const T=__t, o={}; T.setMapV(0); T.newRun('lamplighter',0,{seed:9}); const HT=T.PIX.tiles.heart; delete T.PIX.tiles.heart; T.run.floor=4; T.beginFloor(null); o.nave=T.pixOn(); o.art=!!T.artOf('gnasher').pix; T.PIX.tiles.heart=HT;
     T.run.floor=0; T.beginFloor(null); T.boardArtSet('painted'); o.off=T.pixOn(); o.artOff=!!T.artOf('gnasher').pix; o.st=localStorage.getItem('ll-board'); T.setP(false); for(let i=0;i<5;i++)T.render(); return o;});
   ok(!rest.nave&&rest.art,'a floor with no pixel tiles (since step 10 every floor has them, so the test takes away the Heart tiles) keeps its painted tiles; its creatures come from their sheets (step 6b)',rest);
