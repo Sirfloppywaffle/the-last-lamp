@@ -6,7 +6,7 @@ not above it", and each rift sized to fit the path):
 For each floor, its own rift from its atlas in index.html (PIX_FLOOR[deco].at.rift) is split into its rim and its hole (the dark joined to
 its middle). In the hole the dark churns, arms of the floor's own colour turning down into it, darker toward the rim so it sinks under
 it; the rim is laid back over it; a few motes of the floor's colour rise out. Eight frames of 96 px in the floor's own colours (each picked
-from its set in art/palette.json), under them the eight frames of the burst when something climbs out (a PixelLab effect, recoloured
+from its set in art/palette.json, frozen in FROZEN), under them the eight frames of the burst when something climbs out (a PixelLab effect, recoloured
 to the floor), and under those the churn alone, its hole only (drawn over the dark, so a rift shows there while its rim lies under what is
 built): <dir>/rift_<deco>.png (768 x 288) for PIX_SRC.rifts. And the same churn alone, red and brighter, for a rift a
 Herald or a boss is about to climb out of, laid over it (its colours from the creatures' set; light, as an effect is):
@@ -32,15 +32,25 @@ def ramp(t, cols):
     idx = np.clip(np.floor(t * (len(cols) - 1) + BAY[YY % 4, XX % 4]), 0, len(cols) - 1).astype(int)
     return np.array([hx(c) for c in cols])[idx]
 
+# the palette each rift was made with (art/palette.json as it stood when they were, #212): a set learned again later (the Ossuary's,
+# 1 Dec 2026, for its PixelLab pieces) does not move a rift, so the sheets in index.html come out the same
+FROZEN = {
+    'floor:cistern': ["#050608", "#160527", "#0a1517", "#0e2728", "#1f2522", "#252b30", "#2a3626", "#2f3733", "#343b42", "#3a4449", "#424a50", "#51493a", "#49514f", "#2a555d", "#475537", "#4f575c", "#55614d", "#586268", "#5c655f", "#727165", "#787e80", "#75855b", "#9d9a88", "#a2abaf"],
+    'floor:ossuary': ["#060506", "#160527", "#110e0a", "#181410", "#1d1813", "#1e1b15", "#211c17", "#282119", "#2e2820", "#362f25", "#40382b", "#4d4233", "#683d2a", "#4a4843", "#53493a", "#55524d", "#774630", "#635844", "#605c56", "#6d614f", "#7c6f5a", "#a79678", "#ccbb9b", "#ece0c3"],
+    'floor:nave': ["#06090b", "#0d1418", "#191e25", "#1c222a", "#331d23", "#28261a", "#222830", "#222a2f", "#303331", "#2d373c", "#2e3844", "#374148", "#354339", "#52412a", "#294774", "#48524f", "#3b5761", "#385b36", "#4c5662", "#586659", "#697480", "#6f807f", "#917b4b", "#c8cbb9"],
+    'floor:throat': ["#0f0304", "#220809", "#2a0910", "#320c0e", "#2a1213", "#321919", "#471215", "#4b1a26", "#4a2425", "#4f2a30", "#6f2224", "#583438", "#6e3836", "#694145", "#5b4c34", "#803c38", "#7a5c5c", "#c81e18", "#ae442e", "#8a724c", "#ba7b6e", "#c79d68", "#cda8af", "#d7c083"],
+    'floor:heart': ["#03010c", "#08050e", "#1a0930", "#15141c", "#1b1325", "#2a1247", "#281b33", "#2d2538", "#461f6a", "#3f2d50", "#4c1b82", "#5c393a", "#583c6c", "#524d5f", "#6a3f9f", "#874c30", "#765591", "#9440db", "#8a5cc9", "#ae86d1", "#ca7ff8", "#d39e9b", "#c0c4cd", "#e5c2f9"],
+    'creatures': ["#060408", "#15070b", "#0c0c1e", "#1d0917", "#2c0e20", "#19191c", "#291416", "#191a34", "#2f1246", "#3b1635", "#481222", "#1c2a31", "#3b2524", "#2d2c28", "#342e33", "#303650", "#69192a", "#532e4d", "#682257", "#533835", "#404136", "#542f75", "#3d4245", "#6f3245", "#1e4d4b", "#8d2834", "#604b3d", "#53564d", "#76456d", "#445969", "#71504f", "#704f65", "#9e3a76", "#af3c3d", "#79604d", "#65685c", "#52704b", "#387e73", "#916968", "#bb2df0", "#7b7d6e", "#b66866", "#c35d91", "#967c62", "#62995b", "#939480", "#b18984", "#c09767", "#e98637", "#b79f80", "#d5b0a8", "#86d2bd", "#d9c5a0", "#99d889", "#f1d847", "#e0ddcc"],
+}
 def snap_ramp(cols, st):
     """each colour of a ramp moved to its nearest in a set of art/palette.json, so the churn keeps to the floor's own colours"""
-    import style; pal = style.load()[st]['colors']; P = style.lab(np.array([style.unhex(h) for h in pal]))
+    import style; pal = FROZEN[st]; P = style.lab(np.array([style.unhex(h) for h in pal]))
     X = style.lab(np.array([hx(c) for c in cols])); j = np.sqrt(((X[:, None] - P[None]) ** 2).sum(-1)).argmin(1)
     return [pal[i] for i in j]
 def snap_far(a, st):
     """the pixels far from a set of art/palette.json (style.py's FAR) moved to its nearest colour; the rest kept (the Heart's rift, cut
     alone from its atlas, has more of its bright violet than the floor's art has on the whole)"""
-    import style; pal = style.load()[st]['colors']; Pr = np.array([style.unhex(h) for h in pal]); P = style.lab(Pr)
+    import style; pal = FROZEN[st]; Pr = np.array([style.unhex(h) for h in pal]); P = style.lab(Pr)
     a = a.copy(); m = a[..., 3] > 0; X = style.lab(a[m][:, :3]); D = np.sqrt(((X[:, None] - P[None]) ** 2).sum(-1))
     px = a[m][:, :3].copy(); far = D.min(1) > style.FAR; px[far] = Pr[D.argmin(1)[far]]; a[m, :3] = px; return a
 def rifts(html):
