@@ -332,6 +332,14 @@ const fails=[]; const ok=(c,m,d)=>{if(!c)fails.push(m+(d!==undefined?' '+JSON.st
       o.px=[only('pixel',5),only('pixel',5.4)]; o.pt=[only('painted',5),only('painted',5.4)]; T.boardArtSet('pixel'); return o;});
     ok(rm.px[0]===rm.px[1]&&rm.pt[0]===rm.pt[1],'under Reduce Motion the fork\'s chevrons hold still, pixel and painted',rm);
     await p2.close();}
+  /* the Ossuary redone with PixelLab (Criss, 1 Dec 2026: B): its floor squares are PixelLab's hexes, a hex across a square's edge the
+     same in every square, so any square meets any other with no seam; four pyramids of skulls */
+  const os=await p.evaluate(async()=>{const T=__t; for(let i=0;i<50&&!T.PIX.props.ossuary;i++)await new Promise(r=>setTimeout(r,100));
+    const im=T.PIX.props.ossuary, D=T.PIX_FLOOR.ossuary, cv=document.createElement('canvas'); cv.width=im.width; cv.height=im.height;
+    const c=cv.getContext('2d'); c.drawImage(im,0,0); const ring=r=>{const d=c.getImageData(r[0],r[1],r[2],r[3]).data, w=r[2]; let s='';
+      for(let y=0;y<r[3];y++)for(let x=0;x<w;x++)if(!x||!y||x===w-1||y===r[3]-1){const i=(y*w+x)*4; s+=d[i]+','+d[i+1]+','+d[i+2]+';';} return s;};
+    const rings=D.at.slab.map(ring); return {n:D.at.slab.length, same:rings.every(r=>r===rings[0]), cols:D.at.col.length};});
+  ok(os.n===8&&os.same&&os.cols===4,'the Ossuary floor squares all share their edges, so any meets any; four pyramids',os);
   const rest=await p.evaluate(()=>{const T=__t, o={}; T.setMapV(0); T.newRun('lamplighter',0,{seed:9}); const HT=T.PIX.tiles.heart; delete T.PIX.tiles.heart; T.run.floor=4; T.beginFloor(null); o.nave=T.pixOn(); o.art=!!T.artOf('gnasher').pix; T.PIX.tiles.heart=HT;
     T.run.floor=0; T.beginFloor(null); T.boardArtSet('painted'); o.off=T.pixOn(); o.artOff=!!T.artOf('gnasher').pix; o.st=localStorage.getItem('ll-board'); T.setP(false); for(let i=0;i<5;i++)T.render(); return o;});
   ok(!rest.nave&&rest.art,'a floor with no pixel tiles (since step 10 every floor has them, so the test takes away the Heart tiles) keeps its painted tiles; its creatures come from their sheets (step 6b)',rest);

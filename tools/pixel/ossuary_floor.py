@@ -1,4 +1,6 @@
-"""The Ossuary's floor (pixel stair step 7; Criss, 26 Nov 2026: "number 2's design with the borders of 1", from his photos of Sedlec and
+"""Since 1 Dec 2026 only this file's tiles.png (the graded Wang sheet) is in the game: the props are PixelLab's, from ossuary_pl.py.
+
+The Ossuary's floor (pixel stair step 7; Criss, 26 Nov 2026: "number 2's design with the borders of 1", from his photos of Sedlec and
 other ossuaries). Drawn by hand with bones.py, from the Wang set floor.py fetched (sheet.png, at.json) and the cut it made (cut.png: only
 its alpha is used, which pixels the walls keep):
 
