@@ -303,6 +303,27 @@ const fails=[]; const ok=(cond,msg,detail)=>{if(!cond)fails.push(msg+(detail!==u
   ok(pm.a!==pm.b,'a mirror swung is drawn turned',pm);
   ok(!pm.off,'with Pixel off the Mirror Stair is painted again',pm);
 
+  /* 10d. the Binding in pixel art (pixel stair step 12; Criss: A, the rune well): with Pixel chosen it draws the well from its sheet, in
+     its grey-green stone; as the lantern sinks the courses slide (the well drawn again); the runes light violet once a sigil is drawn,
+     and not before; painted when off */
+  await p.waitForFunction(()=>__t.DSC_PX.binding.ready,null,{timeout:20000});
+  const pb=await p.evaluate(()=>{const T=__t, o={}; T.setDescentAuto(null); T.boardArtSet('pixel'); T.newRun('lamplighter',0,{seed:12}); T.run.floor=2; T.run.descent={k:'binding',f0:1,msg:''}; T.startDescent();
+    const C=T.DESC; C.phase='walk'; document.getElementById('dscCardWrap').hidden=true;
+    const cv=document.getElementById('dscCv'), c=cv.getContext('2d');
+    const stone=()=>{T.descentFrame(0); const d=c.getImageData(0,0,cv.width,cv.height).data; let n=0; for(let i=0;i<d.length;i+=16)if(d[i+1]>d[i]+4&&d[i+1]>=d[i+2]&&d[i+1]>40)n++; return n;};
+    const well=()=>{T.descentFrame(0); const G=T.bindGeo(), x=Math.round((G.mx-G.mu*1.6)*devicePixelRatio), y=Math.round(G.my*devicePixelRatio), d=c.getImageData(x,y,Math.round(G.mu*.5*devicePixelRatio),Math.round(G.mu*.5*devicePixelRatio)).data;
+      let h=0; for(let i=0;i<d.length;i+=4)h=(h*31+d[i]+d[i+1]*3)>>>0; return h;};
+    /* how many of the well's art pixels are a rune lit violet, the lantern sunk anywhere through one repeat of the wall */
+    const lit=()=>{const A=T.DSC_PX.binding, V=new Set(Array.from(A.vio).filter(v=>v)); let n=0; for(let q=0;q<36;q++){C.pos=q*.1; T.descentFrame(0); for(const v of A.big.buf)if(V.has(v))n++;} return n;};
+    o.on=T.dscPix('binding'); o.stone=stone(); o.big=!!T.DSC_PX.binding.big;
+    C.pos=0; o.a=well(); C.pos=.5; o.b=well();
+    C.done=0; o.dark=lit(); C.done=2; o.lit=lit(); C.done=0;
+    T.boardArtSet('painted'); o.off=T.dscPix('binding'); o.stoneP=stone(); T.descentFinish({done:0}); T.setDescentAuto({woke:0,spilt:0}); return o;});
+  ok(pb.on&&pb.big&&pb.stone>pb.stoneP*3&&pb.stone>300,'with Pixel chosen the Binding is the rune well, from its sheet',pb);
+  ok(pb.a!==pb.b,'the well slides as the lantern sinks',pb);
+  ok(pb.dark===0&&pb.lit>50,'the runes light violet once a sigil is drawn, and not before',pb);
+  ok(!pb.off,'with Pixel off the Binding is painted again',pb);
+
   ok(!errs.length,'no page errors',errs);
   await b.close();
   if(fails.length){fails.forEach(f=>console.log('FAIL '+f)); process.exit(1);}
