@@ -267,6 +267,22 @@ const fails=[]; const ok=(cond,msg,detail)=>{if(!cond)fails.push(msg+(detail!==u
   await p.waitForTimeout(200); await p.screenshot({path:(process.argv[3]||'.')+'/carry-lite-stumble.png'});
   await p.evaluate(()=>{const T=__t; T.setLite(false); T.descentFinish({woke:0,spilt:0}); T.setDescentAuto({woke:0,spilt:0});});
 
+  /* 10b. pixel art (pixel stair step 12; Criss: B, the drowned stair): with Pixel chosen the Carry draws from its sheet, the stone in
+     its drowned teal under the flame; held, the two hands close round the flame; painted again when Pixel is off */
+  await p.waitForFunction(()=>__t.DSC_PX.carry.ready,null,{timeout:20000});
+  const px=await p.evaluate(()=>{const T=__t, o={}; T.setDescentAuto(null); T.boardArtSet('pixel'); T.newRun('lamplighter',0,{seed:12}); T.run.floor=2; T.run.descent={k:'carry',f0:1,msg:''}; T.startDescent();
+    const C=T.DESC; C.phase='walk'; C.pos=C.sl[0].y-1; C.sl[1].woke=true; C.sl[1].wt=2; document.getElementById('dscCardWrap').hidden=true;
+    const cv=document.getElementById('dscCv'), c=cv.getContext('2d');
+    const teal=()=>{T.descentFrame(0); const d=c.getImageData(0,0,cv.width,cv.height).data; let n=0; for(let i=0;i<d.length;i+=16)if(d[i+1]>d[i]+6&&d[i+2]>d[i]&&d[i+1]>30)n++; return n;};
+    const pale=()=>{T.descentFrame(0); const u=Math.min(cv.width/6.2,cv.height/7.4), cx=cv.width/2, fy=cv.height*.36;
+      const d=c.getImageData(Math.round(cx-u*.6),Math.round(fy-u*.4),Math.round(u*1.2),Math.round(u*.6)).data, w=Math.round(u*1.2); let n=0;
+      for(let i=0;i<d.length;i+=4){const x=(i/4)%w; if(Math.abs(x-w/2)<u*.14)continue; if(d[i]>150&&d[i+1]>140&&d[i+2]>115&&d[i]-d[i+2]<80)n++;} return n;};
+    o.on=T.dscPix('carry'); o.teal=teal(); o.big=!!T.DSC_PX.carry.big; o.open=pale(); C.held=true; C.cup=1; o.cupped=pale(); C.held=false; C.cup=0;
+    T.boardArtSet('painted'); o.off=T.dscPix('carry'); o.tealP=teal(); T.descentFinish({woke:0,spilt:0}); T.setDescentAuto({woke:0,spilt:0}); return o;});
+  ok(px.on&&px.big&&px.teal>px.tealP*3&&px.teal>400,'with Pixel chosen the Carry is the drowned stair, from its sheet',px);
+  ok(px.cupped>px.open+150,'held, the two hands close round the flame',px);
+  ok(!px.off,'with Pixel off the Carry is painted again',px);
+
   ok(!errs.length,'no page errors',errs);
   await b.close();
   if(fails.length){fails.forEach(f=>console.log('FAIL '+f)); process.exit(1);}

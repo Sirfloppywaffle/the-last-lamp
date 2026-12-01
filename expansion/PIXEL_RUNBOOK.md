@@ -27,7 +27,7 @@
 | 9 | The Throat (floor 4) and the Keeper Below | #206 | done: the Gullet with great fangs (Criss's pick, 29 Nov 2026), the pieces by PixelLab (90 generations) |
 | 10 | The Abyssal Heart (floor 5) and the Primordial | | done: the Abyss (Criss's pick, 30 Nov 2026), every piece by PixelLab, eyes that open, the Primordial at 256 px with its aura (140 generations) |
 | 11 | Heralds, rifts, forks and the Weir | | rifts done: the wound (Criss's pick, 30 Nov 2026); Heralds done (his picks, a new Tithe-taker; 134 generations); forks and the Weir done (B5 and marker 1; 50 generations) |
-| 12 | The six descents (the mini-games) | | |
+| 12 | The six descents (the mini-games) | | the Carry done: the drowned stair (Criss's pick B, 1 Dec 2026; 125 generations); five to come |
 | 13 | Pixel becomes the default; the pilot's Settings switch goes | | |
 
 **Order matters for 1 to 6** (they make the Cistern whole). Steps 7 to 12 can be reordered if Criss asks. Never start a step until the one before is merged into `main`.
@@ -239,6 +239,8 @@ The three Heralds (the Last Keeper, the Tithe-taker, the Bellfather) as sheets; 
 ### Step 12: the six descents
 
 The mini-games between floors (the Carry, the Mirror Stair, the Binding, the Cast, the Smothering, the Winch) are painted, each with its own painter in `DSC_GAME`. Criss: "the mini games might need to be updated to match the rest of the game". One PR each is safer than one for all six; ask Criss which first.
+
+**The Carry (Criss, 1 Dec 2026: first, then B).** Three looks were drawn by PixelLab as whole scenes in the Carry's layout (its lit shot as a labelled reference) and shown under the game's dark and candlelight: **A**, a catacomb stair with shrouded sleepers; **B**, a drowned stair, wet teal brick, hooded pilgrims crusted with barnacles; **C**, a crypt of effigy monks. PixelLab drew each in perspective down a corridor, so they showed the look, not the view. He chose **B**, built for the game's top-down stair from pieces, the B scene as the style image: the walls' tops and the treads from `create_tiles_pro` (top-down, `segmentation`); the walls built brick by brick so any square meets any (the torus cells of the Ossuary), the treads the drawn squares themselves (a slab crosses the whole square, so cells made every square alike), both graded to the stair's darkness; three sleepers (two hooded, one with its skull bare) and the alcove each sits in, from `create_image_pro` with the scene's sleeper as a labelled reference; the fist round the candle and the hand that cups the flame (mirrored for the other side). `drawCarry` draws them when `dscPix('carry')`; the light, the eyes (placed per sleeper in `DSC_PX.carry.eyes`), the flame, the ring and the dust stay as they were, the warm glow half as strong so the stone keeps its teal. The descents get their own palette sets in `style.py` (`descent:<k>`, ruled as a floor). `tools/pixel/carry_sheet.py` rebuilds the sheet exactly. 125 generations (45 on the looks); about 23 KB of art.
 
 ### Step 13: pixel becomes the default
 
