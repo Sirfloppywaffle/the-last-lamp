@@ -1008,7 +1008,7 @@ const pick=a=>a[Math.floor(RNG()*a.length)];
 const dst=(ax,ay,bx,by)=>Math.hypot(ax-bx,ay-by);
 const TAU=Math.PI*2;
 /* shown on the title screen, so it's always clear which build is being played (bump it with each release) */
-const GAME_VERSION='20.3.5';
+const GAME_VERSION='20.3.6';
 const IS_IPHONE=/iPhone|iPod/.test(navigator.userAgent);
 const reduceMotion=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 const PAL={tallow:'#EDB45A',brine:'#6AA99F',mad:'#A97CE2',wound:'#DA5A4B',bone:'#E4DDCC'};
@@ -11441,13 +11441,14 @@ function drawRifts(tm,due,under){
     const vg=g.createRadialGradient(0,0,0,0,0,.48);
     vg.addColorStop(0,'rgba(0,0,0,.95)'); vg.addColorStop(.55,'rgba(30,8,48,.75)'); vg.addColorStop(.85,'rgba(150,90,220,.25)'); vg.addColorStop(1,'rgba(150,90,220,0)');
     g.fillStyle=vg; g.beginPath(); g.arc(0,0,.48,0,TAU); g.fill();
-    g.rotate(tm*.9); g.lineCap='round';
+    g.rotate(reduceMotion?0:tm*.9); g.lineCap='round';
     for(let k=0;k<4;k++){
       g.strokeStyle='rgba(190,140,255,'+(.5-k*.08)+')'; g.lineWidth=.03;
       g.beginPath(); for(let j=0;j<=12;j++){const a=k/4*TAU+j*.32, rr=.06+j*.028; const px=Math.cos(a)*rr, py=Math.sin(a)*rr; j?g.lineTo(px,py):g.moveTo(px,py);} g.stroke();
     }
     g.restore();
-    for(let k=0;k<4;k++){const p=(tm*.6+k/4+x*.13)%1; g.fillStyle='rgba(200,160,255,'+(.7*(1-p))+')'; g.fillRect(x+Math.sin(k*2.3+tm)*.25*p-.012,y-p*.7,.024,.024);}
+    const rt=reduceMotion?0:tm;   /* the swirl and its motes hold still under Reduce Motion (rule 18) */
+    for(let k=0;k<4;k++){const p=(rt*.6+k/4+x*.13)%1; g.fillStyle='rgba(200,160,255,'+(.7*(1-p))+')'; g.fillRect(x+Math.sin(k*2.3+rt)*.25*p-.012,y-p*.7,.024,.024);}
   }
 }
 /* the rifts they crawl out of are holes in the floor */
@@ -12077,15 +12078,17 @@ function render(){
     x0=Math.max(0,x0); y0=Math.max(0,y0); x1=Math.min(COLS,x1); y1=Math.min(ROWS,y1);
     if(x1>x0&&y1>y0){
       g.setTransform(1,0,0,1,sx,sy);
-      const ox=-s+Math.sin(tm*.05)*s*.9, oy=-s+Math.cos(tm*.04)*s*.9, k=fogCv.width/((COLS+2)*s);
+      /* it drifts with the clock, but holds still under Reduce Motion (rule 18), as the dust below does */
+      const ft=reduceMotion?0:tm, ox=-s+Math.sin(ft*.05)*s*.9, oy=-s+Math.cos(ft*.04)*s*.9, k=fogCv.width/((COLS+2)*s);
       const dx=x0*s, dy=y0*s, dw=(x1-x0)*s, dh=(y1-y0)*s;
       g.globalAlpha=.3; g.drawImage(fogCv,(dx-ox)*k,(dy-oy)*k,dw*k,dh*k,dx,dy,dw,dh); g.globalAlpha=1;
     }
     g.setTransform(s,0,0,s,sx,sy);
     g.globalCompositeOperation='lighter';
+    const mt=reduceMotion?0:tm;   /* the dust holds still under Reduce Motion too */
     for(const m of MOTES){
-      const x=((m.x*COLS+tm*.06*m.s+Math.sin(tm*.3+m.ph)*.4)%COLS+COLS)%COLS, y=((m.y*ROWS-tm*.04*m.s+Math.cos(tm*.25+m.ph)*.3)%ROWS+ROWS)%ROWS;
-      const tw=.35+.65*Math.max(0,Math.sin(tm*1.3+m.ph));
+      const x=((m.x*COLS+mt*.06*m.s+Math.sin(mt*.3+m.ph)*.4)%COLS+COLS)%COLS, y=((m.y*ROWS-mt*.04*m.s+Math.cos(mt*.25+m.ph)*.3)%ROWS+ROWS)%ROWS;
+      const tw=.35+.65*Math.max(0,Math.sin(mt*1.3+m.ph));
       g.fillStyle='rgba(255,214,150,'+(.5*tw*m.z)+')'; if(pxb)g.fillRect(Math.floor(x/PXU)*PXU,Math.floor(y/PXU)*PXU,PXU,PXU); else g.fillRect(x,y,.025*m.z,.025*m.z);
     }
     g.globalCompositeOperation='source-over';
