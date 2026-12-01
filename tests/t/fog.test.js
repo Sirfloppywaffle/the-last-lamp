@@ -91,6 +91,13 @@ const fails=[]; const ok=(c,m,d)=>{if(!c)fails.push(m+(d!==undefined?' '+JSON.st
   const rm=await p2.evaluate(()=>{const T=__t, W=T.TWN, s=new Set(); T.townReset(); T.setDev(true); T.townOpen(); W.p.x=15.5; W.p.y=31.5; W.cx=null;
     for(let i=0;i<40;i++){T.townFrame(1/20); s.add(W.fogK);} T.setDev(false); return [...s];});
   ok(rm.length===1&&rm[0]===0,'Reduce Motion shows the still, frame 0',rm);
+  /* 6b. the stair's fog and dust too (Criss, 30 Nov 2026): they drifted with the clock under Reduce Motion (rule 18). Two moments far apart, the board
+     round the lamp the same; without Reduce Motion they differ */
+  const stairFog=async pg=>pg.evaluate(()=>{const T=__t; T.boardArtSet('painted'); T.setMapV(0); T.newRun('lamplighter',0,{seed:9}); T.run.floor=1; T.beginFloor(null); T.setP(false); T.setLite(false);
+    const cv=document.getElementById('board'), c=cv.getContext('2d'), u=cv.width/T.COLS, at=t=>{T.F.time=t; T.render(); const d=c.getImageData(Math.round((T.F.lx-2)*u),Math.round((T.F.ly-2)*u),Math.round(4*u),Math.round(4*u)).data; let k=0; for(let i=0;i<d.length;i+=4)k=(k*31+d[i]+d[i+1]*3+d[i+2]*7)>>>0; return k;};
+    return [at(5),at(45)];});
+  const sfRM=await stairFog(p2), sf=await stairFog(p);
+  ok(sfRM[0]===sfRM[1]&&sf[0]!==sf[1],'the fog and dust on the stair hold still under Reduce Motion, and drift without it',{rm:sfRM,on:sf});
 
   /* 7. teach (rule 23): the rules line names the fog and the outer dark; the plots' tip says how a plot's dark lifts */
   const te=await p.evaluate(()=>{const T=__t, o={};

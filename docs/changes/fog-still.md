@@ -1,0 +1,1 @@
+- **The stair's fog and dust hold still under Reduce Motion** (Criss, 30 Nov 2026; built by Claude; v20.3.6). The drifting fog and the motes of dust in the lamplight kept moving with the clock when Reduce Motion was on; now they stay where they are, as everything else that moves does (rule 18).
