@@ -288,6 +288,21 @@ const fails=[]; const ok=(cond,msg,detail)=>{if(!cond)fails.push(msg+(detail!==u
   ok(/shutter the lantern/.test(px.prompt),'the prompt says lantern on the pixel stair',px);
   ok(!px.off,'with Pixel off the Carry is painted again',px);
 
+  /* 10c. the Mirror Stair in pixel art (pixel stair step 12; Criss: the mine shaft, drained after a flood): with Pixel chosen it draws
+     from its sheet, the shaft's planks in their damp teal; a mirror turned is drawn from another of its 32 turns; painted when off */
+  await p.waitForFunction(()=>__t.DSC_PX.mirror.ready,null,{timeout:20000});
+  const pm=await p.evaluate(()=>{const T=__t, o={}; T.setDescentAuto(null); T.boardArtSet('pixel'); T.newRun('lamplighter',0,{seed:12}); T.run.floor=2; T.run.descent={k:'mirror',f0:1,msg:''}; T.startDescent();
+    const C=T.DESC; C.phase='walk'; document.getElementById('dscCardWrap').hidden=true; C.sc[0].lit=true; C.sc[0].lt=1;
+    const cv=document.getElementById('dscCv'), c=cv.getContext('2d');
+    const teal=()=>{T.descentFrame(0); const d=c.getImageData(0,0,cv.width,cv.height).data; let n=0; for(let i=0;i<d.length;i+=16)if(d[i+1]>d[i]+6&&d[i+2]>d[i]&&d[i+1]>30)n++; return n;};
+    const m=C.ms[0], pane=()=>{T.descentFrame(0); const r=Math.round(cv.width*.08), d=c.getImageData(Math.round(m.px-r),Math.round(m.py-r),r*2,r*2).data; let h=0; for(let i=0;i<d.length;i+=4)h=(h*31+d[i]+d[i+1]*3)>>>0; return h;};
+    o.on=T.dscPix('mirror'); o.teal=teal(); o.big=!!T.DSC_PX.mirror.big; o.turns=T.DSC_PX.mirror.big.mir.length;
+    m.spot=-.8; o.a=pane(); m.spot=3.2; o.b=pane();
+    T.boardArtSet('painted'); o.off=T.dscPix('mirror'); o.tealP=teal(); T.descentFinish({lit:0,dark:0}); T.setDescentAuto({woke:0,spilt:0}); return o;});
+  ok(pm.on&&pm.big&&pm.turns===32&&pm.teal>pm.tealP*2&&pm.teal>300,'with Pixel chosen the Mirror Stair is the drained mine shaft, from its sheet',pm);
+  ok(pm.a!==pm.b,'a mirror swung is drawn turned',pm);
+  ok(!pm.off,'with Pixel off the Mirror Stair is painted again',pm);
+
   ok(!errs.length,'no page errors',errs);
   await b.close();
   if(fails.length){fails.forEach(f=>console.log('FAIL '+f)); process.exit(1);}
