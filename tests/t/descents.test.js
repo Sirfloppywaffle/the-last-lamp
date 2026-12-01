@@ -267,6 +267,27 @@ const fails=[]; const ok=(cond,msg,detail)=>{if(!cond)fails.push(msg+(detail!==u
   await p.waitForTimeout(200); await p.screenshot({path:(process.argv[3]||'.')+'/carry-lite-stumble.png'});
   await p.evaluate(()=>{const T=__t; T.setLite(false); T.descentFinish({woke:0,spilt:0}); T.setDescentAuto({woke:0,spilt:0});});
 
+  /* 10b. pixel art (pixel stair step 12; Criss: B, the drowned stair, then a dark lantern for the candle and sleepers that lift their heads):
+     with Pixel chosen the Carry draws from its sheet, the stone in its drowned teal; its light is a dark lantern whose shutter closes as you
+     hold (the lens's glow gone); a woken sleeper is drawn from its waking frames; the words say lantern; painted again when Pixel is off */
+  await p.waitForFunction(()=>__t.DSC_PX.carry.ready,null,{timeout:20000});
+  const px=await p.evaluate(()=>{const T=__t, o={}; T.setDescentAuto(null); T.boardArtSet('pixel'); T.newRun('lamplighter',0,{seed:12}); T.run.floor=2; T.run.descent={k:'carry',f0:1,msg:''}; T.startDescent();
+    const C=T.DESC; C.phase='walk'; C.pos=C.sl[0].y-1; document.getElementById('dscCardWrap').hidden=true;
+    const cv=document.getElementById('dscCv'), c=cv.getContext('2d');
+    const teal=()=>{T.descentFrame(0); const d=c.getImageData(0,0,cv.width,cv.height).data; let n=0; for(let i=0;i<d.length;i+=16)if(d[i+1]>d[i]+6&&d[i+2]>d[i]&&d[i+1]>30)n++; return n;};
+    const lens=()=>{T.descentFrame(0); const u=Math.min(cv.width/6.2,cv.height/7.4), cx=cv.width/2, fy=cv.height*.36, r=Math.round(u*.15);
+      const d=c.getImageData(Math.round(cx-r),Math.round(fy-r),r*2,r*2).data; let n=0; for(let i=0;i<d.length;i+=4)if(d[i]>200&&d[i+1]>110&&d[i+2]<150)n++; return n;};
+    const sl=()=>{T.descentFrame(0); const d=c.getImageData(0,0,cv.width,cv.height).data; let h=0; for(let i=0;i<d.length;i+=12)h=(h*31+d[i]+d[i+1]*3)>>>0; return h;};
+    o.on=T.dscPix('carry'); o.teal=teal(); o.big=!!T.DSC_PX.carry.big; o.prompt=document.getElementById('dscPrompt').textContent;
+    o.open=lens(); C.held=true; C.cup=1; o.shut=lens(); C.held=false; C.cup=0;
+    const s=C.sl[0]; s.stir=0; s.woke=false; o.asleep=sl(); s.woke=true; s.wt=3; o.awake=sl(); o.frame=T.DSC_PX.carry.wake[s.v][6];
+    T.boardArtSet('painted'); o.off=T.dscPix('carry'); o.tealP=teal(); T.descentFinish({woke:0,spilt:0}); T.setDescentAuto({woke:0,spilt:0}); return o;});
+  ok(px.on&&px.big&&px.teal>px.tealP*3&&px.teal>400,'with Pixel chosen the Carry is the drowned stair, from its sheet',px);
+  ok(px.open>20&&px.shut<px.open/4,'held, the lantern is shuttered: its lens goes dark',px);
+  ok(px.asleep!==px.awake,'a woken sleeper lifts its head: it is drawn from its waking frames',px);
+  ok(/shutter the lantern/.test(px.prompt),'the prompt says lantern on the pixel stair',px);
+  ok(!px.off,'with Pixel off the Carry is painted again',px);
+
   ok(!errs.length,'no page errors',errs);
   await b.close();
   if(fails.length){fails.forEach(f=>console.log('FAIL '+f)); process.exit(1);}

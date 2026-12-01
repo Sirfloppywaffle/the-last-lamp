@@ -14,7 +14,8 @@
   python tools/pixel/style.py audit [index.html]
       check every piece of stair art already in index.html against its set. npm run check runs this.
 
-Sets: floor:cistern, floor:ossuary, floor:nave, floor:throat, floor:heart, creatures, pieces. Needs numpy and Pillow.
+Sets: floor:cistern, floor:ossuary, floor:nave, floor:throat, floor:heart, descent:carry (a descent's sheet, ruled as a floor),
+creatures, pieces. Needs numpy and Pillow.
 On Windows call Python as python; on Linux and macOS, python3.
 """
 import argparse, base64, io, json, os, re, sys, zlib
@@ -69,9 +70,10 @@ def stair_art(html):
     return out
 def set_of(g,k):
     if g in ('tiles','props','rifts'): return 'floor:'+k   # rifts: each floor's rift alive (step 11)
+    if g=='descents': return 'descent:'+k   # a descent's sheet (step 12: the Carry's drowned stair), its own palette, ruled as a floor
     if g in ('foes','fx'): return 'creatures'   # fx: a creature's effects (the Primordial's aura, step 10)
     return 'pieces'
-def kind(st): return 'floor' if st.startswith('floor:') else st
+def kind(st): return 'floor' if st.startswith(('floor:','descent:')) else st
 
 def opaque(im):
     a=np.asarray(im.convert('RGBA')); m=a[...,3]>0; return a[m][:,:3], a[...,3][m]
