@@ -12236,8 +12236,10 @@ function mapStair(f){
 function drawMapPixel(c,w,h,tm,p,ease,cR,cG,cB,fl){
   const A=DSC_PX.map, an=MAP_SYS.anim, N=FLOORS.length, fit=Math.min(w/(A.page[2]-A.page[0]+6),h/(A.page[3]-A.page[1]+24)), k=fit*(an?1.35:1), B=mapBig(k);
   const at=mapStair(an?MAP_SYS.f0+(MAP_SYS.f1-MAP_SYS.f0)*ease:MAP_SYS.f1), ax=at[0], ay=at[1];
-  /* where the chart lies: whole and in the middle, or (going down) brought round to the lantern and the drawings beside it */
-  const ox=Math.round(an?(w>A.W*k?(w-A.W*k)/2:clamp(w/2-192*k,w-A.W*k,0)):(w-A.W*k)/2), cy=h/2-((A.page[1]+A.page[3])/2)*k;
+  /* where the chart lies: whole and in the middle (on a wide screen, the chart and the names beside it in the middle together), or (going
+     down) brought round to the lantern and the drawings beside it */
+  const pw=(A.page[2]-A.page[0])*k, wide=!an&&w-pw>340*DPR, gap=34*k, col=wide?Math.min(250*DPR,w-pw-gap-40*DPR):0;
+  const ox=Math.round(an?(w>A.W*k?(w-A.W*k)/2:clamp(w/2-192*k,w-A.W*k,0)):wide?(w-pw-gap-col)/2-A.page[0]*k:(w-A.W*k)/2), cy=h/2-((A.page[1]+A.page[3])/2)*k;
   const oy=Math.round(an?clamp(h*.45-(ay+20)*k,h-A.H*k-h*.12,h*.04):cy), X=x=>ox+x*k, Y=y=>oy+y*k;
   c.fillStyle='#070504'; c.fillRect(0,0,w,h); c.drawImage(B.chart,ox,oy);
   const open=q=>q<MAP_SYS.f1||(q===MAP_SYS.f1&&!an)||(an&&q<=MAP_SYS.f0), dry=an?clamp((p-.7)/.22,0,1):1;
@@ -12254,7 +12256,7 @@ function drawMapPixel(c,w,h,tm,p,ease,cR,cG,cB,fl){
     const ex=X((F0[0]+F0[2])/2+(hash(i,5,0)-.5)*50), ey=Y((F0[1]+F0[3])/2-12+(hash(i,6,0)-.5)*16);
     for(let q=0;q<2;q++){const x=ex+(q-.5)*17*z; c.fillStyle='rgba(240,120,58,'+(.2*o)+')'; pixEll(c,x,ey,7*z,5*z*o,z); c.fillStyle='rgba(242,134,74,'+o+')'; pixEll(c,x,ey,3*z,2*z*o,z);}}
   /* the sides, where the table runs out */
-  if(ox>0){const q=Math.min(60*k,A.W*k*.16); for(let sd=0;sd<2;sd++){const x=sd?ox+A.W*k-q:ox; g=c.createLinearGradient(x,0,x+q,0); g.addColorStop(sd?1:0,'#070504'); g.addColorStop(sd?0:1,'rgba(7,5,4,0)'); c.fillStyle=g; c.fillRect(x,0,q,h);}}
+  if(ox>0||ox+A.W*k<w){const q=Math.min(60*k,A.W*k*.16); for(let sd=ox>0?0:1;sd<2;sd++){const x=sd?ox+A.W*k-q:ox; g=c.createLinearGradient(x,0,x+q,0); g.addColorStop(sd?1:0,'#070504'); g.addColorStop(sd?0:1,'rgba(7,5,4,0)'); c.fillStyle=g; c.fillRect(x,0,q,h);}}
   /* the lantern, standing on the stair */
   const L=58*k, bob=an&&!reduceMotion?Math.abs(Math.sin(tm*5))*3*k*Math.sin(Math.PI*clamp(ease,0,1)):0; c.setTransform(L,0,0,L,gx,Y(ay)-.3*L-bob); if(!mapLamp(c,L,tm))drawLamp(c,0,0,tm,1); c.setTransform(1,0,0,1,0,0);
   /* the names beside each drawing, pale and edged dark, so they read in the gloom too; on a wide screen beside the chart. The floor you are on carries what is known of it */
@@ -12262,9 +12264,10 @@ function drawMapPixel(c,w,h,tm,p,ease,cR,cG,cB,fl){
   const sub=q=>{let t='Floor '+(q+1)+' of '+N; if(q===MAP_SYS.f1&&F&&!an){t+=mapTag(q); if(F.elite)t+=' · Elite'; if(F.omen)t+=' · '+OMENS[F.omen].n; if(F.trial)t+=' · Trial: '+TRIALS[F.trial].short;} return t.toUpperCase();};
   const line=(t,x,y,px,max)=>{let f=px; c.font='500 '+Math.round(f)+'px "DM Mono", monospace'; const m=c.measureText(t).width; if(m>max){f*=max/m; c.font='500 '+Math.max(8,Math.floor(f))+'px "DM Mono", monospace';} c.fillText(t,x,y);};
   if(!an){
-    const right=X(A.page[2]), wide=w-right>170*DPR;
+    const right=X(A.page[2]);
     for(let i=0;i<N;i++){const cur=i===MAP_SYS.f1, deep=i>MAP_SYS.f1, F0=A.floors[i], my=Y((F0[1]+F0[3])/2);
-      if(wide){const f=Math.round(Math.min(26*DPR,h*.06)), x=right+34*k; c.textAlign='left'; c.font='700 '+f+'px "Grenze Gotisch", Georgia, serif'; c.fillStyle=deep?'#4a4038':cur?'#EDB45A':'#9c8f7c'; c.fillText(deep?'???':FLOORS[i].name,x,my); if(!deep){c.fillStyle=cur?'#b7a27a':'#6f665a'; line(sub(i),x,my+f*.85,Math.max(9*DPR,f*.46),w-x-12*DPR);}}
+      if(wide){const t=deep?'???':FLOORS[i].name, x=right+gap; let f=Math.round(Math.min(26*DPR,h*.06)); c.textAlign='left'; c.font='700 '+f+'px "Grenze Gotisch", Georgia, serif'; const m=c.measureText(t).width; if(m>col){f=Math.floor(f*col/m); c.font='700 '+f+'px "Grenze Gotisch", Georgia, serif';}
+        c.fillStyle=deep?'#4a4038':cur?'#EDB45A':'#9c8f7c'; c.fillText(t,x,my); if(!deep){const u=sub(i), q=u.indexOf(' · '), px=Math.max(9*DPR,f*.46); c.fillStyle=cur?'#b7a27a':'#6f665a'; line(q<0?u:u.slice(0,q),x,my+f*.85,px,col); if(q>0)line(u.slice(q+3),x,my+f*.85+px*1.35,px,col);}}
       else if(deep){c.font='700 '+Math.round(22*k)+'px "Grenze Gotisch", Georgia, serif'; c.fillStyle='#6a5a4a'; c.fillText('???',X((F0[0]+F0[2])/2),my+18*k);}
       else{const n=FLOORS[i].name.replace(/^The /,''), x=X(A.name[i][0]), y=Y(A.name[i][1]); let f=22*k; c.font='700 '+Math.round(f)+'px "Grenze Gotisch", Georgia, serif'; const m=c.measureText(n).width, max=100*k; if(m>max){f*=max/m; c.font='700 '+Math.round(f)+'px "Grenze Gotisch", Georgia, serif';}
         c.lineJoin='round'; c.lineWidth=4*k; c.strokeStyle='rgba(16,10,6,.85)'; c.strokeText(n,x,y); c.fillStyle=cur?'#ffd27a':'#d6c29a'; c.fillText(n,x,y);}}
