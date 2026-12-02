@@ -346,6 +346,30 @@ const fails=[]; const ok=(cond,msg,detail)=>{if(!cond)fails.push(msg+(detail!==u
   ok(pc.ring>20,'a ring still to catch is drawn where it is caught',pc);
   ok(!pc.off,'with Pixel off the Cast is painted again',pc);
 
+  /* 10f. the Smothering in pixel art (pixel stair step 12; Criss: C, the columbarium): with Pixel chosen it draws from its sheet; the wicks'
+     light still ranks them, dimmest to brightest, as clearly as the painted ones'; the smoke's violet front climbs; the wrong wick's skull
+     lights its eyes; painted when off */
+  await p.waitForFunction(()=>__t.DSC_PX.smother.ready,null,{timeout:20000});
+  const ps=await p.evaluate(()=>{const T=__t, o={}; T.setDescentAuto(null); T.boardArtSet('pixel'); T.newRun('lamplighter',0,{seed:12}); T.run.floor=2; T.run.descent={k:'smother',f0:1,msg:''}; T.startDescent();
+    const C=T.DESC; C.phase='walk'; document.getElementById('dscCardWrap').hidden=true; C.i=0; C.pos=0; C.sub='plume'; C.lit=[true,true,true,true]; C.pt=1; C.t=3;
+    C.pl[0].ws.forEach((w,k)=>{w.base=T.SMOK.LEVELS[k]; w.amp=0;});
+    const cv=document.getElementById('dscCv'), c=cv.getContext('2d'); T.descentFrame(0);
+    const R=Math.min(2,window.devicePixelRatio), g=T.smoGeo(), at=(x,y,w,h)=>c.getImageData(Math.round(x*R),Math.round(y*R),Math.round(w*R),Math.round(h*R)).data;
+    /* the mean light round each wick */
+    const light=()=>{T.descentFrame(0); return [0,1,2,3].map(k=>{const d=at(T.smoX(g,k)-26*g.s,g.rowY-60*g.s,52*g.s,100*g.s); let n=0; for(let i=0;i<d.length;i+=4)n+=.3*d[i]+.59*d[i+1]+.11*d[i+2]; return n/(d.length/4);});};
+    /* the highest row, in CSS px, where the smoke's violet runs across the tube */
+    const front=()=>{T.descentFrame(0); const d=at(g.tx+10,0,g.tw-20,g.h), w=Math.round((g.tw-20)*R); for(let y=0;y<d.length/4/w;y++){let n=0; for(let x=0;x<w;x++){const i=(y*w+x)*4; if(d[i+2]>d[i]+14&&d[i]>d[i+1]&&d[i+2]>60)n++;} if(n>w*.04)return y/R;} return 1e4;};
+    /* red pixels in the first wick's skull */
+    const red=()=>{T.descentFrame(0); const d=at(T.smoX(g,0)-20*g.s,g.rowY+12*g.s,40*g.s,50*g.s); let n=0; for(let i=0;i<d.length;i+=4)if(d[i]>170&&d[i+1]<120&&d[i+2]<110)n++; return n;};
+    o.on=T.dscPix('smother'); o.px=light(); o.big=!!T.DSC_PX.smother.big; o.low=front(); C.pt=C.pl[0].rise*.8; o.high=front(); C.pt=1;
+    o.calm=red(); C.lit[0]=false; C.puffs.push({k:0,t0:C.t-.1,ok:false,i:0}); o.wrong=red(); C.puffs.length=0; C.lit[0]=true;
+    T.boardArtSet('painted'); o.off=T.dscPix('smother'); o.pt=light(); C.pt=C.pl[0].rise*.8; o.paintFront=front(); T.descentFinish({clean:0,wrong:0,late:0}); T.setDescentAuto({woke:0,spilt:0}); return o;});
+  ok(ps.on&&ps.big&&ps.px.every((v,k)=>!k||v>ps.px[k-1]*1.12),'with Pixel chosen the Smothering is the columbarium, its wicks ranked by their light',ps);
+  ok(ps.px.every((v,k)=>!k||v-ps.px[k-1]>(ps.pt[k]-ps.pt[k-1])*.85),'each wick stands out from the next as much as it does painted',ps);
+  ok(ps.low<1e4&&ps.high<ps.low-80,'the smoke’s front climbs',ps);
+  ok(ps.calm===0&&ps.wrong>8,'the wrong wick’s skull lights its eyes',ps);
+  ok(!ps.off,'with Pixel off the Smothering is painted again',ps);
+
   ok(!errs.length,'no page errors',errs);
   await b.close();
   if(fails.length){fails.forEach(f=>console.log('FAIL '+f)); process.exit(1);}

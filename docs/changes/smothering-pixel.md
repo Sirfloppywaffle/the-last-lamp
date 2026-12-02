@@ -1,0 +1,1 @@
+- **The Smothering in pixel art, the columbarium** (Criss, 2 Dec 2026; built by Claude; art behind Board art: Pixel, no change to play). The fifth descent drawn in pixels: a wall of the dead with name plates, a skull wearing a candle in each niche, and violet-edged smoke rolling up from below. Snuff the wrong candle and its skull's eyes light red.
