@@ -416,6 +416,27 @@ const fails=[]; const ok=(cond,msg,detail)=>{if(!cond)fails.push(msg+(detail!==u
   ok(pk.turns===4&&pk.shades.every(v=>v>60)&&new Set(pk.shades).size===3,'a bone is a cube: it turns, and at rest shows a top, a front and a side',pk);
   ok(!pk.off,'with Pixel off the table is painted again',pk);
 
+  /* 10i. the map in pixel art (Criss, 2 Dec 2026: a full rework; C, the chart): with Pixel chosen it draws the chart; a floor not reached
+     lies under ink and one reached does not; the stair runs down the page from floor to floor; going down, the ink over the new floor
+     dries away; every floor draws on every screen shape with no hitch; painted when off */
+  await p.waitForFunction(()=>__t.DSC_PX.map.ready&&__t.PIX.ready,null,{timeout:20000});
+  const pm2=await p.evaluate(()=>{const T=__t, o={}, A=T.DSC_PX.map, cv=document.createElement('canvas'), c=cv.getContext('2d',{willReadFrequently:true}); T.boardArtSet('pixel'); T.newRun('lamplighter',0,{seed:9}); T.run.floor=2; T.beginFloor(null);
+    const size=(w,h)=>{cv.width=w; cv.height=h;}, draw=(an,f0,f1,t)=>{T.showMap(an,f0,f1,''); T.MAP_SYS.t=t; T.drawMap(c,cv.width,cv.height,1);};
+    /* how much of each drawing's box is black, the chart whole and in the middle of an 824 by 1720 canvas */
+    size(824,1720); const k=Math.min(824/(A.page[2]-A.page[0]+6),1720/(A.page[3]-A.page[1]+24)), ox=Math.round((824-A.W*k)/2), oy=Math.round(860-((A.page[1]+A.page[3])/2)*k);
+    const black=n=>{const F=A.floors[n], d=c.getImageData(Math.round(ox+(F[0]+20)*k),Math.round(oy+(F[1]+20)*k),Math.round((F[2]-F[0]-40)*k),Math.round((F[3]-F[1]-40)*k)).data; let q=0; for(let i=0;i<d.length;i+=4)if(d[i]+d[i+1]+d[i+2]<60)q++; return q/(d.length/4);};
+    draw(false,2,2,0); o.on=T.dscPix('map'); o.black=[0,1,2,3,4].map(black);
+    o.stair=[0,1,2,3,4].map(f=>T.mapStair(f)[1]); o.half=T.mapStair(1.5)[1];
+    /* going down to floor 4: its ink before and after it dries, where the chart has been brought to */
+    const dark=()=>{const d=c.getImageData(0,0,824,1400).data; let q=0; for(let i=0;i<d.length;i+=16)if(d[i]+d[i+1]+d[i+2]<60)q++; return q;};
+    draw(true,2,3,3.1); const a0=dark(); draw(true,2,3,4.2); o.dry=[a0,dark()]; let bad=''; for(const [w,h] of [[824,1720],[822,1920],[1664,1388],[1830,712],[750,1334]]){size(w,h); for(let f=0;f<5;f++){try{draw(false,f,f,0); if(f<4)for(const t of [0,2,3.4,4.4])draw(true,f,f+1,t);}catch(e){bad=w+' '+f+' '+e;}}}
+    o.bad=bad; T.boardArtSet('painted'); o.off=T.dscPix('map'); T.MAP_SYS.active=false; document.getElementById('mapOverlay').hidden=true; return o;});
+  ok(pm2.on&&pm2.black[0]<.35&&pm2.black[1]<.45&&pm2.black[3]>.9&&pm2.black[4]>.9,'with Pixel chosen the map is the chart: floors reached in ink drawings, the rest under blots',pm2);
+  ok(pm2.stair.every((y,i)=>!i||y>pm2.stair[i-1]+40)&&pm2.half>pm2.stair[1]&&pm2.half<pm2.stair[2],'the lantern stands lower on the stair floor by floor',pm2);
+  ok(pm2.dry[1]<pm2.dry[0]*.95,'going down, the ink over the new floor dries away',pm2);
+  ok(!pm2.bad,'every floor draws on every screen shape',pm2);
+  ok(!pm2.off,'with Pixel off the map is painted again',pm2);
+
   ok(!errs.length,'no page errors',errs);
   await b.close();
   if(fails.length){fails.forEach(f=>console.log('FAIL '+f)); process.exit(1);}
