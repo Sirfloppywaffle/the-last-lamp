@@ -326,11 +326,12 @@ const fails=[]; const ok=(cond,msg,detail)=>{if(!cond)fails.push(msg+(detail!==u
   ok(!pb.off,'with Pixel off the Binding is painted again',pb);
 
   /* 10e. the Cast in pixel art (pixel stair step 12; Criss: B, the belfry): with Pixel chosen it draws from its sheet, a green bell over each
-     ring; a caught ring's bell swings in and back (its green drawn further in, then further out); a ring still to catch is drawn where it
+     ring; a caught ring's bell swings in and back (its green drawn further in, then further out; measured on the caught bell, lit by its ring, at the top, middle and back of its
+     swing: a bell not yet caught is dim and sways by the clock, so only its bright edge would be counted); a ring still to catch is drawn where it
      is caught; painted when off */
   await p.waitForFunction(()=>__t.DSC_PX.cast.ready,null,{timeout:20000});
   const pc=await p.evaluate(()=>{const T=__t, o={}; T.setDescentAuto(null); T.boardArtSet('pixel'); T.newRun('lamplighter',0,{seed:12}); T.run.floor=2; T.run.descent={k:'cast',f0:1,msg:''}; T.startDescent();
-    const C=T.DESC; C.phase='walk'; document.getElementById('dscCardWrap').hidden=true; const r=C.rg[0]; C.pos=r.y; C.t=0;
+    const C=T.DESC; C.phase='walk'; document.getElementById('dscCardWrap').hidden=true; const r=C.rg[0]; C.pos=r.y; C.t=0; C.ph=0; T.descentFrame(0);   // the lantern hangs in the middle, the canvas sized
     const cv=document.getElementById('dscCv'), c=cv.getContext('2d'), u=Math.min(cv.width/4.8,cv.height/8.6), k=u/64, rx=cv.width/2+r.side*1.68*u, ry=cv.height*.46;
     /* the bell's verdigris, above the ring: how much, and how far toward the middle of the shaft it lies on average, in art pixels */
     const bell=()=>{T.descentFrame(0); const x0=Math.max(0,Math.round(rx-60*k)), y0=Math.round(ry-80*k), W=Math.min(cv.width-x0,Math.round(120*k)), d=c.getImageData(x0,y0,W,Math.round(60*k)).data; let n=0, sx=0;
@@ -338,10 +339,10 @@ const fails=[]; const ok=(cond,msg,detail)=>{if(!cond)fails.push(msg+(detail!==u
     /* the ring's middle is dark and its band is iron, where the catch is; -1 if it is not a ring */
     const ring=()=>{T.descentFrame(0); const at=(dx,dy)=>{const d=c.getImageData(Math.round(rx+dx*k),Math.round(ry+dy*k),2,2).data; return d[0]+d[1]+d[2];}; return Math.min(at(12,0),at(-12,0),at(0,12))-at(0,0);};
     o.on=T.dscPix('cast'); o.still=bell(); o.ring=ring(); o.big=!!T.DSC_PX.cast.big; o.turns=T.DSC_PX.cast.big.bell.map(b=>b.length);
-    r.caught=true; r.lt=.25; o.in=bell(); r.lt=.25+Math.PI/4.6; o.out=bell(); r.caught=false; r.lt=0;
+    r.caught=true; r.lt=.25; o.in=bell(); r.lt=.25+Math.PI/9.2; o.mid=bell(); r.lt=.25+Math.PI/4.6; o.out=bell(); r.caught=false; r.lt=0;
     T.boardArtSet('painted'); o.off=T.dscPix('cast'); o.paint=bell(); T.descentFinish({caught:0,cast:0}); T.setDescentAuto({woke:0,spilt:0}); return o;});
   ok(pc.on&&pc.big&&pc.turns.length===5&&pc.turns.every(n=>n===9)&&pc.still.n>200&&pc.paint.n===0,'with Pixel chosen the Cast is the belfry, from its sheet, a bell over each ring',pc);
-  ok(pc.in.x>pc.still.x+4&&pc.out.x<pc.still.x-2,'a caught ring’s bell swings in, and back out',pc);
+  ok(pc.in.x>pc.mid.x+4&&pc.out.x<pc.mid.x-4,'a caught ring’s bell swings in, and back out',pc);
   ok(pc.ring>20,'a ring still to catch is drawn where it is caught',pc);
   ok(!pc.off,'with Pixel off the Cast is painted again',pc);
 
