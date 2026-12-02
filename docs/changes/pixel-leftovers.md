@@ -1,0 +1,1 @@
+- **The last small painted things, in pixel art** (Criss, 2 Dec 2026; built by Claude; art behind Board art: Pixel, no change to play). The lamp and the eyes on the map between floors, the six descents' pictures and the Candle Ward's in the Grimoire, and the Tithe-taker's sack.
