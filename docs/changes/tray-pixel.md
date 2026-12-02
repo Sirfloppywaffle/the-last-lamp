@@ -1,0 +1,1 @@
+- **The ward tray in pixel art** (Criss, 2 Dec 2026; built by Claude; art behind Board art: Pixel, no change to play). With Pixel chosen, the wards and the lamp in the tray, the Grimoire and the lesson cards are the same sprites you place on the board, on every floor.

@@ -10192,7 +10192,8 @@ function harpoonFoot(c,x,y,t,tm,icon,hk){
 function drawWard(c,t,tm,icon){
   const x=t.x,y=t.y;
   if(t.type==='weir'){drawWeir(c,t,icon); return;}
-  /* on a pixel floor the wards are drawn from their sheets (pixel stair steps 2 to 4); the tray's icons stay painted */
+  /* on a pixel floor the wards are drawn from their sheets (pixel stair steps 2 to 4); an icon goes by drawIcon (wardIcon) and comes here
+     only when the board is painted */
   if(!icon&&pixOn()&&pixWard(c,t,tm))return;
   if(t.type==='bellwire'){drawBellWire(c,t,tm,icon); return;}
   if(t.type==='tocsin'){drawTocsin(c,t,tm,icon); return;}
@@ -10530,7 +10531,8 @@ function drawWard(c,t,tm,icon){
 function drawHorror(c,t,tm,board){
   const ry=t.y+.1;
   /* on a pixel floor the binding is laid in art pixels (pixel stair step 6): the same two violet rings, squashed as the paint's, its
-     eight runes turning (still under Reduce Motion), and the faint fill. board: render() draws it; tray icons stay painted */
+     eight runes turning (still under Reduce Motion), and the faint fill. board: render() draws it; a tray icon
+     keeps the painted rings round its sheet creature: at 30 px the art pixels are too coarse */
   if(board&&pixOn())pixBound(c,t.x,ry,tm);
   else{
   c.save(); c.translate(t.x,ry); c.scale(1,.62);
@@ -10945,7 +10947,7 @@ const DSC_PX={carry:{at:{wall:[[288,288,64,64],[352,288,64,64],[416,288,64,64],[
   ribY:[17,17,22],palm:20,armY:27,body:29,win:[24,26,17]}};
 (function(){
   /* once the art is in, anything drawn before it (sprites, the lesson cards' icons, the wave preview) is drawn again from it */
-  let left=0; const done=()=>{if(--left>0)return; PIX.ready=true; if(boardArt!=='pixel')return; for(const k in ART_ICONS)delete ART_ICONS[k]; SPRITES.clear(); spriteBytes=0; if(F&&run&&floorCv.width){paintFloor(); forceUI();}};
+  let left=0; const done=()=>{if(--left>0)return; PIX.ready=true; if(boardArt!=='pixel')return; for(const k in ART_ICONS)delete ART_ICONS[k]; for(const k in PIX_ICONS)delete PIX_ICONS[k]; SPRITES.clear(); spriteBytes=0; if(F&&run&&floorCv.width){paintFloor(); forceUI();}};
   const load=(src,set)=>{left++; const im=new Image(); im.onload=()=>{set(im); done();}; im.onerror=done; im.src=src;};
   for(const k in PIX_SRC.tiles)load(PIX_SRC.tiles[k],im=>{PIX.tiles[k]=im;});
   for(const k in PIX_SRC.props)load(PIX_SRC.props[k],im=>{PIX.props[k]=im;});
@@ -10969,7 +10971,7 @@ function pixFoes(){return boardArt==='pixel'&&PIX.ready&&!!(run&&F);}
 function artOf(type){const P=ART_PX[type]; return P&&P.ready&&pixFoes()?P:ART[type];}
 function boardArtSet(v){
   boardArt=v==='pixel'?'pixel':'painted'; store.set('ll-board',boardArt);
-  SPRITES.clear(); spriteBytes=0; artWarmQ.length=0; for(const k in ART_ICONS)delete ART_ICONS[k];
+  SPRITES.clear(); spriteBytes=0; artWarmQ.length=0; for(const k in ART_ICONS)delete ART_ICONS[k]; for(const k in PIX_ICONS)delete PIX_ICONS[k];
   if(F&&run){paintFloor(); warmArt(floorTypes()); forceUI();}
 }
 /* one frame of a creature's sheet into a sprite's canvas. A sheet's frames are fs px (64 unless its row says), and a sprite smaller
@@ -11318,7 +11320,7 @@ function pixWard(c,t,tm){
   const x=t.x, y=t.y, u=WARD_U, S=WARD_FS*wardBig(A), out=!!t.dark, still=reduceMotion||out;
   c.save(); c.imageSmoothingEnabled=true; c.imageSmoothingQuality='high';
   const C=WARD_CAP; if(hasCap(t)&&C.ready){const s=C.img.width*wardBig(C); c.drawImage(C.big,0,0,s,C.img.height*C.up,x-C.ox*u,y+.12-C.oy*u,C.img.width*u,C.img.height*u);}
-  if(t.type!=='salt'&&t.type!=='trap'&&t.type!=='grasp')wardShadow(c,x,y,t.type==='lance'||t.type==='tocsin'?.34:.3);
+  if(t.type!=='salt'&&t.type!=='trap'&&t.type!=='grasp'&&!t.icon)wardShadow(c,x,y,t.type==='lance'||t.type==='tocsin'?.34:.3);
   if(t.type==='harpoon'||t.type==='lance'){
     /* each kit's own drum and turret, its bolt head and foot pixelled on (a harpoon from no kit's hand is the plain one, painted head and foot) */
     const KF=t.type==='harpoon'&&A.kits[k];
@@ -11399,9 +11401,9 @@ function pixWard(c,t,tm){
     const m=Math.min(POT_MAX,t.meas||0);
     wardPut(c,A,out?A.dark:wardF(A,tm,1,still),x,y);
     if(m)wardPut(c,A,A.oil+Math.max(0,Math.round(m/POT_MAX*4)-1),x,y);
-    for(let j=0;j<POT_MAX;j++){c.fillStyle=j<m?'#e8c060':'rgba(120,110,100,.5)'; c.fillRect(x-.18+j*.12-1.5*u,y+.3-1.5*u,3*u,3*u);}
+    if(!t.icon)for(let j=0;j<POT_MAX;j++){c.fillStyle=j<m?'#e8c060':'rgba(120,110,100,.5)'; c.fillRect(x-.18+j*.12-1.5*u,y+.3-1.5*u,3*u,3*u);}
     const pr=clamp((t.render||0)/POT_MEASURE,0,1); if(pr>0){c.strokeStyle='rgba(232,192,96,.7)'; c.lineWidth=.03; c.beginPath(); c.arc(x,y-.05,.4,-Math.PI/2,-Math.PI/2+pr*TAU2); c.stroke();}
-    if(!out&&!gfxLite){const ph=reduceMotion?.3:((tm||0)*.6)%1; c.fillStyle='rgba(160,150,140,.35)';
+    if(!out&&!gfxLite&&!t.icon){const ph=reduceMotion?.3:((tm||0)*.6)%1; c.fillStyle='rgba(160,150,140,.35)';
       for(let j=0;j<6;j++){const q=j/6, a=1-q, b=q, px=a*a*(x+.05)+2*a*b*(x+.15)+b*b*x, py=a*a*(y-.25)+2*a*b*(y-.4-ph*.2)+b*b*(y-.55-ph*.25);
         c.fillRect(Math.round(px/u)*u,Math.round(py/u)*u,2*u,2*u);}}
     if(t.ping>0){c.globalCompositeOperation='lighter'; c.fillStyle='rgba(255,210,110,'+(.5*t.ping)+')'; c.beginPath(); c.ellipse(x,y-.22,.3,.09,0,0,TAU2); c.fill(); c.globalCompositeOperation='source-over';}
@@ -13725,10 +13727,11 @@ function renderTray(){
   const bar=items.map(trialBarred);
   const key=items.map((i,ix)=>i.kind+i.type+':'+costLabel(i)+':'+(i.kind==='horror'?avail(i.type):'')+':'+(run.ess>=itemCost(i)?1:0)+':'+(isSel(i)?1:0)+':'+(bar[ix]?1:0)).join('|');
   if(key===trayKey)return; trayKey=key;
-  const el=$('#tray');
+  /* an icon is 30 CSS px: as many canvas pixels as it has on the screen, so a sprite is scaled once, not twice */
+  const el=$('#tray'), ic=Math.max(72,Math.round(30*(window.devicePixelRatio||1)));
   /* what you can afford, apart from what a Trial bars: a ward the sixth ward of Rationed bars is not one you can newly afford */
   const poor=items.map(i=>run.ess<itemCost(i)||(i.kind==='horror'&&avail(i.type)<=0));
-  el.innerHTML=items.map((i,ix)=>'<button class="titem '+i.kind+(isSel(i)?' on':'')+(bar[ix]?' is-barred':poor[ix]?' poor':'')+'" data-ix="'+ix+'" aria-pressed="'+isSel(i)+'"><canvas width="72" height="72"></canvas><span class="nm">'+itemName(i)+'</span><span class="ct">'+costLabel(i)+'</span>'
+  el.innerHTML=items.map((i,ix)=>'<button class="titem '+i.kind+(isSel(i)?' on':'')+(bar[ix]?' is-barred':poor[ix]?' poor':'')+'" data-ix="'+ix+'" aria-pressed="'+isSel(i)+'"><canvas width="'+ic+'" height="'+ic+'"></canvas><span class="nm">'+itemName(i)+'</span><span class="ct">'+costLabel(i)+'</span>'
     +(i.kind==='horror'?'<b class="tray-cnt" aria-label="'+avail(i.type)+' ready">×'+avail(i.type)+'</b>':'')+(bar[ix]?'<i class="ui-ic ui-ic-lock tray-lock" aria-hidden="true"></i>':'')+'</button>').join('');
   const L=TRAY_LAST, now={}; items.forEach((i,ix)=>now[i.kind+i.type]=poor[ix]); TRAY_LAST={F,poor:now};
   if(L&&L.F===F&&!reduceMotion&&!gfxLite)el.querySelectorAll('.titem').forEach(b=>{const ix=+b.dataset.ix, i=items[ix], k=i.kind+i.type; if(L.poor[k]&&!now[k]&&!bar[ix])b.animate(TRAY_FLASH,{duration:600,easing:'ease-out'});});
@@ -13742,12 +13745,37 @@ function renderTray(){
     drawIcon(b.querySelector('canvas'),i);
   });
 }
+/* a ward's or the lamp's picture from its board sheet (Criss, 2 Dec 2026: the tray must match the new looks), once Pixel is
+   chosen and the art is in, whatever the floor: drawn once by the board's own painter at four device pixels an art pixel, then measured by
+   what it fills (its glow left to spill inside the icon's disc) and kept at the icon's own size n until the board art changes. The sprite
+   fills the icon; a small one is never blown up past its neighbours (ICON_MIN board units across). Null when there is no sheet: painted */
+const PIX_ICONS={}, ICON_MIN=.72;
+function wardIcon(i,n){
+  if(boardArt!=='pixel'||!PIX.ready)return null;
+  const kt=i.kit||kit(), key=i.kind+':'+i.type+':'+kt+':'+n; if(PIX_ICONS[key]!==undefined)return PIX_ICONS[key];
+  const U=4/WARD_U, W=Math.round(U*2.4), H=Math.round(U*2.6), cv=document.createElement('canvas'); cv.width=W; cv.height=H; const c=cv.getContext('2d',{willReadFrequently:true}); c.setTransform(U,0,0,U,W/2,U*1.7);
+  let ok=false;
+  if(i.kind==='ward'){
+    if(i.type==='weir'){const A=WEIR_PX; if(A.ready){c.imageSmoothingEnabled=false; c.drawImage(A.img,0,0,A.cell,A.h,-.5,-1.4,1,A.h/A.cell); ok=true;}}
+    else ok=pixWard(c,{kind:'ward',type:i.type,kit:i.kit,x:0,y:0,ang:-.7,rot:.5,wireAng:0,dur:1,max:1,ring:0,ammo:1,meas:2,cd:0,br:{},icon:true},.4)!==false;
+  }else ok=pixLamp(c,0,0,.4,1,kt)!==false;
+  let out=null;
+  if(ok){const im=c.getImageData(0,0,W,H), d=im.data; let x0=W, y0=H, x1=-1, y1=-1;
+    for(let y=0;y<H;y+=2)for(let x=0;x<W;x+=2)if(d[(y*W+x)*4+3]>150){if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y;}
+    /* hard: the sprite alone, its glow off: what may reach past the icon's disc */
+    for(let q=3;q<d.length;q+=4)if(d[q]<=150)d[q]=0; const hard=document.createElement('canvas'); hard.width=W; hard.height=H; hard.getContext('2d').putImageData(im,0,0);
+    if(x1>x0){out=document.createElement('canvas'); out.width=out.height=n; const g=out.getContext('2d'), k=n*.96/Math.max(Math.max(x1-x0,y1-y0)+2,ICON_MIN*U), dx=n/2-(x0+x1+2)/2*k, dy=n/2-(y0+y1+2)/2*k;
+      g.imageSmoothingQuality='high'; g.save(); g.beginPath(); g.arc(n/2,n/2,n*.48,0,TAU); g.clip(); g.drawImage(cv,dx,dy,W*k,H*k); g.restore(); g.drawImage(hard,dx,dy,W*k,H*k);}}
+  return (PIX_ICONS[key]=out);
+}
 function drawIcon(cvs,i){
   const c=cvs.getContext('2d');
   c.setTransform(1,0,0,1,0,0); c.clearRect(0,0,cvs.width,cvs.height);
   c.setTransform(cvs.width,0,0,cvs.height,0,0);
   c.fillStyle='#0c0f11'; c.beginPath(); c.arc(.5,.5,.48,0,TAU); c.fill();
-  if(i.kind==='ward')drawWard(c,{kind:'ward',type:i.type,kit:i.kit,x:.5,y:.52,ang:-.7,dur:1,max:1,ring:0,br:{}},.4,true);
+  const P=i.kind==='ward'||i.kind==='lamp'?wardIcon(i,cvs.width):null;
+  if(P){c.setTransform(1,0,0,1,0,0); c.drawImage(P,0,0);}
+  else if(i.kind==='ward')drawWard(c,{kind:'ward',type:i.type,kit:i.kit,x:.5,y:.52,ang:-.7,dur:1,max:1,ring:0,br:{}},.4,true);
   else if(i.kind==='horror')drawHorror(c,{type:i.type,x:.5,y:.5},.4);
   else if(i.kind==='foe')foeShape(c,i.type,.5,.5,Math.min(.33,FOES[i.type].r*1.05),.4,false);
   else drawLamp(c,.5,.56,.4,.9,kit());
