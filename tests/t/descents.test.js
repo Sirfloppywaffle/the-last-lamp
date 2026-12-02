@@ -370,6 +370,30 @@ const fails=[]; const ok=(cond,msg,detail)=>{if(!cond)fails.push(msg+(detail!==u
   ok(ps.calm===0&&ps.wrong>8,'the wrong wick’s skull lights its eyes',ps);
   ok(!ps.off,'with Pixel off the Smothering is painted again',ps);
 
+  /* 10g. the Winch in pixel art (pixel stair step 12; Criss: C, the prison, with A's shackled arm and ribs): with Pixel chosen it draws from
+     its sheet; a rib ends where it snags, an arm's palm reaches where it snags, its fingers past it; fingers show at the window before the
+     arm; painted when off */
+  await p.waitForFunction(()=>__t.DSC_PX.winch.ready,null,{timeout:20000});
+  const pw=await p.evaluate(()=>{const T=__t, o={}; T.setDescentAuto(null); T.boardArtSet('pixel'); T.newRun('lamplighter',0,{seed:12}); T.run.floor=2; T.run.descent={k:'winch',f0:1,msg:''}; T.startDescent();
+    const C=T.DESC; C.phase='walk'; document.getElementById('dscCardWrap').hidden=true; C.pos=6; C.t=.2; C.hurt=0; C.flash=0; C.shake=0; C.jolt=0; C.kk=[]; C.ps.forEach(q=>{q.st='gone';}); C.rb=[]; C.am=[]; C.glow=6;
+    const cv=document.getElementById('dscCv'), c=cv.getContext('2d'); T.descentFrame(0); const u=Math.min(cv.width/4.8,cv.height/6.6), cx=cv.width/2, y=cv.height*.46, k=u/64;
+    /* the lantern kept far from what is measured */
+    const shot=lx=>{C.x=C.rx=lx; C.shake=0; C.hurt=0; T.descentFrame(0); const h=Math.round(15*k); return c.getImageData(0,Math.round(y-h),cv.width,h*2);};
+    /* the columns that differ between two frames, in tiles from the middle: the first and the last */
+    const span=(a,b,lo,hi)=>{const w=a.width, n=a.height; let f=null, l=null; for(let x=Math.max(0,Math.round(cx+lo*u));x<Math.min(w,Math.round(cx+hi*u));x++){let m=0; for(let q=0;q<n;q++){const i=(q*w+x)*4; if(Math.abs(a.data[i]-b.data[i])+Math.abs(a.data[i+1]-b.data[i+1])+Math.abs(a.data[i+2]-b.data[i+2])>40)m++;} if(m>2*k){if(f===null)f=(x-cx)/u; l=(x-cx)/u;}} return [f,l];};
+    /* the depth is the time's (.9 a second), so each pair of frames is drawn at one time, with the rib or the arm at the lantern's depth */
+    const at=(t,f)=>{C.t=t; f(t*.9);}, arm=ph=>d=>{C.am=[{side:1,d,ph,rch:1.9}];}, gone=()=>{C.am=[]; C.rb=[];};
+    const pair=(t,f,g,lx,lo,hi)=>{at(t,f); const a=shot(lx); gone(); at(t,g); const b=shot(lx); gone(); return span(a,b,lo,hi);};
+    const rib=d=>{C.rb=[{side:-1,d,jut:1.1}];};
+    o.rib=pair(5,rib,gone,1.5,-2,.9); o.arm=pair(2.4*3+.9,arm(0),gone,-1.5,-1,2); o.fin=pair(2.4*3+.2,arm(0),arm(.7),-1.5,-1,2);
+    o.on=T.dscPix('winch'); o.big=!!T.DSC_PX.winch.big; o.poses=T.DSC_PX.winch.at.arm.length;
+    C.am=[]; T.boardArtSet('painted'); o.off=T.dscPix('winch'); T.descentFrame(0); o.ribP=pair(5,rib,gone,1.5,-2,.9); T.descentFinish({caught:0,snags:0}); T.setDescentAuto({woke:0,spilt:0}); return o;});
+  ok(pw.on&&pw.big&&pw.poses===5,'with Pixel chosen the Winch is the prison, from its sheet',pw);
+  ok(pw.rib[0]!==null&&Math.abs(pw.rib[1]+.9)<.08,'a rib ends where it snags',pw);
+  ok(pw.arm[0]!==null&&pw.arm[0]<.1&&pw.arm[0]>.1-.4,'an arm reaches to where it snags, its fingers just past it',pw);
+  ok(pw.fin[0]!==null&&pw.fin[0]>1.2,'the fingers show at the window first, and no arm',pw);
+  ok(!pw.off,'with Pixel off the Winch is painted again',pw);
+
   ok(!errs.length,'no page errors',errs);
   await b.close();
   if(fails.length){fails.forEach(f=>console.log('FAIL '+f)); process.exit(1);}

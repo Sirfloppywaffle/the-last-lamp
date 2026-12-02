@@ -1,0 +1,1 @@
+- **The Winch in pixel art, the prison** (Criss, 2 Dec 2026; built by Claude; art behind Board art: Pixel, no change to play). The last of the six descents drawn in pixels: a drowned prison's walls scratched with tally marks, great rib bones jutting from the stone, and gaunt shackled arms that show their fingers at a barred window before they reach.
