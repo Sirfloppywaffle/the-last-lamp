@@ -11,9 +11,16 @@ const fails=[]; const ok=(c,m,d)=>{if(!c)fails.push(m+(d!==undefined?' '+JSON.st
 (async()=>{
   const b=await chromium.launch(); const p=await b.newPage({viewport:{width:412,height:860},hasTouch:true});
   await p.goto('file://'+process.argv[2]); await p.waitForTimeout(600);
-  const set=await p.evaluate(()=>{const T=__t, o={a0:T.boardArt}; document.getElementById('settingsBtn').click(); const bt=document.getElementById('artBtn'); o.l0=bt.textContent; bt.click(); o.l1=bt.textContent; o.a1=T.boardArt; o.st=localStorage.getItem('ll-board');
+  /* pixel is what a new player sees (v21.0.0, Criss 2 Dec 2026); Settings still turns it to painted and back and keeps the choice, and
+     whoever chose painted finds it painted when they come back */
+  const set=await p.evaluate(()=>{const T=__t, o={a0:T.boardArt,st0:localStorage.getItem('ll-board')}; document.getElementById('settingsBtn').click(); const bt=document.getElementById('artBtn'); o.l0=bt.textContent; o.note=bt.nextElementSibling.textContent; bt.click(); o.l1=bt.textContent; o.a1=T.boardArt; o.st=localStorage.getItem('ll-board');
+    bt.click(); o.l2=bt.textContent; o.a2=T.boardArt; o.st2=localStorage.getItem('ll-board');
     [...document.querySelectorAll('#mActions button')].find(x=>/Close|Back/.test(x.textContent)).click(); return o;});
-  ok(set.a0==='painted'&&/Painted/.test(set.l0)&&/Pixel \(pilot\)/.test(set.l1)&&set.a1==='pixel'&&/pixel/.test(set.st||''),'Settings turns the pixel board on and keeps it',set);
+  ok(set.a0==='pixel'&&!set.st0&&/Pixel$/.test(set.l0),'a new player sees the pixel stair',set);
+  ok(/Painted/.test(set.l1)&&set.a1==='painted'&&/painted/.test(set.st||'')&&/Pixel$/.test(set.l2)&&set.a2==='pixel'&&/pixel/.test(set.st2||''),'Settings turns it to painted and back, and keeps the choice',set);
+  ok(!/pilot/i.test(set.note+set.l0),'nothing calls it a pilot',set);
+  {const c9=await b.newContext({viewport:{width:412,height:860}}), p9=await c9.newPage(); await p9.goto('file://'+process.argv[2]); await p9.evaluate(()=>__t.boardArtSet('painted')); await p9.reload(); await p9.waitForTimeout(200);
+    const k=await p9.evaluate(()=>__t.boardArt); ok(k==='painted','whoever chose painted keeps it',k); await c9.close();}
   for(const mv of [0,1,2]){
     const r=await p.evaluate((mv)=>{const T=__t; T.setMapV(mv); T.newRun('lamplighter',0,{seed:9}); T.run.floor=0; T.beginFloor(null); T.setP(false); T.F.phase='wave'; T.F.queue=[{t:1e9,type:'crawler',gate:0}];
       const o={pix:T.pixOn()}, cv=T.floorPx.canvas, g=T.floorPx, s=cv.width/T.COLS;

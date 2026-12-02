@@ -16,6 +16,8 @@ const fails=[]; const ok=(cond,msg,detail)=>{if(!cond)fails.push(msg+(detail!==u
   const p=await ctx.newPage();
   const errs=[]; p.on('pageerror',e=>errs.push(e.message));
   await p.goto('file://'+process.argv[2]); await p.waitForTimeout(300);
+  /* sections 1 to 9 look at the painted Carry and its words (pixel is the default since v21.0.0, and its Carry is a lantern: 10b on) */
+  await p.evaluate(()=>__t.boardArtSet('painted'));
 
   await p.evaluate(()=>{
     const T=__t;

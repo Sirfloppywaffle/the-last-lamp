@@ -7353,7 +7353,7 @@ function winchBig(u,w){
   const arm=[-1,0,1].map(n=>at.arm.map(r=>{const t=cv(r[2],r[3]+16); for(let x=0;x<r[2];x++)t.drawImage(A.img,r[0]+x,r[1],1,r[3],x,8+Math.round(n*7*(1-x/r[2])),1,r[3]); return up(t);}));
   const lean=col=>[-4,-3,-2,-1,0,1,2,3,4].map(n=>at.lantern.map(r=>{const t=cv(64,r[3]); for(let y=0;y<r[3];y++)t.drawImage(A.img,r[0],r[1]+y,r[2],1,8+Math.round((A.body-y)*n*WLEAN),y,r[2],1);
     if(col){t.globalCompositeOperation='source-atop'; t.fillStyle=col; t.fillRect(0,0,64,r[3]);} return up(t);}));
-  const star=[12,16].map(R=>{const t=cv(R*2+1,R*2+1); t.fillStyle='#ffecbe'; for(let y=-R;y<=R;y++)for(let x=-R;x<=R;x++)if(Math.pow(Math.abs(x)/R,.55)+Math.pow(Math.abs(y)/R,.55)<=1.02)t.fillRect(x+R,y+R,1,1); return up(t);});
+  const star=[12,16].map(R=>{const t=cv(R*2+1,R*2+1); t.fillStyle='#ffecbe'; for(let y=-R;y<=R;y++)for(let x=-R;x<=R;x++)if(Math.pow(Math.abs(x)/R,.45)+Math.pow(Math.abs(y)/R,.45)<=1)t.fillRect(x+R,y+R,1,1); return up(t);});
   const rq=at.rope[0], rope=[0,8,16].map(y=>{const t=cv(rq[2],8); t.drawImage(A.img,rq[0],rq[1]+y,rq[2],8,0,0,rq[2],8); t.globalCompositeOperation='source-atop'; t.fillStyle='rgba(4,5,6,.45)'; t.fillRect(0,0,rq[2],8); return up(t);});
   A.big={u,w,k,per:PER,band:pxUp(g.canvas,0,0,AW,H,k),rib:sp(at.rib),arm,lan:lean(''),dim:lean('rgba(5,6,7,.8)'),star,rope,fin:sp(at.fin)[0],win:sp(at.win)[0],
     purse:[sp(at.purse)[0],sp(at.pale)[0]],small:[sp(at.purse,k*.7)[0],sp(at.pale,k*.7)[0]]};
@@ -7418,7 +7418,7 @@ function drawWinch(c,w,h,tm){
   }
   /* the dark, holed at the lantern: WINCH_GLOW across, a step less for every snag */
   const Rv=C.glow*u*(still?1:1+Math.sin(tm*7)*.02), Rm=Rv*1.15, mL=Math.floor(lx-Rm), mT=Math.floor(ly-Rm), mS=Math.ceil(Rm*2)+1;
-  c.drawImage(sp.dark,mL,mT,mS,mS); c.fillStyle='rgba(3,4,5,.97)';
+  c.drawImage(sp.dark,mL,mT,mS,mS); c.fillStyle=P?'rgba(3,4,5,.995)':'rgba(3,4,5,.97)'; /* pale bone would show through the painted dark */
   c.fillRect(-w,-h,w*3,mT+h); c.fillRect(-w,mT+mS,w*3,h*2); c.fillRect(-w,mT,mL+w,mS); c.fillRect(mL+mS,mT,w*2,mS);
   if(!lite){c.save(); c.globalCompositeOperation='lighter'; const gw=u*1.5*C.glow/WINCH_GLOW; c.globalAlpha=P?.4:.5; c.drawImage(sp.warm,lx-gw,ly-gw,gw*2,gw*2); c.restore();}
   /* over the dark: the glints at the top, the purses falling, a missed one dropping away past the lantern */
@@ -7427,7 +7427,7 @@ function drawWinch(c,w,h,tm){
     if(p.st==='glint'){const k=(C.t-(p.ta-WINCH_DROP-WINCH_GLINT))/WINCH_GLINT, pul=still?1:.85+.15*Math.sin(tm*9), gr=u*.55*pul;
       c.save(); c.globalCompositeOperation=lite?'source-over':'lighter'; c.globalAlpha=Math.min(1,k*4)*(lite?.6:.95);
       c.drawImage(p.relic?WS.cold:sp.warm,x-gr,gy-gr,gr*2,gr*2); c.restore();
-      if(P&&p.relic){c.globalAlpha=Math.min(1,k*4); pxRound(c,x,gy,u*.17,2*P.k,'#deecec');
+      if(P&&p.relic){c.globalAlpha=Math.min(1,k*4)*.3; c.fillStyle='#deecec'; pixEll(c,x,gy,u*.15,u*.15,2*P.k); c.globalAlpha=Math.min(1,k*4); pxRound(c,x,gy,u*.17,2*P.k,'#deecec');
         c.fillStyle='#deecec'; for(let q=0;q<2;q++){const dk=((still?.4:tm*.9)+q*.5)%1, z=Math.round(2*P.k); c.globalAlpha=Math.min(1,k*4)*(1-dk)*.85; c.fillRect(Math.round(x-z/2),Math.round(gy+u*.22+dk*u*.5),z,z);} c.globalAlpha=1;}
       else if(P){c.globalAlpha=Math.min(1,k*4); pxMid(c,P.star[pul>.85?1:0],x,gy); c.globalAlpha=1;}
       else if(p.relic){c.strokeStyle='rgba(222,236,236,'+Math.min(1,k*4)+')'; c.lineWidth=Math.max(1.5,u*.04); c.beginPath(); c.arc(x,gy,u*.17,0,TAU); c.stroke();
