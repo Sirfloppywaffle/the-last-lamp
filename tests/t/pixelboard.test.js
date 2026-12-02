@@ -409,7 +409,24 @@ const fails=[]; const ok=(c,m,d)=>{if(!c)fails.push(m+(d!==undefined?' '+JSON.st
     at('painted','bellringer',0); o.offSame=W10.every(w=>__wardImg(w,null,1)===o.pt[w]); return o;},[W10,LOOPS,DARKS,KITS5,wardProbe.toString()]);
   ok(wards.on&&wards.cap&&W10.every(w=>wards.ready[w]),'the nine base wards load',wards.ready);
   ok(W10.every(w=>wards.px[w]!==wards.pt[w]),'on a pixel Cistern each base ward draws from its sheet, not its paint',{px:wards.px,pt:wards.pt});
-  ok(W10.every(w=>wards.icon[w]),'the tray\'s icons stay painted',wards.icon);
+  ok(W10.every(w=>wards.icon[w]),'the painted icon painter is untouched (a painted board\'s tray)',wards.icon);
+  /* the tray's icons (Criss, 2 Dec 2026: match the new looks): with Pixel chosen every ward a kit can hold and its lamp are drawn from the
+     board's sheets, on any floor and with no floor at all (the Grimoire from the title); a creature's icon still has its creature; painted
+     when off, exactly as it was */
+  const tray=await p.evaluate(()=>{const T=__t, o={same:[],empty:[],back:[],foe:[]};
+    const pic=i=>{const cv=document.createElement('canvas'); cv.width=cv.height=78; T.drawIcon(cv,i); const d=cv.getContext('2d').getImageData(0,0,78,78).data; let h=0,n=0; for(let q=0;q<d.length;q+=4){h=(h*31+d[q]+d[q+1]*3+d[q+2]*7+d[q+3]*11)>>>0; if(d[q]+d[q+1]+d[q+2]>90)n++;} return [h,n];};
+    const list=[]; for(const k of ['lamplighter','whaler','occultist','galvanist','bellringer']){T.boardArtSet('painted'); T.newRun(k,0,{seed:9}); T.run.floor=0; T.beginFloor(null); T.setP(true);
+      const own=T.run.wards.concat(['chime','trap','tithe','effigy','censer','coil','lance','weir']), its=[...new Set(own)].map(w=>({kind:'ward',type:w})).concat([{kind:'lamp',type:'lamp'}]);
+      const pt=its.map(i=>pic(i)[0]); T.boardArtSet('pixel'); const px=its.map(pic); T.run.floor=3; const fl=its.map(pic); T.boardArtSet('painted'); const pb=its.map(i=>pic(i)[0]);
+      its.forEach((i,n)=>{const id=k+':'+i.type; list.push(id); if(px[n][0]===pt[n]||fl[n][0]!==px[n][0])o.same.push(id); if(px[n][1]<120)o.empty.push(id+' '+px[n][1]); if(pb[n]!==pt[n])o.back.push(id);});}
+    T.boardArtSet('pixel'); for(const f of ['crawler','skitter','gnasher','watcher','shade','wretch','behemoth','boss'])if(pic({kind:'foe',type:f})[1]<120)o.foe.push(f);
+    o.n=list.length; return o;});
+  ok(tray.n>60&&!tray.same.length,'with Pixel chosen every ward and lamp in the tray is drawn from its sheet, whatever the floor',tray);
+  ok(!tray.empty.length&&!tray.foe.length,'no icon is empty: the wards, the lamps and the creatures',tray);
+  ok(!tray.back.length,'with Pixel off the tray is painted as it was',tray);
+  {const p0=await b.newPage(); const e0=[]; p0.on('pageerror',e=>e0.push(e.message)); await p0.goto('file://'+process.argv[2]); await p0.waitForFunction(()=>__t.PIX.ready,null,{timeout:30000});
+    const bad=await p0.evaluate(()=>{const T=__t, cv=document.createElement('canvas'), out=[]; cv.width=cv.height=72; T.boardArtSet('pixel'); for(const [k,t,kt] of [['ward','candle','plain'],['ward','harpoon','plain'],['ward','candle','galvanist'],['ward','mirror','lamplighter'],['ward','weir','plain'],['ward','bellwire','bellringer'],['ward','tocsin','bellringer'],['ward','risen','occultist'],['lamp','lamp']])try{T.drawIcon(cv,{kind:k,type:t,kit:kt});}catch(e){out.push(t+': '+e);} return out;});
+    ok(!bad.length&&!e0.length,'the icons draw with no run begun, as the Grimoire on the title does',{bad,e0}); await p0.close();}
   ok(DARKS.every(w=>wards.dark[w]!==wards.px[w]),'cut off from the light, the effigy, censer and coil go out',wards.dark);
   ok(W10.every(w=>wards.darkStill[w]===1),'a dark ward holds still',wards.darkStill);
   ok(LOOPS.every(w=>wards.anim[w]>1),'the chime, tithe, effigy, censer and coil move',wards.anim);
