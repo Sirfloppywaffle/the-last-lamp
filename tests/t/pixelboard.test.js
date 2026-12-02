@@ -424,6 +424,21 @@ const fails=[]; const ok=(c,m,d)=>{if(!c)fails.push(m+(d!==undefined?' '+JSON.st
   ok(tray.n>60&&!tray.same.length,'with Pixel chosen every ward and lamp in the tray is drawn from its sheet, whatever the floor',tray);
   ok(!tray.empty.length&&!tray.foe.length,'no icon is empty: the wards, the lamps and the creatures',tray);
   ok(!tray.back.length,'with Pixel off the tray is painted as it was',tray);
+  /* the last things painted (Criss, 2 Dec 2026: fix them first): the six descents' pictures in the Grimoire, the plain Candle Ward's, the
+     lamp on the map (the kit's, from its sheet, beside the board's own blown-up one) and the Tithe-taker's sack */
+  const last=await p.evaluate(async()=>{const T=__t, o={}; const open=async art=>{T.boardArtSet(art); T.newRun('lamplighter',0,{seed:9}); T.run.floor=1; T.beginFloor(null); T.setP(false); document.getElementById('bookBtn').click(); await new Promise(r=>setTimeout(r,60)); [...document.querySelectorAll('[data-book]')].find(x=>x.textContent==='Descents').click();
+      const h=[...document.querySelectorAll('canvas[data-dicon]')].map(c=>{const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data; let v=0,n=0; for(let q=0;q<d.length;q+=4){v=(v*31+d[q]+d[q+1]*3+d[q+2]*7)>>>0; if(d[q]+d[q+1]+d[q+2]>90)n++;} return [v,n];});
+      const cl=[...document.querySelectorAll('#modal button')].find(x=>/^(Close|Back)$/.test(x.textContent)); if(cl)cl.click(); return h;};
+    const a=await open('painted'), b2=await open('pixel'); o.n=b2.length; o.same=b2.filter((v,i)=>v[0]===a[i][0]).length; o.empty=b2.filter(v=>v[1]<300).length;
+    const cv=document.createElement('canvas'); cv.width=cv.height=72; const one=()=>{T.drawIcon(cv,{kind:'ward',type:'candle',kit:'plain'}); const d=cv.getContext('2d').getImageData(0,0,72,72).data; let v=0; for(let q=0;q<d.length;q+=4)v=(v*31+d[q]+d[q+1]*3)>>>0; return v;};
+    const px=one(); T.boardArtSet('painted'); o.candle=one()!==px; T.boardArtSet('pixel');
+    T.newRun('lamplighter',0,{seed:9}); T.run.floor=1; T.beginFloor(null); T.render(); const up=T.LAMP_PX.lamplighter.up; document.getElementById('pauseBtn').click(); await new Promise(r=>setTimeout(r,60));
+    [...document.querySelectorAll('button')].find(x=>/View map/i.test(x.textContent)&&x.offsetParent).click(); await new Promise(r=>setTimeout(r,400)); const L=T.LAMP_PX.lamplighter; o.map=L.mapUp>0&&!!L.mapBig; o.board=L.up===up&&L.big!==L.mapBig; document.getElementById('mapOverlay').click(); await new Promise(r=>setTimeout(r,200));
+    let err=''; T.newRun('lamplighter',0,{seed:9}); T.run.floor=0; T.beginFloor(null); T.setP(true); const e=T.spawnFoe('crawler',0,3); e.sack=40; try{T.render();}catch(x){err=String(x);} o.sack=err; return o;});
+  ok(last.n===6&&!last.same&&!last.empty,'with Pixel chosen the six descents’ pictures come from their sheets',last);
+  ok(last.candle,'the plain Candle Ward has its pixel picture',last);
+  ok(last.map&&last.board,'the map draws the kit’s pixel lamp, and the board’s own is left as it was',last);
+  ok(!last.sack,'a Tithe-taker’s sack draws in pixels with no hitch',last);
   {const p0=await b.newPage(); const e0=[]; p0.on('pageerror',e=>e0.push(e.message)); await p0.goto('file://'+process.argv[2]); await p0.waitForFunction(()=>__t.PIX.ready,null,{timeout:30000});
     const bad=await p0.evaluate(()=>{const T=__t, cv=document.createElement('canvas'), out=[]; cv.width=cv.height=72; T.boardArtSet('pixel'); for(const [k,t,kt] of [['ward','candle','plain'],['ward','harpoon','plain'],['ward','candle','galvanist'],['ward','mirror','lamplighter'],['ward','weir','plain'],['ward','bellwire','bellringer'],['ward','tocsin','bellringer'],['ward','risen','occultist'],['lamp','lamp']])try{T.drawIcon(cv,{kind:k,type:t,kit:kt});}catch(e){out.push(t+': '+e);} return out;});
     ok(!bad.length&&!e0.length,'the icons draw with no run begun, as the Grimoire on the title does',{bad,e0}); await p0.close();}
