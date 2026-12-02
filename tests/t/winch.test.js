@@ -372,7 +372,8 @@ const fails=[]; const ok=(cond,msg,detail)=>{if(!cond)fails.push(msg+(detail!==u
 
   /* 12. painted: a rib in the light shows and one past it is lost; the pale glint reads cold and the gold one warm; a snag
      shrinks the light; Lite and reduceMotion draw without error */
-  await p.evaluate(()=>{const T0=__t; T0.setLite(false);});
+  await p.waitForFunction(()=>__t.DSC_PX.winch.ready,null,{timeout:20000});
+  await p.evaluate(()=>{const T0=__t; T0.setLite(false); T0.boardArtSet('painted');});
   await p.evaluate(()=>{const C=__shaft(12); const T=__t; C.relicK=T.relicPool(false)[0]; C.ps=[{ta:C.t+1.9,x:-1,st:'glint',ct:0,relic:false},{ta:C.t+1.9,x:1,st:'glint',ct:0,relic:true}];
     C.am=[]; C.rb=[{side:-1,d:C.pos+.8,jut:1.2},{side:1,d:C.pos+3.6,jut:1.2}]; C.x=C.tx=C.rx=0; C.t=.5; C.phase='tip';});
   await p.waitForTimeout(500);
@@ -395,6 +396,14 @@ const fails=[]; const ok=(cond,msg,detail)=>{if(!cond)fails.push(msg+(detail!==u
   /* The dark mask's RGB (3,4,5) sums to 12. Require the far rib to stay at or below that floor and match
      the wall within one channel step (compositing quantization), while retaining the lit contrast check. */
   ok(px.wallNear-px.near>8&&px.far<=12&&px.hidden,'a rib in the light shows dark against the lit stone; one beyond it is lost in the dark',px);
+  /* the same shaft in pixels, the default since v21.0.0: gold warm and the drowned man's cold and pale; a rib (pale bone there) stands out
+     from the stone it is lit against, and one beyond the light is as lost */
+  const pp=await p.evaluate(()=>{const T=__t, C=T.DESC, K=T.WINCHK, cv=document.getElementById('dscCv'), c=cv.getContext('2d'), w=cv.width, h=cv.height, u=T.winchU(w,h); T.boardArtSet('pixel');
+    const avg=(x,y,r)=>{const d=c.getImageData(Math.round(x-r),Math.round(y-r),Math.round(r*2),Math.round(r*2)).data; let R=0,G=0,B=0; for(let i=0;i<d.length;i+=4){R+=d[i];G+=d[i+1];B+=d[i+2];} const n=d.length/4; return [R/n,G/n,B/n];}, lum=a=>a[0]+a[1]+a[2];
+    const gy=T.winchGlintY(h/devicePixelRatio,w/devicePixelRatio)*devicePixelRatio, fy=h*K.FY, draw=()=>T.DSC_GAME.winch.draw(c,w,h,1), ribs=C.rb, at=r=>avg(w/2+r.side*1.5*u,fy+(r.d-C.pos)*u,u*.08);
+    draw(); const o={on:T.dscPix('winch'),gold:avg(w/2-u,gy,u*.12),pale:avg(w/2+u,gy,u*.12),near:lum(at(ribs[0])),far:at(ribs[1])}; C.rb=[]; draw(); o.wall=lum(at(ribs[0])); const wf=at(ribs[1]); o.hidden=o.far.every((v,i)=>Math.abs(v-wf[i])<=1); o.far=lum(o.far); C.rb=ribs; T.boardArtSet('painted'); return o;});
+  ok(pp.on&&pp.gold[0]>pp.gold[2]+15&&pp.pale[2]>=pp.pale[0]-4&&pp.pale[1]>pp.gold[1]-40&&(pp.pale[2]-pp.pale[0])>(pp.gold[2]-pp.gold[0])+40,'in pixels too the gold glint reads warm and the drowned man’s cold and pale',pp);
+  ok(pp.near-pp.wall>40&&pp.far<=14&&pp.hidden,'in pixels a rib in the light stands out pale; one beyond it is lost in the dark',pp);
   const dim=await p.evaluate(()=>{const T=__t, C=T.DESC; const g0=C.glow; T.winchSnag(); T.winchSnag(); return [g0,C.glow];});
   ok(dim[1]<dim[0],'a snag shrinks the light',dim);
   await p.evaluate(()=>{const T=__t; T.setLite(true); const C=T.DESC; C.ps[0].st='fall'; C.ps[1].st='hook'; C.caught=1;});

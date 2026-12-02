@@ -16,6 +16,8 @@ const fails=[]; const ok=(cond,msg,detail)=>{if(!cond)fails.push(msg+(detail!==u
   const p=await ctx.newPage();
   const errs=[]; p.on('pageerror',e=>errs.push(e.message));
   await p.goto('file://'+process.argv[2]); await p.waitForTimeout(300);
+  /* sections 1 to 9 look at the painted Carry and its words (pixel is the default since v21.0.0, and its Carry is a lantern: 10b on) */
+  await p.evaluate(()=>__t.boardArtSet('painted'));
 
   await p.evaluate(()=>{
     const T=__t;
@@ -430,11 +432,15 @@ const fails=[]; const ok=(cond,msg,detail)=>{if(!cond)fails.push(msg+(detail!==u
     /* going down to floor 4: its ink before and after it dries, where the chart has been brought to */
     const dark=()=>{const d=c.getImageData(0,0,824,1400).data; let q=0; for(let i=0;i<d.length;i+=16)if(d[i]+d[i+1]+d[i+2]<60)q++; return q;};
     draw(true,2,3,3.1); const a0=dark(); draw(true,2,3,4.2); o.dry=[a0,dark()]; let bad=''; for(const [w,h] of [[824,1720],[822,1920],[1664,1388],[1830,712],[750,1334]]){size(w,h); for(let f=0;f<5;f++){try{draw(false,f,f,0); if(f<4)for(const t of [0,2,3.4,4.4])draw(true,f,f+1,t);}catch(e){bad=w+' '+f+' '+e;}}}
+    /* every word of every name inside the screen (the opened Fold in Chrome, 749 by 702, once cut "The Drowned Nave" off) */
+    o.cut=[]; const ft=c.fillText.bind(c); let W9=0; c.fillText=(t,x,y)=>{const m=c.measureText(t).width, l=c.textAlign==='center'?x-m/2:x; if(l<0||l+m>W9)o.cut.push(t+' '+Math.round(l)+' '+Math.round(l+m)+' of '+W9); ft(t,x,y);};
+    const D9=Math.min(devicePixelRatio||1,2); for(const [w0,h0] of [[412,860],[411,960],[749,702],[832,694],[915,356],[375,667]]){const w=Math.round(w0*D9), h=Math.round(h0*D9); size(w,h); W9=w; for(let f=0;f<5;f++){T.run.floor=f; T.beginFloor(null); T.showMap(false,f,f,''); T.drawMap(c,w,h,1);}} delete c.fillText;
     o.bad=bad; T.boardArtSet('painted'); o.off=T.dscPix('map'); T.MAP_SYS.active=false; document.getElementById('mapOverlay').hidden=true; return o;});
   ok(pm2.on&&pm2.black[0]<.35&&pm2.black[1]<.45&&pm2.black[3]>.9&&pm2.black[4]>.9,'with Pixel chosen the map is the chart: floors reached in ink drawings, the rest under blots',pm2);
   ok(pm2.stair.every((y,i)=>!i||y>pm2.stair[i-1]+40)&&pm2.half>pm2.stair[1]&&pm2.half<pm2.stair[2],'the lantern stands lower on the stair floor by floor',pm2);
   ok(pm2.dry[1]<pm2.dry[0]*.95,'going down, the ink over the new floor dries away',pm2);
   ok(!pm2.bad,'every floor draws on every screen shape',pm2);
+  ok(!pm2.cut.length,'no name on the chart runs off the screen',pm2.cut);
   ok(!pm2.off,'with Pixel off the map is painted again',pm2);
 
   ok(!errs.length,'no page errors',errs);
