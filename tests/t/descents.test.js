@@ -394,6 +394,28 @@ const fails=[]; const ok=(cond,msg,detail)=>{if(!cond)fails.push(msg+(detail!==u
   ok(pw.fin[0]!==null&&pw.fin[0]>1.2,'the fingers show at the window first, and no arm',pw);
   ok(!pw.off,'with Pixel off the Winch is painted again',pw);
 
+  /* 10h. the Knucklebones table in pixel art (Criss, 2 Dec 2026: A's hooded thing in C's catacomb, the dice easily readable): with Pixel
+     chosen it draws from its sheet; a tap where a column is drawn picks that column; every face a bone can rest on is the number it
+     stands for; painted when off */
+  await p.waitForFunction(()=>__t.DSC_PX.bones.ready,null,{timeout:20000});
+  const pk=await p.evaluate(async()=>{const T=__t, o={}; const open=art=>{T.boardArtSet(art); T.newRun('lamplighter',0,{seed:9}); T.run.floor=1; T.beginFloor(null); T.F.phase='cleared'; T.run.ess=300; const r=T.makeRoom('bones'); r.started=true; r.you=[[4,4],[2],[6,1]]; r.them=[[3],[5,4],[1,6]]; r.die=4; T.F.draft={step:'room',room:r}; T.showLanding(); return r;};
+    const wait=ms=>new Promise(q=>setTimeout(q,ms)), pic=()=>{const cv=document.getElementById('bonesCv'), d=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data; let n=0, v=0; for(let i=0;i<d.length;i+=4){if(d[i+2]>d[i+1]+12&&d[i]>d[i+1]+6&&d[i]>40)v++; if(d[i]>225&&d[i+1]>210&&d[i+2]>160)n++;} return {ivory:n,violet:v,h:cv.height};};
+    open('pixel'); await wait(250); o.on=T.dscPix('bones'); o.px=pic();
+    /* a tap in the middle of each drawn column, by the geometry the painter uses */
+    o.tap=[]; for(let col=0;col<3;col++){const r=open('pixel'); await wait(120); T.setBonesAnim(null); const cv=document.getElementById('bonesCv'), q=cv.getBoundingClientRect(), g=T.bonesPxAt(q.width,q.height), D=T.DSC_PX.bones, before=r.you.map(x=>x.length).join();
+      const ev=new MouseEvent('click',{clientX:q.left+g.ox+(D.cx+(col-1)*D.col)*g.k,clientY:q.top+q.height*.8,bubbles:true}); cv.dispatchEvent(ev); await wait(30); const A=T.BONES_ANIM; o.tap.push(A&&A.mv&&A.mv.you?A.mv.you.col:'none '+before);}
+    o.faces=[1,2,3,4,5,6].map(v=>T.bonesFace(T.btRest(v,.2)));
+    /* real cubes (Criss, 2 Dec 2026): the picture of a bone changes as it turns, and at rest shows a top, a front and a side, each its own shade */
+    {const im=R=>{const cv=T.bonesCube(R,0), d=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data; return Array.from(d);}, n=cv=>cv.length;
+      const a6=im(T.btRest(6,0)), W=Math.sqrt(a6.length/4), at=(x,y)=>{const i=(y*W+x)*4; return a6[i+3]?a6[i]+a6[i+1]+a6[i+2]:0;}, mid=W/2|0; o.shades=[at(mid-2,mid-5),at(mid,mid+8),at(mid+10,mid+1)];
+      o.turns=new Set([0,.4,.8,1.2].map(t=>im(T.rotX(t)).join())).size;}
+    open('painted'); await wait(250); o.off=T.dscPix('bones'); o.pt=pic(); T.setBonesAnim(null); return o;});
+  ok(pk.on&&pk.px.violet>pk.pt.violet*2&&pk.px.ivory>1500,'with Pixel chosen the Knucklebones table comes from its sheet, its bones pale and plain to see',pk);
+  ok(JSON.stringify(pk.tap)==='[0,1,2]','a tap where a column is drawn sets the bone in that column',pk);
+  ok(JSON.stringify(pk.faces)==='[1,2,3,4,5,6]','a bone at rest shows the number it stands for',pk);
+  ok(pk.turns===4&&pk.shades.every(v=>v>60)&&new Set(pk.shades).size===3,'a bone is a cube: it turns, and at rest shows a top, a front and a side',pk);
+  ok(!pk.off,'with Pixel off the table is painted again',pk);
+
   ok(!errs.length,'no page errors',errs);
   await b.close();
   if(fails.length){fails.forEach(f=>console.log('FAIL '+f)); process.exit(1);}
