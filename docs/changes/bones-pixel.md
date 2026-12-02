@@ -1,0 +1,1 @@
+- **The Knucklebones table in pixel art** (Criss, 2 Dec 2026; built by Claude; art behind Board art: Pixel, no change to play). A rotten hooded thing with ember eyes sits at a slab among skulls and candles, and every bone lies face up with its number plain to read: yours pale, its own dark with a red eye for a one.
