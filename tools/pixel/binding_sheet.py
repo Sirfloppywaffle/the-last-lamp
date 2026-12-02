@@ -14,7 +14,8 @@ wall round the shaft in perspective (bindWell() in index.html), so the sheet hol
   gnasher, watcher, wretch, shrieker, elite: the five creatures a Binding holds, each redrawn seen from above as it comes up the well
            toward you, its face turned up (create_image_pro, its board sprite as the reference and the style; Criss: "face the
            player and looks like they're crawling towards the player"), its crawl, float or climb by animate_image. The Wretch's
-           drawing came holding two stones, taken off here; the Watcher's eye went white partway through its loop, so it plays its
+           drawing came holding two stones, taken off here; the Gnasher drawn from above came with its eyes under its mouth, its
+           face upside down (Criss: "facing the wrong way"), so it is drawn front on, facing you, horns and eyes over its jaws; the Watcher's eye went white partway through its loop, so it plays its
            first three frames there and back
 Every piece is brought to 160 colours, in lots: the stone, the warm light (the lantern and the lit runes), and each creature its own.
 """
@@ -29,7 +30,7 @@ SCENE = ('e5a4ad71-2ccd-45f6-84b5-87537dada237', 1)   # the rune well (Criss's p
 WALL = ('cf04b258-d765-4624-bd8a-f905053baa14', [0, 1, 2, 4, 7, 10, 13, 14])
 RUNE = ('3e7f9aec-498c-4aef-85d4-8133bf93fdb2', [0, 2, 4, 6, 9, 13, 23, 26, 30, 34, 41, 46])
 TOP = ('b6515e69-4dc9-4594-b167-b413ea3c50d1', [0, 1, 2, 3])        # animate_image of the lantern from above (0 is its drawing, 90e59b50 #19)
-CRT = {'gnasher': ('aa95c12b-0542-4195-b05a-958e3ff15955', [0, 1, 2, 3, 4, 5, 6]),    # each animate_image; 0 is the drawing it moved
+CRT = {'gnasher': ('77efeace-4cfb-4ffd-9930-a383b6c72e06', [0, 1, 2, 3, 4, 5, 6]),    # each animate_image; 0 is the drawing it moved
        'watcher': ('4b6de312-ae00-48d7-ae8a-c620772309ea', [0, 1, 2, 1]),
        'wretch': ('3246b8f7-577f-41ad-995d-312593996d86', [0, 1, 2, 3, 4, 5, 6]),
        'shrieker': ('759703fa-34ed-460d-aa5b-a39ebef758f3', [0, 1, 2, 3, 4, 5, 6]),
