@@ -156,5 +156,5 @@ Gemini and Claude both proposed the same shape (#135), and Criss has decided the
 - More depth brings up more haul.
 - Name: "the Deeper Dark" and "cruelties". "Pact" is already the shrine's pacts.
 
-## 5. Release v21.0.0
+## 5. Release v22.0.0
 After the last step. The steps and their versions are in `EXPANSION5_RUNBOOK.md` §1.

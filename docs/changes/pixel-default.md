@@ -1,0 +1,1 @@
+- **The stair is pixel art** (Criss, 2 Dec 2026; built by Claude; pixel stair step 13; v21.0.0). Everyone now sees the stair drawn in the town's pixel art: all five floors, every creature and ward, the six descents and the Knucklebones. Settings, Board art still has Painted, and whoever chose it keeps it. Nothing about play changes.

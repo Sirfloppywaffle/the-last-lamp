@@ -15,14 +15,16 @@
 | 2 | The Ledger's bounties | #188 | done | 20.2.0 |
 | 3 | The Ledger's trophies | #189 | open | 20.3.0 |
 | — | **Criss plays steps 1 to 3.** Steps 4 to 10 are specified here only after that. | | | |
-| 4 | Tonight's Stair | | provisional | 20.4.0 |
-| 5 | Mastery and Marks: the groundwork, and the Lamplighter's two Marks | | provisional | 20.5.0 |
-| 6 | The Whaler's Marks | | provisional | 20.6.0 |
-| 7 | The Occultist's Marks | | provisional | 20.7.0 |
-| 8 | The Galvanist's Marks | | provisional | 20.8.0 |
-| 9 | The Bellringer's Marks | | provisional | 20.9.0 |
-| 10 | The Deeper Dark, chosen (Heat) | | provisional | 20.10.0 |
-| 11 | Release v21.0.0 | | | 21.0.0 |
+| 4 | Tonight's Stair | | provisional | 21.1.0 |
+| 5 | Mastery and Marks: the groundwork, and the Lamplighter's two Marks | | provisional | 21.2.0 |
+| 6 | The Whaler's Marks | | provisional | 21.3.0 |
+| 7 | The Occultist's Marks | | provisional | 21.4.0 |
+| 8 | The Galvanist's Marks | | provisional | 21.5.0 |
+| 9 | The Bellringer's Marks | | provisional | 21.6.0 |
+| 10 | The Deeper Dark, chosen (Heat) | | provisional | 21.7.0 |
+| 11 | Release v22.0.0 | | | 22.0.0 |
+
+Pixel became the stair's default first, as v21.0.0 (`PIXEL_RUNBOOK.md` step 13), so the versions from step 4 on moved up by one first number.
 
 **Order matters.** Never start a step until the previous PR is merged into `main`. The Marks go one Keeper a PR, and Criss plays each before the next (design §3).
 
@@ -59,7 +61,7 @@ New pixel art comes in as Expansion 4 does it (`EXPANSION4_RUNBOOK.md` §3): mad
 
 Same as `EXPANSION3_RUNBOOK.md` §4, run from `tests/` (`cd tests && npm test`, `cd tests && npm run design`), with these changes:
 - branch `claude/prog-<topic>`; the shots branch is `claude/shots-prog-<topic>`;
-- HISTORY notes are files in `docs/changes/` (`docs/changes/README.md`), not lines in `docs/HISTORY.md`, and wait there for step 11's v21.0.0;
+- HISTORY notes are files in `docs/changes/` (`docs/changes/README.md`), not lines in `docs/HISTORY.md`, and wait there for step 11's v22.0.0;
 - use the `ship-step`, `shots`, `self-review`, `steward` and `town-patterns` skills;
 - **don't comment `/gemini`** unless Criss asks.
 
@@ -232,18 +234,18 @@ These come from design §2 to §4, and are only sketched here.
   - depths 1 to 5 kept as ready-made sets;
   - more depth brings up more haul.
 
-### Step 11: Release v21.0.0 (Claude: Sonnet 5.5, medium)
+### Step 11: Release v22.0.0 (Claude: Sonnet 5.5, medium)
 
 **Build:** no new features.
 - Fix anything Criss reported on this expansion.
-- `GAME_VERSION = '21.0.0'`.
-- `python3 tools/changes.py` (folds `docs/changes/` into Unreleased), then move every Unreleased line in `docs/HISTORY.md` under `## v21.0.0 — Progression` with a one-line summary.
+- `GAME_VERSION = '22.0.0'`.
+- `python3 tools/changes.py` (folds `docs/changes/` into Unreleased), then move every Unreleased line in `docs/HISTORY.md` under `## v22.0.0 — Progression` with a one-line summary.
 - `npm run design` if any table changed; full `npm test`.
 - Update `AGENTS.md` (§4 gains the Ledger, mastery and Marks, Tonight's Stair and the Deeper Dark's cruelties).
 - Set this runbook's status to done.
 
 **Prompt:**
-> Repo Sirfloppywaffle/the-last-lamp. Read AGENTS.md, CLAUDE.md, and expansion/EXPANSION5_RUNBOOK.md (§4, and §5 step 11). Release v21.0.0 exactly as the runbook says. Open the PR with a self-review; no /gemini.
+> Repo Sirfloppywaffle/the-last-lamp. Read AGENTS.md, CLAUDE.md, and expansion/EXPANSION5_RUNBOOK.md (§4, and §5 step 11). Release v22.0.0 exactly as the runbook says. Open the PR with a self-review; no /gemini.
 
 ---
 
