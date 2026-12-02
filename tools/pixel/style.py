@@ -14,7 +14,7 @@
   python tools/pixel/style.py audit [index.html]
       check every piece of stair art already in index.html against its set. npm run check runs this.
 
-Sets: floor:cistern, floor:ossuary, floor:nave, floor:throat, floor:heart, descent:carry, descent:mirror, descent:binding, descent:cast, descent:smother, descent:winch, descent:bones (a descent's sheet each, ruled as a floor),
+Sets: floor:cistern, floor:ossuary, floor:nave, floor:throat, floor:heart, descent:carry, descent:mirror, descent:binding, descent:cast, descent:smother, descent:winch, descent:bones, descent:map (a descent's sheet each, ruled as a floor),
 creatures, pieces. Needs numpy and Pillow.
 On Windows call Python as python; on Linux and macOS, python3.
 """
