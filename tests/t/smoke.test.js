@@ -1,4 +1,4 @@
-// The real index.html (no test hook): the title loads, a run starts from the buttons, floor 1 begins.
+// The real built page (no test hook): the title loads, a run starts from the buttons, floor 1 begins.
 const {chromium}=require('playwright');
 (async()=>{
   const b=await chromium.launch(); const p=await b.newPage({viewport:{width:412,height:860}});

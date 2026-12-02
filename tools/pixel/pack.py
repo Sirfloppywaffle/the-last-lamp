@@ -1,6 +1,6 @@
-"""Pack a pixel floor's art for index.html (pixel stair steps 6c and 7).
+"""Pack a pixel floor's art for src/game.html (pixel stair steps 6c and 7).
 
-  python3 pack.py extract <index.html> <key.path> <out.png>
+  python3 pack.py extract <src/game.html> <key.path> <out.png>
       one image out of PIX_SRC, e.g. props.cistern (the Cistern's atlas) or tiles.cistern, to reuse or recolour.
   python3 pack.py sheet <in.png> <out.png> [--colors 64]
       a Wang sheet (cut.png from floor.py, or a whole one) as a palette PNG; transparency kept.
@@ -11,9 +11,9 @@
       to the spec's folder.
   python3 pack.py uri <png>
       the data URI to paste into PIX_SRC (tiles.<deco> or props.<deco>), and its size.
-  python3 pack.py put <index.html> <key.path> <png> <x> <y> [<png> <x> <y> ...]
+  python3 pack.py put <src/game.html> <key.path> <png> <x> <y> [<png> <x> <y> ...]
       lay new art over an atlas already in PIX_SRC, each PNG at its rect's corner (its rect cleared first, so the same size as the
-      old piece), and write the atlas back into index.html in place: e.g. the Ossuary's pyramids, props.ossuary, at its col rects.
+      old piece), and write the atlas back into src/game.html in place: e.g. the Ossuary's pyramids, props.ossuary, at its col rects.
 
 Needs numpy and Pillow.
 """
@@ -74,7 +74,7 @@ def put(a):
         im=Image.open(args[i]).convert('RGBA'); x,y=int(args[i+1]),int(args[i+2])
         A.paste((0,0,0,0),(x,y,x+im.width,y+im.height)); A.alpha_composite(im,(x,y)); print('  put',args[i],'at',x,y,im.size)
     new='data:image/png;base64,'+base64.b64encode(png_bytes(quant(A,255))).decode()
-    if s.count(node)!=1: raise SystemExit('put: the old atlas is not in index.html exactly once')
+    if s.count(node)!=1: raise SystemExit('put: the old atlas is not in src/game.html exactly once')
     open(a.html,'w',encoding='utf8',newline='\n').write(s.replace(node,new)); print('atlas',A.size,len(node),'->',len(new),'chars')
 
 if __name__=='__main__':

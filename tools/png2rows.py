@@ -11,7 +11,7 @@ What it does, in order, to every PNG (8-bit, not interlaced; what PixelLab expor
   2. Crops to what is opaque (--no-crop keeps the canvas).
   3. --width / --height: narrows the art to fit its footprint by taking out the interior columns (rows) most like their
      neighbour, one at a time, so outlines and edges stay whole. Look at the result: hand-touch it if a seam shows.
-  4. Every colour snaps to the nearest letter in PX, read from index.html so it never drifts from the game. A colour with no
+  4. Every colour snaps to the nearest letter in PX, read from src/game.html so it never drifts from the game. A colour with no
      letter within --max (RGB distance, default 28) gets a new lowercase letter, reported as NEW so the PR can say so and the
      letter can be added to PX. --pal o=#755941 gives such a letter up front, so later runs agree.
   5. --outline X: the runbook's rule is an outline one shade darker than the fill, pure dark on characters only (§3.3), and
@@ -85,10 +85,10 @@ def read_png(path):
 
 
 def game_palette():
-    src = open(os.path.join(ROOT, 'index.html'), encoding='utf8').read()
+    src = open(os.path.join(ROOT, 'src', 'game.html'), encoding='utf8').read()
     m = re.search(r'const PX=\{(.*?)\};', src, re.S)
     if not m:
-        sys.exit('index.html: could not find const PX={...}')
+        sys.exit('src/game.html: could not find const PX={...}')
     return {k: hexrgb(v) for k, v in re.findall(r"'?([0-9a-zA-Z])'?:'(#[0-9a-fA-F]{6})'", m.group(1))}
 
 
@@ -102,7 +102,7 @@ def dist(a, b):
 
 def kit_palette(name):
     """a Keeper's letters (TOWN_KITS or TOWN_SOULS[...].art), then every PX letter the Keeper does not take over"""
-    src = open(os.path.join(ROOT, 'index.html'), encoding='utf8').read()
+    src = open(os.path.join(ROOT, 'src', 'game.html'), encoding='utf8').read()
     # a Keeper's pal opens its entry; a soul's sits in its art, after its texts: the first pal:{ before the next entry
     # (other tables have entries of the same name, ROSTER's and TOWN_FIG's: the first entry with a pal is the one)
     m = None
@@ -112,7 +112,7 @@ def kit_palette(name):
         if m:
             break
     if not m:
-        sys.exit('index.html: no Keeper or soul called %s with a pal' % name)
+        sys.exit('src/game.html: no Keeper or soul called %s with a pal' % name)
     own = {k: hexrgb(v) for k, v in re.findall(r"'?([0-9a-zA-Z])'?:'(#[0-9a-fA-F]{6})'", m.group(1))}
     # a Keeper's colours stay on his own letters (ART_UPGRADE.md §2.2); the only shared one is the pure dark of the outline
     return own, {**own, '0': game_palette()['0']}

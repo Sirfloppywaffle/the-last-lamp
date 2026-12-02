@@ -1,8 +1,8 @@
 // node tools/pixel/shots.js <out_dir> <cand.json>
-// A floor laid by the game itself with candidate art swapped in, before any of it goes into index.html (pixel stair steps 6c and 7):
+// A floor laid by the game itself with candidate art swapped in, before any of it goes into the game (pixel stair steps 6c and 7):
 // each of the floor's maps, lit everywhere (window.devNoDark) and as played, with wards built beside the path and every creature on it.
 // cand.json: {"deco":"ossuary","floor":1,"tiles":"cut.png","at":[16 x [x,y]],"row":{a PIX_FLOOR row},"atlas":"atlas.png"}, paths relative
-// to it; with no tiles ({"floor":1}), the floor as index.html has it. Env: MAPS (0,1,2), LIT (1,0), VPS (fold, open, land), WARDS (4), KINDS (the creatures). Writes <vp>-m<map>-<lit|dark>.png, and the
+// to it; with no tiles ({"floor":1}), the floor as the game has it. Env: MAPS (0,1,2), LIT (1,0), VPS (fold, open, land), WARDS (4), KINDS (the creatures). Writes <vp>-m<map>-<lit|dark>.png, and the
 // hooked copy of the game it ran (game.x.html). Uses tests/hook.js, so run it from the repo; it needs Playwright as the tests do.
 const {chromium}=require('playwright'); const fs=require('fs'), path=require('path');
 const out=path.resolve(process.argv[2]); fs.mkdirSync(out,{recursive:true});

@@ -5,7 +5,7 @@ L=[]
 w=L.append
 def esc(s): return str(s).replace('|','\\|')
 w("# The Last Lamp — Design Reference\n")
-w("Every table below is generated from the live code (`index.html`) by `tests/gen-design.js` + `tools/gen_design.py`, so the numbers are exact as of the last regeneration. If you change a data table in the code, regenerate this file in the same PR (`cd tests && npm run design`). Hand-written sections are marked ✍️.\n")
+w("Every table below is generated from the live code (`src/`) by `tests/gen-design.js` + `tools/gen_design.py`, so the numbers are exact as of the last regeneration. If you change a data table in the code, regenerate this file in the same PR (`cd tests && npm run design`). Hand-written sections are marked ✍️.\n")
 w("**Global wave pacing:** wave group counts × `COUNT_MUL` = **%s**, spawn gaps × `GAP_MUL` = **%s**, group delays × `DELAY_MUL` = **%s** (groups of 1, such as bosses and elites, are not multiplied).\n"%(D['COUNT_MUL'],D['GAP_MUL'],D['DELAY_MUL']))
 
 w("## ✍️ Formulas\n")

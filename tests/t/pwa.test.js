@@ -5,13 +5,13 @@
 const {chromium}=require('playwright');
 const http=require('http'), fs=require('fs'), path=require('path');
 const fails=[]; const ok=(c,m,d)=>{if(!c)fails.push(m+(d!==undefined?' '+JSON.stringify(d):''));};
-const root=path.dirname(process.env.LL_RAW);
+const root=path.join(__dirname,'..','..');   // the manifest, the worker and the icons; the page is the built game (LL_RAW)
 let ver='20.0.0', down=false, delay=0;
 const srv=http.createServer((req,res)=>{
   if(down){req.socket.destroy(); return;}
   let u=decodeURIComponent(req.url.split('?')[0]), preview=false; const m=u.match(/^\/pr-(\d+)\/(.*)$/); if(m){preview=true; u='/'+m[2];}
   if(u==='/'||u==='/index.html'){
-    let s=fs.readFileSync(path.join(root,'index.html'),'utf8').replace(/const GAME_VERSION='[^']*'/,"const GAME_VERSION='"+ver+"'");
+    let s=fs.readFileSync(process.env.LL_RAW,'utf8').replace(/const GAME_VERSION='[^']*'/,"const GAME_VERSION='"+ver+"'");
     if(preview)s=s.replace('<head>',"<head>\n<script>window.LL_STORE_NS='pr7:';</script>");
     const send=()=>{res.writeHead(200,{'content-type':'text/html; charset=utf-8','etag':'"'+ver+'"','cache-control':'no-cache'}); res.end(s);};
     if(delay)setTimeout(send,delay); else send(); return;}

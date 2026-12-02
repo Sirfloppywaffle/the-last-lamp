@@ -6,7 +6,7 @@
 
 ## 0. The short version
 
-- **The game:** *The Last Lamp*, a Lovecraftian tower-defense roguelike in a single HTML file (`index.html`). No build step, no frameworks, no external scripts. Beside it, with Criss's leave (10 Nov 2026), stand only what a browser needs to install it and play it offline: `manifest.webmanifest`, `sw.js` and `icons/`. Played mostly on a **Samsung Galaxy Z Fold 7 in Chrome**, folded and unfolded, by touch.
+- **The game:** *The Last Lamp*, a Lovecraftian tower-defense roguelike that players get as one self-contained `index.html`. Its source is in **`src/`**: edit it there. `node tools/build.js` joins it into `dist/index.html` (not in git), and the tests, the previews and the live site each build it fresh. No frameworks, no external scripts. Beside the page, with Criss's leave (10 Nov 2026), stand only what a browser needs to install it and play it offline: `manifest.webmanifest`, `sw.js` and `icons/`. Played mostly on a **Samsung Galaxy Z Fold 7 in Chrome**, folded and unfolded, by touch.
 - **The team:** Criss (owner, creative director, playtester, final say), Claude (Anthropic) and Gemini (Google, working here as Jules). Two AIs, one human.
 - **The loop:** an issue describes the work → one AI opens a pull request → **the other AI reviews it critically** → Criss reads the exchange, plays the PR's **preview link** on his phone, and merges. **A merge is the green light.** Nothing reaches `main` without it.
 - **Your review job is to find problems, not to approve.** Read section 2. It is the most important part of this file.
@@ -133,7 +133,7 @@ Full tables and formulas: **`docs/DESIGN.md`**.
 
 ## 5. Code map
 
-The map of `index.html` (about 21,600 lines: each section in order, its key functions and tables, and the **storage keys** `ll-save-v2`, `ll-meta`, `ll-codex`, `ll-town` and the rest) is in **`docs/CODEMAP.md`**. Don't read it whole: search it for the section, function or key you're touching, read that part, then the code itself, which wins where they differ. A PR that adds or moves a section, a key function or table, or a storage key updates its row there.
+The map of the game's source, `src/` (about 22,600 lines: each section in order, its key functions and tables, and the **storage keys** `ll-save-v2`, `ll-meta`, `ll-codex`, `ll-town` and the rest) is in **`docs/CODEMAP.md`**. Don't read it whole: search it for the section, function or key you're touching, read that part, then the code itself, which wins where they differ. A PR that adds or moves a section, a key function or table, or a storage key updates its row there.
 
 ---
 
@@ -185,7 +185,7 @@ Every item here is a bug or near-miss we've already had.
 
 ## 7. Testing
 
-The tests live in `tests/`: Node, Playwright and headless Chromium. They load `index.html` with a test hook (`window.__t`) that exposes internals.
+The tests live in `tests/`: Node, Playwright and headless Chromium. They build the game (`tools/build.js`) and load it with a test hook (`window.__t`) that exposes internals.
 
 ```bash
 cd tests
@@ -212,9 +212,9 @@ In Claude's cloud container, skip both install lines: Playwright and Chromium ar
 
 ## 8. Code style
 
-- Match what's there: compact modern JS, no dependencies, no build step, no modules. Short names in hot code are fine; data tables are spelled out.
+- Match what's there: compact modern JS, no dependencies, no modules. The build only joins the files in `src/`, in order: one page, one shared scope, nothing shrunk or changed. Short names in hot code are fine; data tables are spelled out.
 - Comments explain **why**, in plain sentences, above the code they explain. Don't narrate the obvious.
-- Keep everything in `index.html` unless Criss agrees to split it. He has agreed to three things beside it, for installing and offline play: `manifest.webmanifest`, `sw.js` (the service worker: the page from the network first and the kept copy only when it does not answer, so an installed game always updates; `CACHE` changes only if what is kept changes) and `icons/`. The game's side is `INSTALL` and `installRow()` (before `openSettings()`), and `#updBtn` on the title. None of it runs from a file on disk or in a pull request's preview (`LL_STORE_NS`), and `sw.js` lets every `/pr-N/` request through untouched. The `site` workflow copies the three to the real game only. `pwa.test.js`.
+- **The game is written in `src/` and shipped as one file** (Criss, 2 Dec 2026). `src/game.html` is the page; a line that is only `@include <file>` is swapped for that file. Never put an `index.html` back in the main folder: no player would get it, and `npm run check` fails. The shipped page stays self-contained. Criss has agreed to three things beside it, for installing and offline play: `manifest.webmanifest`, `sw.js` (the service worker: the page from the network first and the kept copy only when it does not answer, so an installed game always updates; `CACHE` changes only if what is kept changes) and `icons/`. The game's side is `INSTALL` and `installRow()` (before `openSettings()`), and `#updBtn` on the title. None of it runs from a file on disk or in a pull request's preview (`LL_STORE_NS`), and `sw.js` lets every `/pr-N/` request through untouched. The `site` workflow copies the three to the real game only. `pwa.test.js`.
 - New strings follow the voice in rule 21. New colours come from the CSS tokens or `PAL`.
 
 ---
@@ -231,7 +231,7 @@ In Claude's cloud container, skip both install lines: Playwright and Chromium ar
 
 ## 10. More context
 
-- `docs/CODEMAP.md`: the map of `index.html`, section by section, and the storage keys (§5). Search it; don't read it whole.
+- `docs/CODEMAP.md`: the map of the game's source in `src/`, section by section, and the storage keys (§5). Search it; don't read it whole.
 - `docs/DESIGN.md`: every data table (creatures, wards and their upgrade trees, horrors, rites, relics, kits, omens, rooms, pacts, events, depths, Ember Hall, floors and waves) plus the formulas.
 - `docs/HISTORY.md`: version history, what each AI contributed, and Criss's feedback over time.
 - `docs/STYLE.md`: the pixel art style guide (palettes, light, outlines, sizes, motion) and its check, `tools/pixel/style.py`; the stair's palettes are `art/palette.json`.

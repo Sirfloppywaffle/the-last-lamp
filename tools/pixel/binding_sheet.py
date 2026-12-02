@@ -5,7 +5,7 @@ would descend but a creature was found in it so you'd need to capture it to clea
 
 Fetches PixelLab's pieces (by job; no token needed) into <dir>/pl and writes <dir>/binding.png (PIX_SRC.descents.binding, a palette
 PNG) and binding.json (the rects for DSC_PX.binding). The well is seen from above, looking down past the lantern; the game wraps its
-wall round the shaft in perspective (bindWell() in index.html), so the sheet holds the wall flat, as it would be unrolled:
+wall round the shaft in perspective (bindWell() in src/game.html), so the sheet holds the wall flat, as it would be unrolled:
   wall     the well's stone courses: create_tiles_pro, sixteen squares whose courses line up; the eight plainest, graded together
   rune     a course of carved rune stones that circles the well (create_image_pro, 64 at 16x16; twelve picked), and each rune's
            carving alone (glow), which lights violet as the sigils are drawn

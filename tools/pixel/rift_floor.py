@@ -1,9 +1,9 @@
 """The rifts alive (pixel stair step 11; Criss, 30 Nov 2026: direction A, the wound, "make sure ... they fit underneath the entrance and
 not above it", and each rift sized to fit the path):
 
-  python tools/pixel/rift_floor.py <dir> [index.html]
+  python tools/pixel/rift_floor.py <dir> [src/game.html]
 
-For each floor, its own rift from its atlas in index.html (PIX_FLOOR[deco].at.rift) is split into its rim and its hole (the dark joined to
+For each floor, its own rift from its atlas in src/game.html (PIX_FLOOR[deco].at.rift) is split into its rim and its hole (the dark joined to
 its middle). In the hole the dark churns, arms of the floor's own colour turning down into it, darker toward the rim so it sinks under
 it; the rim is laid back over it; a few motes of the floor's colour rise out. Eight frames of 96 px in the floor's own colours (each picked
 from its set in art/palette.json, frozen in FROZEN), under them the eight frames of the burst when something climbs out (a PixelLab effect, recoloured
@@ -33,7 +33,7 @@ def ramp(t, cols):
     return np.array([hx(c) for c in cols])[idx]
 
 # the palette each rift was made with (art/palette.json as it stood when they were, #212): a set learned again later (the Ossuary's,
-# 1 Dec 2026, for its PixelLab pieces) does not move a rift, so the sheets in index.html come out the same
+# 1 Dec 2026, for its PixelLab pieces) does not move a rift, so the sheets in src/game.html come out the same
 FROZEN = {
     'floor:cistern': ["#050608", "#160527", "#0a1517", "#0e2728", "#1f2522", "#252b30", "#2a3626", "#2f3733", "#343b42", "#3a4449", "#424a50", "#51493a", "#49514f", "#2a555d", "#475537", "#4f575c", "#55614d", "#586268", "#5c655f", "#727165", "#787e80", "#75855b", "#9d9a88", "#a2abaf"],
     'floor:ossuary': ["#060506", "#160527", "#110e0a", "#181410", "#1d1813", "#1e1b15", "#211c17", "#282119", "#2e2820", "#362f25", "#40382b", "#4d4233", "#683d2a", "#4a4843", "#53493a", "#55524d", "#774630", "#635844", "#605c56", "#6d614f", "#7c6f5a", "#a79678", "#ccbb9b", "#ece0c3"],
@@ -131,7 +131,7 @@ def emerge(o, cols):
     return np.concatenate(out, 1)
 
 if __name__ == '__main__':
-    o = sys.argv[1]; html = sys.argv[2] if len(sys.argv) > 2 else os.path.join(os.path.dirname(__file__), '..', '..', 'index.html')
+    o = sys.argv[1]; html = sys.argv[2] if len(sys.argv) > 2 else os.path.join(os.path.dirname(__file__), '..', '..', 'src', 'game.html')
     os.makedirs(o, exist_ok=True); size = {}
     for d, rift in rifts(html).items():
         rift, mv = centred(rift); print(' ', d, 'moved', mv)
