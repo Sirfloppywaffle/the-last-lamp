@@ -10,10 +10,20 @@ const lineOf=(i,s=html)=>s.slice(0,i).split('\n').length, whereOf=(i,s=html)=>at
 // 0. the game is written in src/: an index.html here is an old copy, or an edit made in the old place, which no player would get
 if(fs.existsSync(path.join(__dirname,'..','index.html')))problems.push('there is an index.html in the main folder: the game is in src/ now (AGENTS.md section 5). Move the edit there and delete this file');
 
-// 1. every inline <script> parses
+// 1. every script file parses by itself, so a missing bracket is reported in its own file and not at the end of the page; then every
+// inline <script> as a whole (two files that declare the same name). start.js opens the game's one shared function and loop.js closes it
+let badFile=false;
+for(const f of page.files.filter(f=>f.endsWith('.js'))){
+  let t=fs.readFileSync(path.join(__dirname,'..','src',f),'utf8');
+  if(f==='js/core/start.js')t=t.replace('(()=>{','     ');
+  if(f==='js/core/loop.js')t=t.replace(/\}\)\(\);\s*$/,'');
+  try{new vm.Script('(function(){"use strict";'+t+'\n})',{filename:'src/'+f});}
+  catch(e){badFile=true; const n=/:(\d+)\b/.exec((e.stack||'').split('\n')[0]), last=t.trimEnd().split('\n').length;
+    problems.push(`syntax error in src/${f}, line ${n?Math.min(+n[1],last):'?'}: ${e.message}. A file must hold whole functions and tables: if this is the end of the file, a bracket above is not closed`);}
+}
 const scripts=[...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)];
 if(!scripts.length)problems.push('no inline <script> found');
-for(const m of scripts){const first=lineOf(m.index+m[0].indexOf(m[1])); try{new vm.Script(m[1],{filename:'page',lineOffset:first-1});}catch(e){const n=/^page:(\d+)/.exec(e.stack||''); problems.push(`syntax error at ${at(n?+n[1]:first)}: ${e.message}`);}}
+for(const m of scripts){const first=lineOf(m.index+m[0].indexOf(m[1])); if(!badFile)try{new vm.Script(m[1],{filename:'page',lineOffset:first-1});}catch(e){const n=/^page:(\d+)/.exec(e.stack||''); problems.push(`syntax error at ${at(n?+n[1]:first)}: ${e.message}`);}}
 let js=html.replace(/[^\n]/g,' ');                          // the page with everything but the scripts blanked out, so line numbers hold
 for(const m of scripts){const i=m.index+m[0].indexOf(m[1]); js=js.slice(0,i)+m[1]+js.slice(i+m[1].length);}
 js=js

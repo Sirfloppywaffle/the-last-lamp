@@ -1,0 +1,88 @@
+/* Saltmouth (Expansion 3): the town's own full-screen layer, above the title and under every modal, so the Roster opens over it */
+#townOverlay{position:fixed;inset:0;z-index:45;background:#04070b;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+#townCv{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated}
+.town-hud{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:12px;pointer-events:none;
+  padding:calc(8px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 0 calc(12px + env(safe-area-inset-left))}
+.town-hud .btn{pointer-events:auto;min-height:44px;min-width:64px;background:rgba(14,17,19,.85)}
+.town-name{font-family:var(--f-display);font-size:1.45rem;line-height:1;color:var(--bone);opacity:.75;text-shadow:0 1px 0 #000}
+.town-res{margin-left:auto;display:flex;align-items:center;gap:10px;font-family:var(--f-num);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ash);white-space:nowrap;text-shadow:0 1px 0 #000}
+.town-stat b{display:inline-block;min-width:3.5ch;text-align:right;color:var(--bone);font-weight:500;font-variant-numeric:tabular-nums}
+/* art pass A3b: the counts sit in a pixel frame from PixelLab (TOWN_HUD_FRAME, a nine-slice six art pixels a corner), each
+   beside its material's icon (TOWN_RES_ICON); --tpx is one art pixel in CSS px. townHudArt() paints them once */
+.town-res{--tpx:1px;border:calc(var(--tpx)*6) solid transparent;border-image:var(--res-frame) 6 / calc(var(--tpx)*6) repeat;image-rendering:pixelated;
+  background:rgba(8,10,13,.86);background-clip:padding-box;padding:calc(var(--tpx)*2) calc(var(--tpx)*5)}
+.town-stat{display:inline-flex;align-items:center;gap:4px}
+.town-ico{flex:0 0 auto;width:calc(var(--tpx)*16);height:calc(var(--tpx)*16);background:center/100% 100% no-repeat;image-rendering:pixelated}
+/* narrow portrait: the four counts sit two by two at the right of the bar, no taller than the Title button */
+@media (max-width:520px){.town-hud{gap:8px}.town-name{font-size:1.2rem}.town-res{--tpx:.75px;line-height:1;display:grid;grid-template-columns:auto auto;column-gap:10px;row-gap:3px;font-size:.8rem;letter-spacing:.04em;padding:calc(var(--tpx)*1) calc(var(--tpx)*4)}.town-stat{gap:3px;justify-content:flex-end}.town-word{display:none}}
+.town-actwrap{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;pointer-events:none;
+  padding:0 calc(16px + env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
+.town-act{pointer-events:auto;min-height:48px;padding:12px 22px;font-size:1.1rem}
+.town-cardwrap{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;pointer-events:none;
+  padding:calc(16px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
+.town-card{pointer-events:auto;width:100%;max-width:420px;max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:7px;text-align:left;cursor:pointer;
+  padding:16px 18px;border-radius:10px;border:1px solid var(--seam);background:rgba(14,17,19,.95);color:var(--ash);font:inherit;font-size:.92rem;line-height:1.35}
+.town-card b{font-family:var(--f-display);font-weight:500;font-size:1.5rem;line-height:1.05;color:var(--bone)}
+.town-card i{font-style:normal;font-family:var(--f-num);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--tallow);margin-top:4px}
+.town-ctag{font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:var(--tallow)}
+#title .btn.town-walk{font-size:1.12rem;padding:12px 18px}
+/* build mode (step 4): the HUD's button, and the tray that takes the bottom of the screen. Fixed sizes, so nothing shifts */
+.town-hud .btn.town-build{min-width:72px;padding-left:10px;padding-right:10px;flex:0 0 auto}
+/* the narrowest phones: Title, Build and the counts take the bar, and the town's name gives way (it never pushes the counts off) */
+.town-name{flex:0 1 auto;min-width:0;overflow:hidden;white-space:nowrap}
+@media (max-width:399px){.town-name{display:none}}
+.town-hud .btn.town-build.on{border-color:var(--tallow);color:var(--tallow)}
+.town-tray{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:stretch;gap:6px;pointer-events:none;
+  padding:0 calc(10px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left))}
+.town-tmsg{align-self:center;max-width:100%;height:1.75em;line-height:1.75em;padding:0 10px;border-radius:6px;background:rgba(14,17,19,.88);
+  font-size:.8rem;color:var(--ash);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 0 #000}
+.town-trow{pointer-events:auto;display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;touch-action:pan-x;scrollbar-width:none;overscroll-behavior:contain;padding:1px}
+.town-trow::-webkit-scrollbar{display:none}
+/* centred when they fit, scrolled from the first when they don't */
+.town-trow>:first-child,.town-trow>[hidden]:first-child+*{margin-left:auto}.town-trow>:last-child{margin-right:auto}
+.town-chip{flex:0 0 auto;width:64px;height:62px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;padding:3px 2px 4px;
+  border-radius:8px;border:1px solid var(--seam);background:rgba(14,17,19,.92);color:var(--bone);font:inherit;cursor:pointer;touch-action:pan-x}
+.town-chip img{display:block;image-rendering:pixelated;image-rendering:crisp-edges;pointer-events:none}
+.town-chip span{font-family:var(--f-num);font-size:.6rem;letter-spacing:.04em;text-transform:uppercase;color:var(--ash);white-space:nowrap;line-height:1}
+.town-chip.on{border-color:var(--tallow);box-shadow:inset 0 0 0 1px var(--tallow)}
+.town-chip.on span{color:var(--tallow)}
+.town-chip.poor img{opacity:.45}
+/* the build tools (Expansion 4, step 1): Pieces or Storage, Grid or Free, Undo; while a piece is lifted, Place, Cancel and Store
+   take the same bar. Both bars are one fixed size, so swapping them moves nothing. Narrow screens stack them over the chips;
+   wide ones put them beside the chips, saving the screen's height */
+.town-tbot{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.town-tools{pointer-events:auto;align-self:center;display:flex;gap:6px;align-items:center;height:44px}
+.town-seg{display:flex;height:44px}
+/* the lift bar holds six buttons (Place, turn, Dye, Cancel, Store, Salvage): tighter than the rest so it fits 318 px and a 360 px phone */
+.town-tb{min-width:48px;height:44px;padding:0 9px;border:1px solid var(--seam);background:rgba(14,17,19,.92);color:var(--ash);font-family:var(--f-num);font-size:.68rem;
+  letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;border-radius:8px;cursor:pointer}
+.town-seg .town-tb{border-radius:0}.town-seg .town-tb:first-child{border-radius:8px 0 0 8px}.town-seg .town-tb:last-child{border-radius:0 8px 8px 0;border-left:0}
+.town-tb[aria-pressed="true"]{color:var(--tallow);border-color:var(--tallow)}
+.town-seg .town-tb[aria-pressed="true"]+.town-tb{border-left:0}
+.town-tb b{font-weight:500;color:var(--bone)}
+.town-tb:disabled{opacity:.4;cursor:default}
+.town-tb-go{color:var(--bone);border-color:var(--tallow)}
+/* six buttons (Place, turn, Dye, Cancel, Store, Salvage) have to fit 318 px and a 360 px phone */
+/* six buttons since the Paint tab (Expansion 4, step 7): tighter on a narrow phone so the bar fits 360 px */
+@media (max-width:480px){#townTools .town-tb{padding:0 6px;min-width:44px}}
+#townLiftBar{gap:3px}#townLiftBar .town-tb{min-width:46px;padding:0 4px;font-size:.6rem;letter-spacing:.02em}
+/* ⟳ (Expansion 4, step 2) is held to turn back: no text selection or callout under the thumb */
+#townLiftBar #townTurn{min-width:44px;font-size:1.15rem;letter-spacing:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+.town-trow{min-height:64px}
+.town-trow.held{opacity:.4;pointer-events:none}
+.town-chip.town-stored b{position:absolute;top:2px;right:4px;font-family:var(--f-num);font-size:.6rem;font-weight:500;color:var(--bone)}
+.town-chip.town-stored{position:relative}
+.town-chip.town-salv{justify-content:center}
+/* the Lodge's sets (Expansion 4, step 4): the chip that names the set on show, and the padlock on a set not yet bought */
+.town-chip.town-setchip{position:relative;border-color:var(--brine)}
+.town-chip.town-setchip b{position:absolute;top:2px;right:4px;font-family:var(--f-num);font-size:.55rem;font-weight:500;color:var(--ash)}
+.town-chip.locked img{opacity:.35}
+/* Criss's playtest of Expansion 5, steps 1 to 3: a piece you can't set down yet (a trophy not earned, a set or pack not bought) is
+   greyed out, not only dimmed, so it reads as shut before the line over the tray is read */
+.town-chip.locked img:not(.town-lock){opacity:.4;filter:grayscale(1) brightness(.8)}
+.town-chip.locked span{opacity:.55}
+.town-chip.locked{border-style:dashed}
+.town-chip.locked{position:relative}
+.town-chip img.town-lock{position:absolute;top:4px;right:4px;opacity:.9}
+.town-chip.town-salv span{font-size:.62rem}
+@media (min-width:640px){.town-tbot{flex-direction:row;align-items:center}.town-tools{flex:0 0 auto;width:372px;justify-content:center}.town-trow{flex:1 1 auto;min-width:0}}

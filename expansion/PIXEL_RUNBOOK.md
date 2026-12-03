@@ -1,6 +1,6 @@
 # Pixel stair runbook: the descent in pixel art
 
-**Who this is for:** whichever AI picks up the next step, with no memory of earlier sessions. Read this file and `AGENTS.md` (§0 to §3, §6, and the code-map rows `the pixel board`, `art`, `the Roster`). That is enough to start; do not read the whole of `src/game.html`.
+**Who this is for:** whichever AI picks up the next step, with no memory of earlier sessions. Read this file and `AGENTS.md` (§0 to §3, §6, and the code-map rows `the pixel board`, `art`, `the Roster`). That is enough to start; do not read the whole of `src/`.
 
 **For Criss:** to hand off a step, start a **new session** and paste that step's **Prompt** (§5) with the repo link. One step, one PR. After you merge, **delete the PR's branch**.
 

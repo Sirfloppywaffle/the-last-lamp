@@ -1,0 +1,1 @@
+- **The styles, the page and most of the code are in files of their own** (Criss, 2 Dec 2026: the split's third step; built by Claude; tests, tools and docs only, no change to play). `src/game.html` is now the list of them in order, with Saltmouth still in it, and `docs/CODEMAP.md` says which file holds what; the build joins them into the same page byte for byte.
