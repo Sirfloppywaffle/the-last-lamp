@@ -410,7 +410,7 @@ const TIPS={
   gnasher:{foe:e=>e.type==='gnasher',title:'A Gnasher',text:'Slow and hard to kill. It drains two oil if it reaches the lamp, and it never leaves the main way.'},
   watcher:{foe:e=>e.type==='watcher',title:'A Watcher',text:'It flies, so a Weir cannot stop it. Bound, it unveils what the dark hides.'},
   wretch:{foe:e=>e.type==='wretch',title:'An Ichor Wretch',text:'When it dies it bursts into two Skitterlings. Kill it where your wards can reach the young.'},
-  pallbearer:{foe:e=>e.type==='pallbearer',title:'A Pallbearer',text:'Your Harpoons and Whaling Guns aim at it, not at what walks inside its pale ring. Chimes, Censers, Coils and Traps do not mind it. Or pour fire into it.'},
+  pallbearer:{foe:e=>e.type==='pallbearer',title:'A Pallbearer',text:'Your Harpoons and Whaling Guns aim at it, not at what walks inside its pale ring. Your other wards and your horrors strike as they always do. Or pour everything into it.'},
   shrieker:{foe:e=>e.type==='shrieker',title:'A Shrieker',text:'Everything near it moves faster. Kill it first.'},
   /* the first time a bound Shrieker has a Choirmaster or a Herald in its range (#128) */
   shriekbig:{when:()=>!!(F&&F.phase==='wave'&&F.towers.some(t=>t.type==='shrieker'&&!t.dark&&F.foes.some(e=>!e.dead&&(e.def.elite||e.def.herald)&&dst(e.x,e.y,t.x,t.y)<=HORRORS.shrieker.range))),

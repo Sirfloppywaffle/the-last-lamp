@@ -933,12 +933,14 @@ Maps (one is drawn as the floor begins, from a bag per floor; a saved floor keep
 - **The Transept**: road 24, 22/30 · fork
 - **The Side Chapel**: road 27, 24/30 · fork · lamp at [4, 8]
 
+- Wave 1 also brings, on every draw: 1× Pallbearer
 - Wave 1 · *Twin tides*: 9× Crawler + 9× Crawler
   - or *Tide and shadow*: 10× Crawler + 4× Shade + 6× Skitterling
 - Wave 2 · *Veil and vigil*: 12× Skitterling + 6× Shade + 3× Watcher
   - or *Watchers’ vigil*: 6× Watcher + 8× Crawler
 - Wave 3 · *Drowned teeth*: 4× Gnasher + 4× Ichor Wretch + 2× Shrieker
   - or *Drowned shriek*: 3× Shrieker + 10× Crawler + 3× Gnasher
+- Wave 4 also brings, on every draw: 1× Pallbearer + 1× Pallbearer
 - Wave 4 · *Black water*: 8× Shade + 14× Crawler + 3× Gnasher
   - or *Veils*: 12× Shade + 4× Ichor Wretch + 6× Crawler
 - Wave 5 · *The Choirmaster*: 1× Drowned Choirmaster + 10× Crawler + 10× Skitterling + 2× Shrieker **(fixed)**

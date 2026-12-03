@@ -72,13 +72,13 @@ function render(){
   for(const e of seen)drawGroundShadow(g,e.x,e.y,e.def.r*foeScale(e),F.lx,F.ly,e.def.fly);
   /* the Many-Mouthed's own, when seen: the reach of a Choir-Husk's veil, and of a Gibberer's chatter */
   if(pxb){const rm=reduceMotion;
-    /* the Pallbearer's guard: a pale ring, as wide as what it covers */
-    for(const b of F.bearers||[])if(seen.has(b)){g.fillStyle='rgba(232,222,190,'+(.62+.12*Math.sin(tm*2+b.wob))+')'; const a=rm?0:-tm*.2; pixArc(g,b.x,b.y+.05,GUARD_R,GUARD_R*.62,a,a+TAU,5,4,1);}
+    /* the Pallbearer's guard: a pale ring, drawn round and to scale, as a ward's range is: what stands inside it is guarded */
+    for(const b of F.bearers||[])if(seen.has(b)){g.fillStyle='rgba(232,222,190,'+(.62+.12*Math.sin(tm*2+b.wob))+')'; const a=rm?0:-tm*.2; pixArc(g,b.x,b.y,GUARD_R,GUARD_R,a,a+TAU,5,4,1);}
     for(const h of F.husks)if(seen.has(h)){g.fillStyle='rgba(150,160,140,'+(.22+.08*Math.sin(tm*2+h.wob))+')'; const a=rm?0:tm*.25; pixArc(g,h.x,h.y+.05,HUSK_R,HUSK_R*.62,a,a+TAU,3,4,1);}
     for(const gb of F.gibs)if(seen.has(gb)){g.fillStyle='rgba(214,150,136,'+(.32+.1*Math.sin(tm*9+gb.wob))+')'; const a=rm?0:tm*.3; pixArc(g,gb.x,gb.y+.04,GIB_R,GIB_R*.62,a,a+TAU,3,4,1);}}
   else{
-  for(const b of F.bearers||[])if(seen.has(b)){g.strokeStyle='rgba(214,206,180,'+(.3+.08*Math.sin(tm*2+b.wob))+')'; g.lineWidth=.035; g.setLineDash([.09,.13]);
-    g.beginPath(); g.ellipse(b.x,b.y+.05,GUARD_R,GUARD_R*.62,0,-tm*.2,-tm*.2+TAU); g.stroke(); g.setLineDash([]);}
+  for(const b of F.bearers||[])if(seen.has(b)){const a=reduceMotion?0:-tm*.2; g.strokeStyle='rgba(232,222,190,'+(.55+.1*Math.sin(tm*2+b.wob))+')'; g.lineWidth=.035; g.setLineDash([.09,.13]);
+    g.beginPath(); g.ellipse(b.x,b.y,GUARD_R,GUARD_R,0,a,a+TAU); g.stroke(); g.setLineDash([]);}
   for(const h of F.husks)if(seen.has(h)){g.strokeStyle='rgba(150,160,140,'+(.22+.08*Math.sin(tm*2+h.wob))+')'; g.lineWidth=.035; g.setLineDash([.09,.13]);
     g.beginPath(); g.ellipse(h.x,h.y+.05,HUSK_R,HUSK_R*.62,0,tm*.25,tm*.25+TAU); g.stroke(); g.setLineDash([]);}
   for(const gb of F.gibs)if(seen.has(gb)){g.strokeStyle='rgba(214,150,136,'+(.32+.1*Math.sin(tm*9+gb.wob))+')'; g.lineWidth=.03; g.setLineDash([.09,.13]);
