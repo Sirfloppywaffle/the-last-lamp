@@ -8,7 +8,7 @@
 // tools/gamesrc.py reads src/ the same way for the Python tools.
 const fs=require('fs'), path=require('path');
 const ROOT=path.join(__dirname,'..'), SRC=path.join(ROOT,'src'), DIST=path.join(ROOT,'dist','index.html');
-const INCLUDE=/^@include (\S+)$/, PNG=/@png\(([^()\s]+\.png)\)/g, PNG_START=Buffer.from([137,80,78,71,13,10,26,10]);
+const INCLUDE=/^@include (\S+)$/, PNG=/@png\(([^()\s]+\.png)\)/g, PNG_START=Buffer.from([137,80,78,71,13,10,26,10]), PNG_END=Buffer.from([0,0,0,0,73,69,78,68,174,66,96,130]);
 
 // every file in src/, as its path from there, spelled exactly as on the disk (Windows would take any upper or lower case)
 function list(src,dir=''){
@@ -29,6 +29,7 @@ function read(src,file){
 function picture(src,file){
   const buf=fs.readFileSync(path.join(src,file));
   if(!buf.subarray(0,8).equals(PNG_START))throw new Error('src/'+file+' is not a PNG');
+  if(!buf.subarray(-12).equals(PNG_END))throw new Error('src/'+file+' is cut short, or has something after its end: save it again');
   return 'data:image/png;base64,'+buf.toString('base64');
 }
 // the page's text, and where each of its lines came from: lines[i] is {file, line} for the page's line i+1
@@ -47,7 +48,8 @@ function assemble(src=SRC){
       const here='src/'+file+':'+(i+1), m=INCLUDE.exec(l);
       if(m){add(m[1],here+': '); return;}
       if(l.includes('@include'))throw new Error(here+': an include must be the whole line, "@include <file>", with one space and nothing else');
-      if(l.replace(PNG,'').includes('@png'))throw new Error(here+': a picture is written @png(art/<file>.png), with no spaces');
+      if(/@png/i.test(l.replace(PNG,'')))throw new Error(here+': a picture is written @png(art/<file>.png), with no spaces');
+      if(l.includes('data:image/')&&file!=='css/ui-art.css')throw new Error(here+': a picture is a PNG file in src/art/, written @png(art/<file>.png), not pasted in as a data URI');
       out.push(l.replace(PNG,(_,f)=>{find(f,here+': '); used.add(f); return picture(src,f);}));
       lines.push({file:'src/'+file,line:i+1});
     });

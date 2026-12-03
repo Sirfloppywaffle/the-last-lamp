@@ -1,6 +1,6 @@
 # tools/pixel
 
-Tools for the pixel stair (`expansion/PIXEL_RUNBOOK.md`), kept so each step doesn't rebuild them. The Python needs numpy and Pillow. `shots.js` needs Playwright, as the tests do; run it from the repo. Work in a scratch folder: only the finished PNGs go into the game, as `src/art/<group>/<key>.png`, named in `PIX_SRC` as `@png(art/<group>/<key>.png)`.
+Tools for the pixel stair (`expansion/PIXEL_RUNBOOK.md`), kept so each step doesn't rebuild them. The Python needs numpy and Pillow. `shots.js` needs Playwright, as the tests do; run it from the repo. Work in a scratch folder: only the finished PNGs go into the game, as `src/art/<group>/<key>.png`, named in `PIX_SRC` as `@png(art/<group>/<key>.png)`. In the file name write a key's `:` as `-` (`galv:rod` is `galv-rod.png`): Windows cannot keep a colon.
 
 - `px.py`: the drawing kit. Masks (ellipse, capsule), dome shading from a mask's own distance field, banded onto a colour ramp, a selective outline, single pixels for details.
 - `bones.py`: bone stamps on top of `px.py`: skulls from the front, 7 to 13 px wide; long bones at any angle; crossed bones. Each piece gets its own outline, so they pack tight into patterns.

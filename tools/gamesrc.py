@@ -10,10 +10,12 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, 'src')
 
 
-def text(file='game.html'):
+def text(file='game.html', inside=()):
+    if file in inside:
+        raise ValueError('src/%s includes itself' % file)
     with open(os.path.join(SRC, *file.split('/')), encoding='utf8') as f:
         s = f.read()
-    return re.sub(r'(?m)^@include (\S+)\n', lambda m: text(m.group(1)), s)
+    return re.sub(r'(?m)^@include (\S+)\n', lambda m: text(m.group(1), inside + (file,)), s)
 
 
 def png_path(ref):

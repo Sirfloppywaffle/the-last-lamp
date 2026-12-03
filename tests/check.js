@@ -75,8 +75,9 @@ if(kb>600)warnings.push(`the built page is ${kb} KB: consider whether something 
 {const py=process.platform==='win32'?'python':'python3';
   const r=require('child_process').spawnSync(py,[path.join(__dirname,'..','tools','pixel','style.py'),'audit'],{encoding:'utf8'});
   const out=(r.stdout||'')+(r.stderr||'');
-  if(r.error||/Python was not found|No module named/.test(out))warnings.push(py+' with numpy and Pillow not found: the stair art was not checked against its palette');
-  else if(r.status!==0)problems.push('stair art breaks the style (docs/STYLE.md): '+out.trim().split(/\r?\n/).filter(l=>/^FAIL/.test(l)).join(' | '));}
+  if(r.error||/Python was not found|No module named '(numpy|PIL)/.test(out))warnings.push(py+' with numpy and Pillow not found: the stair art was not checked against its palette');
+  else if(r.status!==0){const ls=out.trim().split(/\r?\n/), why=ls.filter(l=>/^FAIL/.test(l));
+    problems.push(why.length?'stair art breaks the style (docs/STYLE.md): '+why.join(' | '):'the stair art check did not finish: '+ls[ls.length-1]);}}
 
 for(const w of warnings)console.log('warn  '+w);
 if(problems.length){for(const p of problems)console.log('FAIL  '+p); process.exit(1);}
