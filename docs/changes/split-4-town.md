@@ -1,0 +1,1 @@
+- **Saltmouth is in files of its own, and the split is done** (Criss, 2 Dec 2026: the split's last step; built by Claude; tests, tools and docs only, no change to play). The town is 57 files in `src/js/town/`, its drawings apart from its code, and `src/game.html` is a list of about 150 lines; the page built from all of it is still byte for byte what it was before the split.

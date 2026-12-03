@@ -13,10 +13,17 @@ if(fs.existsSync(path.join(__dirname,'..','index.html')))problems.push('there is
 // 1. every script file parses by itself, so a missing bracket is reported in its own file and not at the end of the page; then every
 // inline <script> as a whole (two files that declare the same const or let; 1b looks for functions). start.js opens the game's one shared function and loop.js closes it
 let badFile=false;
+{const js=page.files.filter(f=>f.endsWith('.js')), inner=fs.readFileSync(path.join(__dirname,'..','src','game.html'),'utf8').split('\n');
+  if(js[0]!=='js/core/start.js')problems.push('src/game.html: js/core/start.js must be the first script file, it opens the game\'s one shared function');
+  if(js[js.length-1]!=='js/core/loop.js')problems.push('src/game.html: js/core/loop.js must be the last script file, it closes the game\'s one shared function');
+  const a=inner.indexOf('<script>'), b=inner.indexOf('</script>'); inner.slice(a+1,b).forEach((l,i)=>{if(!/^@include js\//.test(l))problems.push(`src/game.html:${a+i+2}: between <script> and </script> there is only the list of script files. Put code in one of them`);});}
 for(const f of page.files.filter(f=>f.endsWith('.js'))){
   let t=fs.readFileSync(path.join(__dirname,'..','src',f),'utf8');
   if(f==='js/core/start.js')t=t.replace('(()=>{','     ');
-  if(f==='js/core/loop.js'){const i=t.lastIndexOf('})();'); t=t.slice(0,i)+t.slice(i+5);}
+  if(f==='js/core/loop.js'){const i=t.lastIndexOf('})();'), after=t.slice(i+5).replace(/\/\*[\s\S]*?\*\/|\/\/.*/g,'').trim();
+    if(i<0){badFile=true; problems.push('src/js/core/loop.js has lost its last line, })();, which closes the game\'s one shared function'); continue;}
+    if(after){badFile=true; problems.push('src/js/core/loop.js has code after })();, outside the game\'s one shared function: '+after.slice(0,60)); continue;}
+    t=t.slice(0,i);}
   try{new vm.Script('(function(){"use strict";'+t+'\n})',{filename:'src/'+f});}
   catch(e){badFile=true; const n=/:(\d+)\b/.exec((e.stack||'').split('\n')[0]), last=t.trimEnd().split('\n').length;
     problems.push(`syntax error in src/${f}, line ${n?Math.min(+n[1],last):'?'}: ${e.message}. A file must hold whole functions and tables: if this is the end of the file, a bracket above is not closed`);}
@@ -32,8 +39,9 @@ js=js
 
 // 1b. no top-level function is written twice: the page would quietly use the later one. KNOWN: Saltmouth's two townCostText() do the
 // same; it goes once the split is done, since taking one out changes the page
-{const KNOWN=['townCostText'], seen={}, text=html.split('\n'); lines.forEach((l,i)=>{const m=/^(?:async )?function\*? ([\w$]+)/.exec(text[i]); if(!m||KNOWN.includes(m[1]))return;
-    if(seen[m[1]])problems.push(`function ${m[1]} is written twice: ${seen[m[1]]} and ${at(i+1)}`); else seen[m[1]]=at(i+1);});}
+{const KNOWN={townCostText:2}, n={}, seen={}, text=html.split('\n'); lines.forEach((l,i)=>{const m=/^(?:async\s+)?function\s*\*?\s*([\w$]+)/.exec(text[i]); if(!m)return;
+    n[m[1]]=(n[m[1]]||0)+1; if(n[m[1]]<=(KNOWN[m[1]]||1)){seen[m[1]]=at(i+1); return;}
+    problems.push(`function ${m[1]} is written twice: ${seen[m[1]]} and ${at(i+1)}`);});}
 
 // 2. hash(a,b,s) needs all three arguments (with two it returns NaN and things silently vanish)
 for(const m of js.matchAll(/\bhash\(([^()]*(?:\([^()]*\)[^()]*)*)\)/g)){

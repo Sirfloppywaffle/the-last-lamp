@@ -1,6 +1,8 @@
 ## What and why
 <!-- Plain words, readable on a phone. -->
 
+<!-- The game is written in src/: edit it there (docs/CODEMAP.md says which file). `node tools/build.js` builds the page. -->
+
 ## How it was tested
 <!-- Commands run (npm test), sizes checked, what you looked at. -->
 

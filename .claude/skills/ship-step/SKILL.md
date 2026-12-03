@@ -10,7 +10,7 @@ The workflow is `expansion/EXPANSION3_RUNBOOK.md` §4; the rules are its §2 and
 - [ ] **Read** `AGENTS.md`, `CLAUDE.md`, runbook §2–§4 and the step's §5 entry, `expansion/EXPANSION3_TOWN.md` §0.
 - [ ] **Open work first:** `gh api 'repos/Sirfloppywaffle/the-last-lamp/pulls?state=open'` and `.../issues?state=open` (`gh pr list` needs GraphQL, which the cloud session can't reach). The previous step must be merged.
 - [ ] **Branch** from `origin/main`: `git fetch origin main && git checkout -b claude/town-<topic> origin/main`.
-- [ ] **Build** to the spec, inside the Saltmouth section and the seams runbook §2.1 names. Patterns: the `town-patterns` skill.
+- [ ] **Build** to the spec, inside `src/js/town/` and the seams runbook §2.1 names. Patterns: the `town-patterns` skill.
 - [ ] **Teach it** (rule 23, runbook §2.6):
   - [ ] a `TIPS` entry (`where:'town'` for the town, shown by `townShowTip()`);
   - [ ] the `<li><b>Saltmouth.</b>…` line in `#rulesList` grows (a new `<li>` only for a big new system);
