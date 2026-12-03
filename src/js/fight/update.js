@@ -207,6 +207,7 @@ function updateFoes(dt){
     if(e.def.herald)heraldHeld(e,dt);
     if(e.pinT>0){e.pinT-=dt; continue;}
     if(e.stunT>0){e.stunT-=dt; continue;}
+    if(e.def.tear)veinTick(e,dt);
 
     /* Disorienting Flare: it forgets the way, and walks back down the path for a while */
     if(e.disorientT>0){

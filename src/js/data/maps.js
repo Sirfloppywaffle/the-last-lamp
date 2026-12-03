@@ -65,7 +65,8 @@ const DECKS=[
    card comes. Each group is one creature, so its count is never scaled up ([type, count, interval, delay, gate], as in the waves). Gate -1
    is the road that card sends the most Crawlers up, so the first meeting always has something to guard: it is slow, so it sets off first and
    the Crawlers behind catch up with it near the lamp, where the wards stand */
-const FLOOR_OWN={2:{0:[['pallbearer',1,1,0,-1]],3:[['pallbearer',1,1,5,0],['pallbearer',1,1,9,1]]}};
+const FLOOR_OWN={2:{0:[['pallbearer',1,1,0,-1]],3:[['pallbearer',1,1,5,0],['pallbearer',1,1,9,1]]},
+  4:{0:[['veinwalker',1,1,3,1]],3:[['veinwalker',1,1,4,0],['veinwalker',1,1,8,1],['veinwalker',1,1,12,2]]}};
 function mostCrawlers(w){const n={}; let best=0; for(const g of w)if(g[0]==='crawler')n[g[4]||0]=(n[g[4]||0]||0)+g[1]; for(const k in n)if(n[k]>(n[best]||0))best=+k; return best;}
 /* a slot keeps its classic wave when that wave brings a boss or the Choirmaster */
 function fixedWave(w){return w.some(g=>g[0]==='boss'||g[0]==='boss2'||g[0]==='elite');}

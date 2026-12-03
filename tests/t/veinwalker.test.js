@@ -1,0 +1,60 @@
+// The Veinwalker (the Heart's own): the first time it falls below half its life it tears through to another road after a second's warning,
+// as far from the lamp as it was; the road with the least of your own light that reaches that far (the lamp's never counts, ties go to the
+// next road round); it waits while no road reaches, never tears with 4 tiles or less to go, a stun stops the second, what is in the air for
+// it misses and a line on it lets go; and it is in the Heart's first and fourth waves whichever card is drawn.
+const {chromium}=require('playwright');
+const fails=[]; const ok=(c,m,d)=>{if(!c)fails.push(m+(d!==undefined?' '+JSON.stringify(d):''));};
+(async()=>{
+  const b=await chromium.launch(), p=await b.newPage({viewport:{width:412,height:860}});
+  p.on('pageerror',e=>fails.push('page error '+e.message));
+  await p.goto('file://'+process.argv[2]); await p.waitForTimeout(300);
+  const r=await p.evaluate(()=>{
+    const T=__t, out={};
+    const setup=(fl)=>{T.newRun('lamplighter'); T.run.floor=fl===undefined?4:fl; T.beginFloor(null); T.run.ess=9000; T.run.oil=T.run.oilMax=999; T.setP(false); T.F.phase='wave'; T.F.queue=[{t:1e9,type:'crawler',gate:0}]; T.F.foes.length=0; T.F.tears=0;};
+    const len=g=>T.F.paths[g].len, rem=e=>len(e.gate)-e.d;
+    // one on a road with `left` tiles to go, at full life, and then hurt to below half
+    const mk=(g,left,frac)=>{const e=T.spawnFoe('veinwalker',g,len(g)-left); e.max=e.hp=1000; e.def=Object.assign({},e.def,{spd:.0001}); if(frac!==undefined)e.hp=1000*frac; return e;};
+    const run=(n)=>{for(let k=0;k<n;k++)T.update(1/30);};
+    // the light of a placed ward counts; paint it as light of one's own by adding to the lights each step
+    const light=(x,y,rr,o)=>{const F=T.F, L=Object.assign({x,y,r:rr},o||{}), orig=F.L; Object.defineProperty(F,'L',{configurable:true,get(){return this._L||[];},set(v){this._L=v.concat([L]);}}); F.L=orig||[];};
+    setup(); let e=mk(1,10,.6); run(90); out.above=[e.gate,T.F.tears];
+    setup(); e=mk(1,10,.45); run(15); out.warn=[e.gate,e.tearT>0&&e.tearT<=1,T.F.tears]; run(30); out.went=[e.gate!==1,Math.abs(rem(e)-10)<.1,T.F.tears]; e.hp=100; run(120); out.once=T.F.tears;
+    // ties go to the next road round: from road 1 that is road 2
+    setup(); e=mk(1,10,.45); run(60); out.tie=e.gate;
+    // light of your own on road 2 sends it to road 0; the lamp's own light must not
+    setup(); {const P=T.F.paths[2], q=T.posAt(P,P.len-6); light(q[0],q[1],2.2);} e=mk(1,10,.45); run(60); out.lit=e.gate;
+    setup(); {const P=T.F.paths[2], q=T.posAt(P,P.len-6); light(q[0],q[1],9,{lamp:true});} e=mk(1,10,.45); run(60); out.lampLight=e.gate;
+    setup(); {const P=T.F.paths[2], q=T.posAt(P,P.len-6); light(q[0],q[1],9,{temp:true});} e=mk(1,10,.45); run(60); out.tempLight=e.gate;
+    // near the lamp it never tears, at 4 it does not, at 5 it does
+    setup(); e=mk(1,4,.45); run(90); out.near4=T.F.tears; setup(); e=mk(1,5,.45); run(90); out.near5=T.F.tears;
+    // far up the long road no other road reaches: it waits, and goes when one does
+    setup(); e=mk(0,25,.45); run(90); out.wait=[e.gate,T.F.tears]; e.d=len(0)-12; run(90); out.waitThen=[e.gate,T.F.tears];
+    // a stun stops the second from passing
+    setup(); e=mk(1,10,.45); run(5); e.stunT=3; run(60); out.stunned=[T.F.tears,e.gate]; e.stunT=0; run(45); out.after=T.F.tears;
+    // what is in the air misses; the tether lets go
+    setup(); e=mk(1,10,.45); run(10); T.F.shots.push({k:'bolt',x:e.x,y:e.y-9,tg:e,tx:e.x,ty:e.y,spd:1,dmg:50,ang:0}); const h={tethered:e,st:{},x:0,y:0}; e.tetherBy=h; const hp0=e.hp; run(40); out.air=[T.F.tears,T.F.shots.every(s=>s.tg!==e),e.tetherBy===null,h.tethered===null,e.hp===hp0];
+    // a Behemoth, a boss or any other creature never does
+    setup(); const g=T.spawnFoe('stalker',1,len(1)-10); g.max=1000; g.hp=100; run(60); out.others=T.F.tears;
+    // a floor with one road: nothing happens, nothing breaks
+    setup(0); e=mk(0,12,.45); run(90); out.one=T.F.tears;
+    // the waves
+    out.w1=[]; out.w4=[]; for(let k=0;k<60;k++){const ws=T.drawnWaves(4,T.drawWaves(4)); out.w1.push(ws[0].w.filter(g=>g[0]==='veinwalker').reduce((a,g)=>a+g[1],0)); out.w4.push(ws[3].w.filter(g=>g[0]==='veinwalker').map(g=>g[4]||0).sort().join());}
+    out.other=[0,1,2,3].every(f=>T.drawnWaves(f,T.drawWaves(f)).every(x=>!x.w.some(g=>g[0]==='veinwalker')));
+    T.newRun('lamplighter'); T.run.floor=4; T.run.draw=undefined; T.beginFloor({wave:0,towers:[],lamp:null,draft:null}); out.legacy=T.F.def.waves[0].some(g=>g[0]==='veinwalker');
+    return out;
+  });
+  ok(r.above[0]===1&&r.above[1]===0,'above half it stays on its road',r.above);
+  ok(r.warn[0]===1&&r.warn[1]&&r.warn[2]===0,'below half it warns for a second first',r.warn);
+  ok(r.went[0]&&r.went[1]&&r.went[2]===1,'then it is on another road, as far from the lamp',r.went);
+  ok(r.once===1,'it tears once only',r.once); ok(r.tie===2,'ties go to the next road',r.tie);
+  ok(r.lit===0,'it avoids the road with your own light',r.lit); ok(r.lampLight===2,'the lamp’s light does not count',r.lampLight); ok(r.tempLight===2,'passing light does not count',r.tempLight);
+  ok(r.near4===0,'with 4 tiles to go it never tears',r.near4); ok(r.near5===1,'with 5 to go it does',r.near5);
+  ok(r.wait[0]===0&&r.wait[1]===0,'where no road reaches it waits',r.wait); ok(r.waitThen[1]===1&&r.waitThen[0]!==0,'and tears when one does',r.waitThen);
+  ok(r.stunned[0]===0&&r.stunned[1]===1,'a stun stops the second',r.stunned); ok(r.after===1,'and lets it pass after',r.after);
+  ok(r.air.every(x=>x===true||x===1),'bolts in the air miss and a line lets go',r.air);
+  ok(r.others===0,'nothing else tears',r.others); ok(r.one===0,'one road: it stays',r.one);
+  ok(r.w1.every(n=>n===1),'one in the first wave of every draw',r.w1.slice(0,4)); ok(r.w4.every(x=>x==='0,1,2'),'one up each road in the fourth',r.w4.slice(0,3));
+  ok(r.other,'no other floor sends them'); ok(r.legacy,'an old save has them');
+  await b.close();
+  fails.length?(fails.forEach(f=>console.log('FAIL '+f)),process.exit(1)):console.log('veinwalker ok');
+})();
