@@ -15,7 +15,7 @@
       pixels are kept: a band from the boundary as wide as that side's feature (N: the aisle is above, S: below, W: to the left, E: to the
       right; measure them, they differ by side). Use it when the set's slab grid does not fall on the board's squares.
 
-Needs numpy and Pillow. Work in a scratch directory; only the finished PNGs go into src/game.html.
+Needs numpy and Pillow. Work in a scratch directory; only the finished PNGs go into src/art/.
 """
 import argparse, colorsys, json, os, urllib.request
 import numpy as np

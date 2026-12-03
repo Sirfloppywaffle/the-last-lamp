@@ -1,0 +1,1 @@
+- **The game's pictures are PNG files** (Criss, 2 Dec 2026: the split's second step; built by Claude; tests, tools and docs only, no change to play). The 89 pictures packed into the code as text moved to `src/art/`, and the HUD's generated icons to `src/css/ui-art.css`; the build puts them back, so the page is byte for byte the same and the code to read is 43% shorter.

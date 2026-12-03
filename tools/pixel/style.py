@@ -1,6 +1,6 @@
 """The stair's palette, and a check that new pixel art keeps to it (docs/STYLE.md).
 
-  python tools/pixel/style.py palette --set floor:heart [src/game.html]
+  python tools/pixel/style.py palette --set floor:heart
       learn a set's palette again from the art in the game, when Criss approves that set's new art, and write art/palette.json
       and art/palette.png (a swatch sheet); every other set is kept exactly as it is. Repeat --set for more. Without --set,
       every set is learned again: one per floor with art (its tiles and props), creatures, pieces (lamps, wards, marks), and a
@@ -11,18 +11,20 @@
       does a piece keep to the style: its colours near the set's palette, no half-transparent pixels, not too bright, not too
       many colours. Prints what it found; exits 1 if a rule fails. --snap <out.png> writes it with every colour moved to the
       nearest in the palette (and alpha made whole), which usually fixes a PixelLab piece that drifted.
-  python tools/pixel/style.py audit [src/game.html]
-      check every piece of stair art already in src/game.html against its set. npm run check runs this.
+  python tools/pixel/style.py audit
+      check every piece of stair art already in the game against its set. npm run check runs this.
 
 Sets: floor:cistern, floor:ossuary, floor:nave, floor:throat, floor:heart, descent:carry, descent:mirror, descent:binding, descent:cast, descent:smother, descent:winch, descent:bones, descent:map (a descent's sheet each, ruled as a floor),
 creatures, pieces. Needs numpy and Pillow.
 On Windows call Python as python; on Linux and macOS, python3.
 """
-import argparse, base64, io, json, os, re, sys, zlib
+import argparse, json, os, re, sys, zlib
 import numpy as np
 from PIL import Image
 
 ROOT=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0,os.path.join(ROOT,'tools'))
+import gamesrc
 PALETTE=os.path.join(ROOT,'art','palette.json')
 FLOOR_KEYS=['cistern','ossuary','nave','throat','heart']          # FLOORS order; a floor's art is tiles.<key> and props.<key>
 SIZES={'floor':24,'creatures':56,'pieces':80}
@@ -56,18 +58,10 @@ def rgb(lab_):
 def hexs(c): return '#%02x%02x%02x'%tuple(int(v) for v in c)
 def unhex(h): h=h.lstrip('#'); return [int(h[i:i+2],16) for i in (0,2,4)]
 
-# ---- the art in src/game.html ----
-def stair_art(html):
-    """every stair image: {(group,key): PIL image}, from PIX_SRC's literal and the PIX_SRC.<group>= lines after it"""
-    s=open(html,encoding='utf8').read(); out={}
-    def add(g,obj):
-        for k,v in obj.items():
-            if isinstance(v,str) and v.startswith('data:image/png'):
-                out[(g,k)]=Image.open(io.BytesIO(base64.b64decode(v.split(',',1)[1]))).convert('RGBA')
-    m=re.search(r'const PIX_SRC=(\{.*?\});\n',s)
-    for g,obj in json.loads(m.group(1)).items(): add(g,obj)
-    for mm in re.finditer(r'^PIX_SRC\.(\w+)=(\{.*?\});$',s,re.M): add(mm.group(1),json.loads(mm.group(2)))
-    return out
+# ---- the art in the game (src/art/) ----
+def stair_art():
+    """every stair image: {(group,key): PIL image}, from PIX_SRC"""
+    return {(g,k):Image.open(f).convert('RGBA') for g,d in gamesrc.pix_src().items() for k,f in d.items()}
 def set_of(g,k):
     if g in ('tiles','props','rifts'): return 'floor:'+k   # rifts: each floor's rift alive (step 11)
     if g=='descents': return 'descent:'+k   # a descent's sheet (step 12: the Carry's drowned stair), its own palette, ruled as a floor
@@ -91,10 +85,10 @@ def kmeans(X,k,seed=7,iters=25):
             if (lab_==j).any(): C[j]=X[lab_==j].mean(0)
     return C[np.argsort(C[:,0])]                                   # dark to light
 
-def learn(html,only=None):
-    """every set's palette from the art in html; with only (a list of sets), those sets learned again and every other set kept as
+def learn(only=None):
+    """every set's palette from the art in the game; with only (a list of sets), those sets learned again and every other set kept as
     art/palette.json has it, proposals included"""
-    art=stair_art(html); sets={}
+    art=stair_art(); sets={}
     # every piece counts the same when its set's palette is learned, however big its sheet: a small ward's few colours would
     # otherwise be lost under the floors and the creature sheets. Each piece draws its sample from its own seed (its name), so new
     # art moves only its own set: with one stream for all (until 29 Nov 2026), the Throat's new tiles shifted every later piece's
@@ -118,7 +112,7 @@ def learn(html,only=None):
     # a floor with no art yet: the Nave's palette with the Nave's own hue (its blues, within 50 degrees of FLOORS[2].hue) turned to
     # the new floor's hue, saturation and value kept; lamplight, bone and grey stay as they are, since every floor shares them
     import colorsys
-    hues=[int(h) for h in re.findall(r"name:'[^']+',hue:(\d+)",open(html,encoding='utf8').read())]
+    hues=[int(h) for h in re.findall(r"name:'[^']+',hue:(\d+)",gamesrc.text())]
     base=pal.get('floor:nave')
     for i,k in enumerate(FLOOR_KEYS):
         st='floor:'+k
@@ -172,13 +166,13 @@ def line(name,r):
 
 def main():
     ap=argparse.ArgumentParser(); sub=ap.add_subparsers(dest='cmd',required=True)
-    p=sub.add_parser('palette'); p.add_argument('html',nargs='?',default=os.path.join(ROOT,'src','game.html'))
+    p=sub.add_parser('palette')
     p.add_argument('--set',action='append',help='learn only this set again (repeat for more); every other set is kept as it is')
     c=sub.add_parser('check'); c.add_argument('png',nargs='+'); c.add_argument('--set',required=True); c.add_argument('--snap')
-    a=sub.add_parser('audit'); a.add_argument('html',nargs='?',default=os.path.join(ROOT,'src','game.html')); a.add_argument('-v',action='store_true',help='every piece, not only those that fail')
+    a=sub.add_parser('audit'); a.add_argument('-v',action='store_true',help='every piece, not only those that fail')
     o=ap.parse_args()
     if o.cmd=='palette':
-        pal=learn(o.html,o.set); os.makedirs(os.path.dirname(PALETTE),exist_ok=True)
+        pal=learn(o.set); os.makedirs(os.path.dirname(PALETTE),exist_ok=True)
         with open(PALETTE,'w',encoding='utf8',newline='\n') as f:
             f.write('{\n'+',\n'.join(' %s: {"from": %s,\n  "colors": %s}'%(json.dumps(k),json.dumps(v['from']),json.dumps(v['colors'])) for k,v in pal.items())+'\n}\n')
         swatch(pal,os.path.join(ROOT,'art','palette.png')); print('wrote art/palette.json and art/palette.png:',', '.join('%s %d'%(k,len(v['colors'])) for k,v in pal.items()))
@@ -194,7 +188,7 @@ def main():
         sys.exit(1 if bad else 0)
     else:
         pal=load(); bad=0
-        for (g,k),im in stair_art(o.html).items():
+        for (g,k),im in stair_art().items():
             r=check(im,set_of(g,k),pal,g+'.'+k); bad+=not r['ok']
             if not r['ok'] or o.v: print(line(g+'.'+k,r))
         print('stair art: %s'%('every piece keeps to its palette' if not bad else '%d piece(s) break the style (docs/STYLE.md)'%bad))

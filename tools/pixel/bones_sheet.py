@@ -8,7 +8,7 @@ bones.json (the rects for DSC_PX.bones). The pieces are PixelLab's, the many-arm
   room     the catacomb and the slab, 288 by 222: thirty-two rows of dark wall laid over its top (the figure is taller than the wall it
            was drawn with), its bottom row of skulls cut; the six columns carved into the slab here, where the game sets its bones
   fig      the Hooded Thing, and the same a breath lower; its body cut at the table's edge, so only its hands lie on the slab
-The dice are not here: the game draws each as a real cube, as it stands or tumbles (bonesCube() in src/game.html; Criss, 2 Dec 2026: "I want
+The dice are not here: the game draws each as a real cube, as it stands or tumbles (bonesCube() in src/; Criss, 2 Dec 2026: "I want
 the dice to actually be cubes and not that flat one").
 Every piece is brought to 160 colours, in lots.
 """

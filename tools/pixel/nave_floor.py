@@ -3,7 +3,7 @@ all aspects" for its pieces, "more weathered ... it is supposed to be the Drowne
 
   python tools/pixel/nave_floor.py <dir> <cistern atlas.png>
 
-(the Cistern's atlas from `pack.py extract src/game.html props.cistern`, for its rift, recoloured). Fetches the PixelLab pieces (PL, by job;
+(the Cistern's atlas from `pack.py extract props.cistern`, for its rift, recoloured). Fetches the PixelLab pieces (PL, by job;
 no token needed) into <dir>/pl, then writes into <dir>: tiles.png (the Wang sheet, key k at (k%4*64, k//4*64): the aisle, a checker of
 pale and black marble under a sheet of water, sunk a step below the floor, its north wall of stone courses; the floor is left clear for
 the slabs), atlas.png and nave.json (the rects for PIX_FLOOR.nave's at, and PIX_AT's row), each as a palette PNG, and a 4x preview of
