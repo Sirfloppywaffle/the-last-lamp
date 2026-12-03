@@ -21,6 +21,8 @@ const fails=[]; const ok=(c,m,d)=>{if(!c)fails.push(m+(d!==undefined?' '+JSON.st
     const aim=(type,prep)=>{setup(); if(type!=='harpoon')T.run.wards.push(type); const {d}=build(type); const pb=mk('pallbearer',d-.4), cr=mk('crawler',d+.4); if(prep)prep(pb,cr); return firstShot(90);};
     out.harpoon=aim('harpoon'); out.lance=aim('lance');
     out.gone=(()=>{setup(); const {d}=build('harpoon'); const cr=mk('crawler',d+.4); return firstShot(90);})();
+    // a pulled shot knocks: it is counted, and it rings the Pallbearer's flash
+    out.knock=(()=>{setup(); const {d}=build('harpoon'); mk('pallbearer',d-.4); mk('crawler',d+.4); const n0=T.F.knocks||0, f0=T.F.fx.length; let fx=false; for(let k=0;k<90;k++){T.update(1/30); if(T.F.fx.some(x=>x.k==='ring'&&x.col==='232,222,190'))fx=true;} return [(T.F.knocks||0)-n0,fx];})();
     out.far=aim('harpoon',(pb,cr)=>{pb.d=Math.max(0,cr.d-3); const q=T.posAt(L(),pb.d); pb.x=q[0]; pb.y=q[1];});
     out.herald=(()=>{setup(); const {d}=build('harpoon'); mk('pallbearer',d-.4); mk('bellfather',d+.4); return firstShot(90);})();
     out.choir=(()=>{setup(); const {d}=build('harpoon'); mk('pallbearer',d-.4); mk('elite',d+.4); return firstShot(90);})();
@@ -69,6 +71,7 @@ const fails=[]; const ok=(c,m,d)=>{if(!c)fails.push(m+(d!==undefined?' '+JSON.st
   });
   ok(r.harpoon==='pallbearer','a Harpoon must take the Pallbearer, not the crawler ahead of it',r.harpoon);
   ok(r.lance==='pallbearer','a Whaling Gun must take it too',r.lance);
+  ok(r.knock[0]>0&&r.knock[1],'a pulled shot knocks and flashes',r.knock);
   ok(r.gone==='crawler','with no Pallbearer the Harpoon aims as usual',r.gone);
   ok(r.far==='crawler','a crawler outside its ring is not guarded',r.far);
   ok(r.herald==='bellfather','a Herald is not guarded',r.herald);
