@@ -73,7 +73,7 @@ function render(){
   /* the Many-Mouthed's own, when seen: the reach of a Choir-Husk's veil, and of a Gibberer's chatter */
   if(pxb){const rm=reduceMotion;
     /* the Pallbearer's guard: a pale ring, as wide as what it covers */
-    for(const b of F.bearers||[])if(seen.has(b)){g.fillStyle='rgba(214,206,180,'+(.3+.08*Math.sin(tm*2+b.wob))+')'; const a=rm?0:-tm*.2; pixArc(g,b.x,b.y+.05,GUARD_R,GUARD_R*.62,a,a+TAU,3,4,1);}
+    for(const b of F.bearers||[])if(seen.has(b)){g.fillStyle='rgba(232,222,190,'+(.62+.12*Math.sin(tm*2+b.wob))+')'; const a=rm?0:-tm*.2; pixArc(g,b.x,b.y+.05,GUARD_R,GUARD_R*.62,a,a+TAU,5,4,1);}
     for(const h of F.husks)if(seen.has(h)){g.fillStyle='rgba(150,160,140,'+(.22+.08*Math.sin(tm*2+h.wob))+')'; const a=rm?0:tm*.25; pixArc(g,h.x,h.y+.05,HUSK_R,HUSK_R*.62,a,a+TAU,3,4,1);}
     for(const gb of F.gibs)if(seen.has(gb)){g.fillStyle='rgba(214,150,136,'+(.32+.1*Math.sin(tm*9+gb.wob))+')'; const a=rm?0:tm*.3; pixArc(g,gb.x,gb.y+.04,GIB_R,GIB_R*.62,a,a+TAU,3,4,1);}}
   else{
