@@ -923,7 +923,7 @@ body.is-lite .titem.on,body.is-lite .rite.armed{animation:none}
         <li><b>Forks.</b> On some floors the stair splits. They take the darker way, and only light you cast counts, never the lamp's. A gold chevron at the fork shows where they will go. Shades and Stalkers do the opposite and hunt your light. Gnashers and bosses keep the main way. A Weir built on the fork shuts one way; flip it between waves. Watchers fly over it, and a Behemoth breaks it. On these floors you also hold the Will-o’-Wisp: tap a way at a fork and, for eight seconds, everything but a boss follows it there.</li>
         <li><b>Heralds.</b> Some floors send a Herald: a named terror in one wave, shown on the strip above the board in the break before it comes. It drains 8 oil if it reaches the lamp, but it is no boss and never ends the run by itself. Kill it and it pays a relic. Floors two to four each send one, and a descent never meets the same one twice. The Last Keeper carries a lamp of its own, and every candle it passes goes out for 6.5 seconds (a Tuning Fork falls silent). The Tithe-taker takes 2 essence a second while it walks in your light; kill it and the sack bursts, paying it all back and half again. In the break before a Herald's wave, a red ring marks the rift it will climb out of. The Bellfather strikes its great bell every 5 seconds, and wards within 2.2 tiles reel and do nothing for 2 seconds. No Herald can be held for long: after 3 seconds stunned or pinned it breaks free, and shrugs off every hold for 3 seconds. A boss's rift is marked the same way in the break before its wave, with a wider, doubled ring and two marks: it always climbs out there.</li>
         <li><b>Heavy creatures.</b> Trench Behemoths cannot be stunned or pushed back, and nothing slows them by more than 15%. Plan to out-damage them.</li>
-        <li><b>Pallbearers.</b> On the Drowned Nave, a Pallbearer draws the aim of Harpoons and Whaling Guns: they strike it, and not the ordinary creatures inside its pale ring. Wards that do not fire bolts pay it no mind.</li>
+        <li><b>Pallbearers.</b> On the Drowned Nave, a Pallbearer draws the aim of Harpoons and Whaling Guns: they strike it, and not the ordinary creatures inside its pale ring. Your other wards and your horrors strike as they always do. It sets off first, so the Crawlers catch up with it.</li>
         <li><b>Madness.</b> Every horror you field adds madness. At Whispers the lamp flickers. At Slipping a horror may break loose when a wave begins, and you may start to see eyes in the dark that are not there. When the dark leans in, the lamp shrinks and everything but a boss moves faster.</li>
         <li><b>Dread.</b> The Many-Mouthed adds dread, striped at the end of the madness bar, and so does every sleeper you wake on The Carry, for the floor below it. Dread counts with madness toward every tier, but only the madness of horrors you paid for makes the Occultist stronger or opens free horrors. Dread brings only the dark.</li>
         <li><b>Wards.</b> Your kit names the wards you start with: Candles, Harpoons, Salt, Hook Traps set on the path, the Tithe Bowl that pays for every death near it, the Hex Effigy that makes everything near it take more damage, and its own. The Bone Chime, Tar Censer, Galvanic Coil and Whaling Gun are found on the stair: as gifts, from merchants, or in a pack. Only the Bellringer starts with the Chime.</li>
@@ -2578,8 +2578,11 @@ const DECKS=[
     {n:'Leviathan’s wake',at:[3],w:[['behemoth',1,1,0,1],['behemoth',1,1,6,2],['stalker',8,1,2,0],['shrieker',4,3,5,0],['crawler',6,1,9,1]]} ]
 ];
 /* a floor's own creature (Criss, 2 Dec 2026): met once in the floor's first wave and again in its fourth, on every draw, whichever
-   card comes. Each group is one creature, so its count is never scaled up ([type, count, interval, delay, gate], as in the waves) */
-const FLOOR_OWN={2:{0:[['pallbearer',1,1,4,0]],3:[['pallbearer',1,1,5,0],['pallbearer',1,1,9,1]]}};
+   card comes. Each group is one creature, so its count is never scaled up ([type, count, interval, delay, gate], as in the waves). Gate -1
+   is the road that card sends the most Crawlers up, so the first meeting always has something to guard: it is slow, so it sets off first and
+   the Crawlers behind catch up with it near the lamp, where the wards stand */
+const FLOOR_OWN={2:{0:[['pallbearer',1,1,0,-1]],3:[['pallbearer',1,1,5,0],['pallbearer',1,1,9,1]]}};
+function mostCrawlers(w){const n={}; let best=0; for(const g of w)if(g[0]==='crawler')n[g[4]||0]=(n[g[4]||0]||0)+g[1]; for(const k in n)if(n[k]>(n[best]||0))best=+k; return best;}
 /* a slot keeps its classic wave when that wave brings a boss or the Choirmaster */
 function fixedWave(w){return w.some(g=>g[0]==='boss'||g[0]==='boss2'||g[0]==='elite');}
 /* one card per slot: 'c' (the classic wave) or the index of a card in the floor's deck */
@@ -2595,7 +2598,7 @@ function drawWaves(fi){
 function drawnWaves(fi,cards){
   const def=FLOORS[fi], deck=DECKS[fi]||[];
   return def.waves.map((w,i)=>{const c=cards&&cards[i], d=typeof c==='number'?deck[c]:null;
-    const own=FLOOR_OWN[fi]&&FLOOR_OWN[fi][i], add=x=>own?x.concat(own):x;
+    const own=FLOOR_OWN[fi]&&FLOOR_OWN[fi][i], add=x=>own?x.concat(own.map(g=>g[4]<0?g.slice(0,4).concat(mostCrawlers(x)):g)):x;
     return d&&d.at.includes(i)?{w:add(d.w),n:d.n,alt:true}:{w:add(w),n:(WAVE_NAMES[fi]||[])[i]||'',alt:false};});
 }
 const COUNT_MUL=1.35, GAP_MUL=1.3, DELAY_MUL=1.25;
@@ -2803,6 +2806,8 @@ const AUDIO={
   lose(){if(!this.ok())return; this.hiss({f:2400,to:160,q:.6,ft:'lowpass',peak:.3,d:1,rev:.5}); this.tone({f:300,to:60,peak:.12,d:.9}); [[349.2,.5,-20],[293.66,1.2,-30],[233.08,2,-45]].forEach(([f,d,det])=>this.tone({f,peak:.08,d:3,t:d,det,rev:.9})); this.tone({f:36.71,peak:.35,a:.4,d:3.5,t:.4});},
   /* a heartbeat: the oil is nearly gone */
   heart(){if(!this.ok())return; this.tone({f:62,to:40,peak:.5,d:.13}); this.tone({f:58,to:38,peak:.32,d:.13,t:.22});},
+  /* a bolt on the Pallbearer's door: dull wood */
+  knock(){if(!this.gate('knock',200))return; this.noise(.07,.22,420,1.2,'lowpass'); this.synth(120,'triangle',.14,.1,-50);},
   trap(){if(!this.gate('trap',80))return; this.noise(.08,.35,2500,2); this.synth(180,'square',.18,.12,60);},
   zap(){if(!this.gate('zap',60))return; this.noise(.18,.22,5200,1.4,'highpass'); this.synth(1600,'sawtooth',.05,.15,300);},
   /* the Galvanist's grid: a crackling bite, the surge of an Overload, a pylon burning out, the lamp's static, an Arc Lamp's
@@ -7760,8 +7765,12 @@ function guardAim(t,e,range,blind){
   for(let i=0,n=F.bearers.length;i<n;i++){const b=F.bearers[i];
     if(b.dead||dst(t.x,t.y,b.x,b.y)>range||!(blind||canSee(b)))continue;
     const d=dst(b.x,b.y,e.x,e.y); if(d<=bd){bd=d; best=b;}}
+  if(best)knock(best);
   return best||e;
 }
+/* a shot pulled to it: a knock on the door, heard at most twice a second, and a flash of its ring */
+function knock(b){F.knocks=(F.knocks||0)+1; if(F.time<(b.knockT||0))return; b.knockT=F.time+.5;
+  F.fx.push({k:'ring',x:b.x,y:b.y,r0:.15,r1:GUARD_R*.8,t:0,dur:.3,col:'232,222,190'}); AUDIO.knock(); caption(b.x,b.y-.9,'KNOCK',.22);}
 function allIn(x,y,range,blind){return F.foes.filter(e=>!e.dead&&dst(x,y,e.x,e.y)<=range&&(blind||canSee(e)));}
 function hurt(e,amt,src,echo){
   if(typeof src==='boolean'){echo=src; src=undefined;}
@@ -12709,13 +12718,13 @@ function render(){
   for(const e of seen)drawGroundShadow(g,e.x,e.y,e.def.r*foeScale(e),F.lx,F.ly,e.def.fly);
   /* the Many-Mouthed's own, when seen: the reach of a Choir-Husk's veil, and of a Gibberer's chatter */
   if(pxb){const rm=reduceMotion;
-    /* the Pallbearer's guard: a pale ring, as wide as what it covers */
-    for(const b of F.bearers||[])if(seen.has(b)){g.fillStyle='rgba(232,222,190,'+(.62+.12*Math.sin(tm*2+b.wob))+')'; const a=rm?0:-tm*.2; pixArc(g,b.x,b.y+.05,GUARD_R,GUARD_R*.62,a,a+TAU,5,4,1);}
+    /* the Pallbearer's guard: a pale ring, drawn round and to scale, as a ward's range is: what stands inside it is guarded */
+    for(const b of F.bearers||[])if(seen.has(b)){g.fillStyle='rgba(232,222,190,'+(.62+.12*Math.sin(tm*2+b.wob))+')'; const a=rm?0:-tm*.2; pixArc(g,b.x,b.y,GUARD_R,GUARD_R,a,a+TAU,5,4,1);}
     for(const h of F.husks)if(seen.has(h)){g.fillStyle='rgba(150,160,140,'+(.22+.08*Math.sin(tm*2+h.wob))+')'; const a=rm?0:tm*.25; pixArc(g,h.x,h.y+.05,HUSK_R,HUSK_R*.62,a,a+TAU,3,4,1);}
     for(const gb of F.gibs)if(seen.has(gb)){g.fillStyle='rgba(214,150,136,'+(.32+.1*Math.sin(tm*9+gb.wob))+')'; const a=rm?0:tm*.3; pixArc(g,gb.x,gb.y+.04,GIB_R,GIB_R*.62,a,a+TAU,3,4,1);}}
   else{
-  for(const b of F.bearers||[])if(seen.has(b)){g.strokeStyle='rgba(214,206,180,'+(.3+.08*Math.sin(tm*2+b.wob))+')'; g.lineWidth=.035; g.setLineDash([.09,.13]);
-    g.beginPath(); g.ellipse(b.x,b.y+.05,GUARD_R,GUARD_R*.62,0,-tm*.2,-tm*.2+TAU); g.stroke(); g.setLineDash([]);}
+  for(const b of F.bearers||[])if(seen.has(b)){const a=reduceMotion?0:-tm*.2; g.strokeStyle='rgba(232,222,190,'+(.55+.1*Math.sin(tm*2+b.wob))+')'; g.lineWidth=.035; g.setLineDash([.09,.13]);
+    g.beginPath(); g.ellipse(b.x,b.y,GUARD_R,GUARD_R,0,a,a+TAU); g.stroke(); g.setLineDash([]);}
   for(const h of F.husks)if(seen.has(h)){g.strokeStyle='rgba(150,160,140,'+(.22+.08*Math.sin(tm*2+h.wob))+')'; g.lineWidth=.035; g.setLineDash([.09,.13]);
     g.beginPath(); g.ellipse(h.x,h.y+.05,HUSK_R,HUSK_R*.62,0,tm*.25,tm*.25+TAU); g.stroke(); g.setLineDash([]);}
   for(const gb of F.gibs)if(seen.has(gb)){g.strokeStyle='rgba(214,150,136,'+(.32+.1*Math.sin(tm*9+gb.wob))+')'; g.lineWidth=.03; g.setLineDash([.09,.13]);
@@ -13284,7 +13293,7 @@ const LORE={
   elite:'An elite of the deep floors. Its hymn hastens everything near it, and it drains 6 oil if it arrives.',
   boss:'The boss of the fourth floor. It calls things up out of the dark. If it reaches the lamp, the run is over. Slain, its soul lingers: bind it and it fights for you on the last floor.',
   stalker:'Veiled and fast, and it drains 2 oil. At a fork it hunts your light.',
-  pallbearer:'It draws the aim of Harpoons and Whaling Guns: they strike it, not the ordinary creatures inside its pale ring. Bosses, Heralds, Choirmasters and Behemoths are not guarded. Other wards ignore it. It is slow, and drains 2 oil.',
+  pallbearer:'It draws the aim of Harpoons (your kit’s own harpoon too) and Whaling Guns: they strike it, not the ordinary creatures inside its pale ring. Bosses, Heralds, Choirmasters and Behemoths are not guarded. Your other wards and your horrors strike as they always do. It is slow, and drains 2 oil.',
   behemoth:'Heavy: it cannot be stunned or pushed back, and nothing slows it by more than 15%. It drains 6 oil and breaks a Weir. Whaling Guns do double damage to it.',
   boss2:'The heart of the dark, on the last floor. It hastens what walks with it and calls more. If it reaches the lamp, the run is over.',
   gibberer:'Small, pale and round, covered in mouths. Sent by the Many-Mouthed for your wards. While it lives you carry 2 dread (6 at most), and any ward inside the pink ring at its feet waits a quarter longer between shots. Weak: kill it first. It leaves nothing when it dies.',
@@ -13801,7 +13810,7 @@ const TIPS={
   gnasher:{foe:e=>e.type==='gnasher',title:'A Gnasher',text:'Slow and hard to kill. It drains two oil if it reaches the lamp, and it never leaves the main way.'},
   watcher:{foe:e=>e.type==='watcher',title:'A Watcher',text:'It flies, so a Weir cannot stop it. Bound, it unveils what the dark hides.'},
   wretch:{foe:e=>e.type==='wretch',title:'An Ichor Wretch',text:'When it dies it bursts into two Skitterlings. Kill it where your wards can reach the young.'},
-  pallbearer:{foe:e=>e.type==='pallbearer',title:'A Pallbearer',text:'Your Harpoons and Whaling Guns aim at it, not at what walks inside its pale ring. Chimes, Censers, Coils and Traps do not mind it. Or pour fire into it.'},
+  pallbearer:{foe:e=>e.type==='pallbearer',title:'A Pallbearer',text:'Your Harpoons and Whaling Guns aim at it, not at what walks inside its pale ring. Your other wards and your horrors strike as they always do. Or pour everything into it.'},
   shrieker:{foe:e=>e.type==='shrieker',title:'A Shrieker',text:'Everything near it moves faster. Kill it first.'},
   /* the first time a bound Shrieker has a Choirmaster or a Herald in its range (#128) */
   shriekbig:{when:()=>!!(F&&F.phase==='wave'&&F.towers.some(t=>t.type==='shrieker'&&!t.dark&&F.foes.some(e=>!e.dead&&(e.def.elite||e.def.herald)&&dst(e.x,e.y,t.x,t.y)<=HORRORS.shrieker.range))),
