@@ -1,6 +1,6 @@
 # New creatures for the floors: design brief
 
-**Status (2 Dec 2026): design only, nothing built, no PixelLab generations spent. Waiting on Criss's picks.**
+**Status (3 Dec 2026): Criss picked the Pallbearer (up to 45 generations), which is being built. The rest wait.**
 
 ## 1. The short version
 
@@ -27,7 +27,7 @@ The bot wins 36% of its runs: Galvanist 29%, Lamplighter 32%, Occultist 39%, Wha
 ## 3. Rules for all of them
 
 - **You meet one before a crowd.** One comes in the middle of the floor's **wave 1**, with a few quick creatures around it so you see what it does. Two or three come in wave 4. This happens in every run, whichever waves the stair draws. The counts are exact, not scaled up like other groups. The strip above the board shows it coming.
-- Each takes the place of part of the crowd. I measure before and after with the simulator. Wave 1 already costs the Whaler most on the Nave and the Heart, so I watch that closely. The bot rarely builds the wards that answer these, so Criss's play decides.
+- Each was meant to take the place of part of the crowd. Measured for the Pallbearer, that made the Whaler's floor far too easy (88% cleared, from 58%), so its crowd stays as it was. I measure before and after with the simulator. Wave 1 already costs the Whaler most on the Nave and the Heart, so I watch that closely. The bot rarely builds the wards that answer these, so Criss's play decides.
 - None can be bound, so there is no new horror. Each gets a tip, a rules line, a Grimoire entry, a sound, a Ledger bounty, a drawing for the painted board, and tests.
 - None hides in the dark or snuffs candles. Shades, Stalkers, the Last Keeper and the Gorger already do.
 

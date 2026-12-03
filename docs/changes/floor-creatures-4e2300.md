@@ -1,1 +1,0 @@
-- **A design brief for new creatures on the floors** (Criss, 28 and 29 Nov 2026; built by Claude; docs only, no change to play). `expansion/CREATURES.md` says which floors need a new creature, offers ideas for each and what they would cost, with the simulator's current numbers.

@@ -10,6 +10,16 @@ function pickTarget(x,y,range,mode2,blind,exclude,reach){
   }
   return best;
 }
+/* the Pallbearer's guard: a Harpoon or a Whaling Gun that would aim at an ordinary creature within GUARD_R of one aims at it instead,
+   if this ward can see and reach it. It guards no boss, Herald, Choirmaster or Behemoth, and no other Pallbearer */
+function guardAim(t,e,range,blind){
+  if(!e||!F.bearers||!F.bearers.length||e.def.guard||e.def.boss||e.def.herald||e.def.elite||e.def.heavy)return e;
+  let best=null, bd=GUARD_R;
+  for(let i=0,n=F.bearers.length;i<n;i++){const b=F.bearers[i];
+    if(b.dead||dst(t.x,t.y,b.x,b.y)>range||!(blind||canSee(b)))continue;
+    const d=dst(b.x,b.y,e.x,e.y); if(d<=bd){bd=d; best=b;}}
+  return best||e;
+}
 function allIn(x,y,range,blind){return F.foes.filter(e=>!e.dead&&dst(x,y,e.x,e.y)<=range&&(blind||canSee(e)));}
 function hurt(e,amt,src,echo){
   if(typeof src==='boolean'){echo=src; src=undefined;}

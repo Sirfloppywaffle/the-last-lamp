@@ -115,10 +115,10 @@ function horrorMadness(paidOnly){let m=0, tetherFielded=false; if(!F)return 0; f
 function tierOf(m){const T=tiers(); return m>=T[2]?3:m>=T[1]?2:m>=T[0]?1:0;}
 function boundMadness(){return horrorMadness(true);}
 function boundMadTier(){return F?tierOf(boundMadness()):0;}
-/* the Gibberers and Choir-Husks alive, gathered once a frame into arrays that are reused, not rebuilt */
+/* the Gibberers, Choir-Husks and Pallbearers alive, gathered once a frame into arrays that are reused, not rebuilt */
 function mouthsGather(){
-  F.gibs=F.gibs||[]; F.husks=F.husks||[]; F.gibs.length=0; F.husks.length=0;
-  for(let i=0,n=F.foes.length;i<n;i++){const e=F.foes[i]; if(e.dead)continue; if(e.type==='gibberer')F.gibs.push(e); else if(e.type==='husk')F.husks.push(e);}
+  F.gibs=F.gibs||[]; F.husks=F.husks||[]; F.bearers=F.bearers||[]; F.gibs.length=0; F.husks.length=0; F.bearers.length=0;
+  for(let i=0,n=F.foes.length;i<n;i++){const e=F.foes[i]; if(e.dead)continue; if(e.type==='gibberer')F.gibs.push(e); else if(e.type==='husk')F.husks.push(e); else if(e.def.guard)F.bearers.push(e);}
 }
 /* the Choir-Husk veils whatever walks within 1.8 tiles of it, like a Shade. Not itself, not a boss, not a Herald */
 function huskVeiled(e){

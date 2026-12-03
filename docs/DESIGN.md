@@ -206,6 +206,7 @@ Up to 3 at a time, each done within one descent: none until the Grimoire holds 1
 | Slay 10 Ichor Wretches | 15 iron | that creature met |
 | Slay 5 Shriekers | 20 tallow | that creature met |
 | Slay 20 Abyssal Stalkers | 20 iron | that creature met |
+| Slay 2 Pallbearers | 15 iron | that creature met |
 | Slay 3 Trench Behemoths | 25 iron | that creature met |
 | Slay a Drowned Choirmaster | 25 tallow | that creature met |
 | Clear a floor with 4 wards or fewer | 25 timber | always |
@@ -303,12 +304,13 @@ Up to 3 at a time, each done within one descent: none until the Grimoire holds 1
 | `lastkeeper` | The Last Keeper | 440 | 0.42 | 8 | 40 | 0.52 |  |
 | `tithetaker` | The Tithe-taker | 400 | 0.5 | 8 | 0 | 0.5 |  |
 | `bellfather` | The Bellfather | 520 | 0.36 | 8 | 40 | 0.56 |  |
+| `pallbearer` | Pallbearer | 110 | 0.6 | 2 | 14 | 0.42 |  |
 | `gibberer` | Gibberer | 22 | 1.25 | 1 | 0 | 0.24 |  |
 | `gorger` | Gorger | 56 | 0.8 | 2 | 0 | 0.36 |  |
 | `husk` | Choir-Husk | 95 | 0.7 | 2 | 0 | 0.4 |  |
 | `keeper` | Bound Keeper | 1 | 0 | 0 | 0 | 0.6 | bound |
 
-`bind` = can drop a sigil you can bind as a horror. `veiled` = invisible unless unveiled. `aura` = buffs nearby creatures. `spawner` = calls minions. `keeper` is the bound form of the Keeper Below; it never spawns as an enemy. Spawnable: `crawler`, `skitter`, `gnasher`, `watcher`, `shade`, `wretch`, `shrieker`, `elite`, `boss`, `stalker`, `behemoth`, `boss2`, `lastkeeper`, `tithetaker`, `bellfather`, `gibberer`, `gorger`, `husk`.
+`bind` = can drop a sigil you can bind as a horror. `veiled` = invisible unless unveiled. `aura` = buffs nearby creatures. `spawner` = calls minions. `keeper` is the bound form of the Keeper Below; it never spawns as an enemy. Spawnable: `crawler`, `skitter`, `gnasher`, `watcher`, `shade`, `wretch`, `shrieker`, `elite`, `boss`, `stalker`, `behemoth`, `boss2`, `lastkeeper`, `tithetaker`, `bellfather`, `pallbearer`, `gibberer`, `gorger`, `husk`.
 
 ## Wards
 

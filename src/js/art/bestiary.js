@@ -455,6 +455,21 @@ gorger:{ext:1.7,period:1.4,frames:12,flip:true,draw(c,w,M){
   eyeG(c,M,-.16,-.68,.08,{iris:[240,200,90],pupil:'slit'});
   eyeG(c,M,.14,-.75,.07,{iris:[240,200,90],pupil:'slit'});
 }},
+/* The Pallbearer: a drowned mourner bent double under half a church door, its face behind a black veil */
+pallbearer:{ext:1.9,period:2.2,frames:12,flip:true,draw(c,w,M){
+  const CO=[58,62,66], DR=[92,70,48], SK=[132,142,140], st=Math.sin(w)*.12, bob=Math.abs(Math.cos(w))*.04;
+  leg(c,M,-.12,.2,-.2+st,.6,-.28+st*1.6,1.02,.14,lit(SK,-.2)); leg(c,M,.14,.2,.24-st,.6,.3-st*1.6,1.02,.14,lit(SK,-.05));
+  occl(c,M,0,.98,.9,.2,.45);
+  c.save(); c.translate(0,-bob);
+  c.save(); c.rotate(-.62); c.fillStyle=M.sil?rgba(SILC):rgba(lit(DR,-.25)); c.fillRect(-1.15,-.82,1.7,.72);
+  if(!M.sil){c.fillStyle=rgba(lit(DR,.1)); c.fillRect(-1.15,-.82,1.7,.06); c.strokeStyle=rgba(lit(DR,-.6)); c.lineWidth=.03; for(let i=0;i<6;i++){c.beginPath(); c.moveTo(-1.1+i*.28,-.78); c.lineTo(-1.1+i*.28,-.12); c.stroke();}
+    c.fillStyle='#3a3a3e'; c.fillRect(-.95,-.64,.5,.08); c.fillRect(-.95,-.3,.5,.08);} c.restore();
+  blob(c,M,CO,-.02,-.05,.42,.52,{hi:.3}); blob(c,M,lit(CO,-.1),.3,-.34,.3,.3,{hi:.3});
+  tendril(c,M,[[.4,-.16],[.52,.2],[.48+st*.4,.5]],.12,.06,lit(SK,-.15),{base:-.1});
+  if(!M.sil){c.strokeStyle='rgba(180,160,110,.7)'; c.lineWidth=.04; c.beginPath(); c.moveTo(-.5,-.6); c.lineTo(.3,.2); c.moveTo(-.2,-.8); c.lineTo(.42,-.1); c.stroke();}
+  eyeG(c,M,.42,-.36,.045,{emissive:true,glow:[226,230,214]}); eyeG(c,M,.56,-.36,.045,{emissive:true,glow:[226,230,214]});
+  c.restore();
+}},
 /* The Choir-Husk: what is left of a chorister, hollowed out and stood up again. Mouths open down its whole front, singing one
    note in turn; the air thickens round it and hides what walks there */
 husk:{ext:2,period:2.6,frames:14,flip:false,draw(c,w,M){
