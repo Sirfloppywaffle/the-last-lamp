@@ -87,7 +87,7 @@ const LORE={
   elite:'An elite of the deep floors. Its hymn hastens everything near it, and it drains 6 oil if it arrives.',
   boss:'The boss of the fourth floor. It calls things up out of the dark. If it reaches the lamp, the run is over. Slain, its soul lingers: bind it and it fights for you on the last floor.',
   stalker:'Veiled and fast, and it drains 2 oil. At a fork it hunts your light.',
-  pallbearer:'Carries half a church door. Your Harpoons and Whaling Guns aim at it, and not at the ordinary creatures within its pale ring (1.3 tiles), when they can see it and reach it. It guards no boss, Herald, Choirmaster or Behemoth. It walks slowly, so what hurries past leaves its ring. Chimes, Censers, Coils and Traps ignore it. It drains 2 oil.',
+  pallbearer:'It draws the aim of Harpoons and Whaling Guns: they strike it, not the ordinary creatures inside its pale ring. Bosses, Heralds, Choirmasters and Behemoths are not guarded. Other wards ignore it. It is slow, and drains 2 oil.',
   behemoth:'Heavy: it cannot be stunned or pushed back, and nothing slows it by more than 15%. It drains 6 oil and breaks a Weir. Whaling Guns do double damage to it.',
   boss2:'The heart of the dark, on the last floor. It hastens what walks with it and calls more. If it reaches the lamp, the run is over.',
   gibberer:'Small, pale and round, covered in mouths. Sent by the Many-Mouthed for your wards. While it lives you carry 2 dread (6 at most), and any ward inside the pink ring at its feet waits a quarter longer between shots. Weak: kill it first. It leaves nothing when it dies.',
