@@ -1,0 +1,1 @@
+- **The split's leftovers are tidied** (Criss, 3 Dec 2026; built by Claude; no change to play). Saltmouth's spare `townCostText()` is gone (the page already used the other), two old comments about packed pictures and a few old names in the guides are right, and the check refuses any function written twice and a second script block.

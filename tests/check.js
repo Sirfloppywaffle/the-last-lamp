@@ -29,7 +29,7 @@ for(const f of page.files.filter(f=>f.endsWith('.js'))){
     problems.push(`syntax error in src/${f}, line ${n?Math.min(+n[1],last):'?'}: ${e.message}. A file must hold whole functions and tables: if this is the end of the file, a bracket above is not closed`);}
 }
 const scripts=[...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)];
-if(!scripts.length)problems.push('no inline <script> found');
+if(scripts.length!==1)problems.push('the page has '+scripts.length+' inline <script> blocks: it has one, and all code is in it');
 for(const m of scripts){const first=lineOf(m.index+m[0].indexOf(m[1])); if(!badFile)try{new vm.Script(m[1],{filename:'page',lineOffset:first-1});}catch(e){const n=/^page:(\d+)/.exec(e.stack||''); problems.push(`syntax error at ${at(n?+n[1]:first)}: ${e.message}`);}}
 let js=html.replace(/[^\n]/g,' ');                          // the page with everything but the scripts blanked out, so line numbers hold
 for(const m of scripts){const i=m.index+m[0].indexOf(m[1]); js=js.slice(0,i)+m[1]+js.slice(i+m[1].length);}
@@ -37,10 +37,9 @@ js=js
   .replace(/\/\*[\s\S]*?\*\//g,m=>m.replace(/[^\n]/g,' '))   // blank out block comments (keep line numbers)
   .replace(/^[ \t]*\/\/.*$/gm,m=>' '.repeat(m.length));            // and whole-line // comments
 
-// 1b. no top-level function is written twice: the page would quietly use the later one. KNOWN: Saltmouth's two townCostText() do the
-// same; it goes once the split is done, since taking one out changes the page
-{const KNOWN={townCostText:2}, n={}, seen={}, text=html.split('\n'); lines.forEach((l,i)=>{const m=/^(?:async\s+)?function\s*\*?\s*([\w$]+)/.exec(text[i]); if(!m)return;
-    n[m[1]]=(n[m[1]]||0)+1; if(n[m[1]]<=(KNOWN[m[1]]||1)){seen[m[1]]=at(i+1); return;}
+// 1b. no top-level function is written twice: the page would quietly use the later one.
+{const seen={}, text=html.split('\n'); lines.forEach((l,i)=>{const m=/^(?:async\s+)?function\s*\*?\s*([\w$]+)/.exec(text[i]); if(!m)return;
+    if(!seen[m[1]]){seen[m[1]]=at(i+1); return;}
     problems.push(`function ${m[1]} is written twice: ${seen[m[1]]} and ${at(i+1)}`);});}
 
 // 2. hash(a,b,s) needs all three arguments (with two it returns NaN and things silently vanish)
