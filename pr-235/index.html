@@ -924,7 +924,7 @@ body.is-lite .titem.on,body.is-lite .rite.armed{animation:none}
         <li><b>Heralds.</b> Some floors send a Herald: a named terror in one wave, shown on the strip above the board in the break before it comes. It drains 8 oil if it reaches the lamp, but it is no boss and never ends the run by itself. Kill it and it pays a relic. Floors two to four each send one, and a descent never meets the same one twice. The Last Keeper carries a lamp of its own, and every candle it passes goes out for 6.5 seconds (a Tuning Fork falls silent). The Tithe-taker takes 2 essence a second while it walks in your light; kill it and the sack bursts, paying it all back and half again. In the break before a Herald's wave, a red ring marks the rift it will climb out of. The Bellfather strikes its great bell every 5 seconds, and wards within 2.2 tiles reel and do nothing for 2 seconds. No Herald can be held for long: after 3 seconds stunned or pinned it breaks free, and shrugs off every hold for 3 seconds. A boss's rift is marked the same way in the break before its wave, with a wider, doubled ring and two marks: it always climbs out there.</li>
         <li><b>Heavy creatures.</b> Trench Behemoths cannot be stunned or pushed back, and nothing slows them by more than 15%. Plan to out-damage them.</li>
         <li><b>Pallbearers.</b> On the Drowned Nave, a Pallbearer draws the aim of Harpoons and Whaling Guns: they strike it, and not the ordinary creatures inside its pale ring. Your other wards and your horrors strike as they always do.</li>
-        <li><b>Veinwalkers.</b> In the Abyssal Heart, a Veinwalker below half its life tears through to another road once, as far from the lamp as it was: the one with the least of your own light. Violet rings show both ends for a second first. A stun or a hold delays it.</li>
+        <li><b>Veinwalkers.</b> In the Abyssal Heart, a Veinwalker below half its life tears through to another road once, as far from the lamp as it was: the one with the least of your own light, or the next road round if they tie. Violet rings show both ends for a second first. A stun or a pin delays it.</li>
         <li><b>Madness.</b> Every horror you field adds madness. At Whispers the lamp flickers. At Slipping a horror may break loose when a wave begins, and you may start to see eyes in the dark that are not there. When the dark leans in, the lamp shrinks and everything but a boss moves faster.</li>
         <li><b>Dread.</b> The Many-Mouthed adds dread, striped at the end of the madness bar, and so does every sleeper you wake on The Carry, for the floor below it. Dread counts with madness toward every tier, but only the madness of horrors you paid for makes the Occultist stronger or opens free horrors. Dread brings only the dark.</li>
         <li><b>Wards.</b> Your kit names the wards you start with: Candles, Harpoons, Salt, Hook Traps set on the path, the Tithe Bowl that pays for every death near it, the Hex Effigy that makes everything near it take more damage, and its own. The Bone Chime, Tar Censer, Galvanic Coil and Whaling Gun are found on the stair: as gifts, from merchants, or in a pack. Only the Bellringer starts with the Chime.</li>
@@ -7784,7 +7784,9 @@ function knock(b){F.knocks=(F.knocks||0)+1; if(F.time<(b.knockT||0))return; b.kn
    if they tie; with none that reaches yet, it waits. A stun or a hold stops the second from passing (updateFoes skips a held creature) */
 function veinRoad(e,rem){
   let best=-1, bl=1e9; const n=F.nRoots;
-  for(let k=1;k<=n;k++){const g=(e.gate+k)%n, P=F.paths[g]; if(g===e.gate||P.len<rem)continue;
+  /* on a fork's side way, its own road is the one it splits from */
+  let root=e.gate; if(root>=n)for(const fk of F.forks)if(fk.opts.includes(e.gate))root=fk.gate||0;
+  for(let k=1;k<=n;k++){const g=(root+k)%n, P=F.paths[g]; if(g===root||P.len<rem)continue;
     let l=0; for(let d=P.len-rem;d<P.len;d+=.5){const q=posAt(P,d); for(const L of F.L)if(!L.temp&&!L.lamp&&dst(q[0],q[1],L.x,L.y)<=L.r){l++; break;}}
     if(l<bl){bl=l; best=g;}}
   return best;
@@ -7795,16 +7797,20 @@ function veinTick(e,dt){
   if(!(e.tearT>0)){
     if(rem<=VEIN_NEAR){e.torn=true; return;}
     const g=veinRoad(e,rem); if(g<0)return;
-    e.tearGate=g; e.tearT=VEIN_T; AUDIO.tear(); caption(e.x,e.y-.9,'RIP',.24); return;}
+    e.tearGate=g; e.tearT=VEIN_T; AUDIO.tear(); caption(e.x,e.y-.9,'TEAR',.24); return;}
   e.tearT-=dt; if(e.tearT>0)return;
+  /* it walked too near the lamp while the tear was open: it closes */
+  if(rem<=VEIN_NEAR){e.torn=true; e.tearT=0; e.tearGate=undefined; return;}
+  /* it was dragged back past where that road begins: the tear stays open until the road reaches, so it never lands nearer the lamp */
+  if(F.paths[e.tearGate].len<rem){e.tearT=.001; return;}
   /* through: what is in the air for it misses, and a line on it lets go */
   F.fx.push({k:'ring',x:e.x,y:e.y,r0:.6,r1:.1,t:0,dur:.35,col:'190,140,255'});
-  const P=F.paths[e.tearGate]; e.gate=e.tearGate; e.d=Math.max(0,P.len-rem); e.torn=true; e.tearT=0; e.tearGate=undefined;
+  const P=F.paths[e.tearGate]; e.gate=e.tearGate; e.d=P.len-rem; e.torn=true; e.tearT=0; e.tearGate=undefined;
   const q=posAt(P,e.d); e.x=q[0]; e.y=q[1]; e.px=e.x; e.tile=Math.floor(e.x)+','+Math.floor(e.y);
   if(e.tetherBy){if(e.tetherBy.tethered===e)e.tetherBy.tethered=null; e.tetherBy=null; e.tetherT=0;}
   e.cIn=null; e.haulT=0; e.haulLeft=0;
   for(const s of F.shots)if(s.tg===e)s.tg=null;
-  F.fx.push({k:'ring',x:e.x,y:e.y,r0:.1,r1:.8,t:0,dur:.4,col:'190,140,255'}); F.tears=(F.tears||0)+1; AUDIO.tear(1);
+  F.fx.push({k:'ring',x:e.x,y:e.y,r0:.1,r1:.8,t:0,dur:.4,col:'190,140,255'}); F.tears=(F.tears||0)+1; AUDIO.tear(1); caption(e.x,e.y-.9,'GULP',.24);
 }
 function allIn(x,y,range,blind){return F.foes.filter(e=>!e.dead&&dst(x,y,e.x,e.y)<=range&&(blind||canSee(e)));}
 function hurt(e,amt,src,echo){
@@ -13348,7 +13354,7 @@ const LORE={
   boss:'The boss of the fourth floor. It calls things up out of the dark. If it reaches the lamp, the run is over. Slain, its soul lingers: bind it and it fights for you on the last floor.',
   stalker:'Veiled and fast, and it drains 2 oil. At a fork it hunts your light.',
   pallbearer:'It draws the aim of Harpoons (your kit’s own harpoon too) and Whaling Guns: they strike it, not the ordinary creatures inside its pale ring. Bosses, Heralds, Choirmasters and Behemoths are not guarded. Your other wards and your horrors strike as they always do. It is slow, and drains 2 oil.',
-  veinwalker:'The first time it falls below half its life, it tears through to another road, as far from the lamp as it was. It takes the road with the least of your own light. A violet ring shows both ends for a second first. Kill it from above half in one go, hold it, or guard every road. It never tears with 4 tiles or less to go. It drains 2 oil.',
+  veinwalker:'The first time it falls below half its life, it tears through to another road, as far from the lamp as it was. It takes the road with the least of your own light; if they tie, the next road round. If no road reaches that far yet, it waits. A violet ring shows both ends for a second first. Kill it from above half in one go, stun or pin it, or guard every road. It never tears with 4 tiles or less to go. It drains 2 oil.',
   behemoth:'Heavy: it cannot be stunned or pushed back, and nothing slows it by more than 15%. It drains 6 oil and breaks a Weir. Whaling Guns do double damage to it.',
   boss2:'The heart of the dark, on the last floor. It hastens what walks with it and calls more. If it reaches the lamp, the run is over.',
   gibberer:'Small, pale and round, covered in mouths. Sent by the Many-Mouthed for your wards. While it lives you carry 2 dread (6 at most), and any ward inside the pink ring at its feet waits a quarter longer between shots. Weak: kill it first. It leaves nothing when it dies.',
