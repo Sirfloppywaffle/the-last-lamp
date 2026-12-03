@@ -1,5 +1,5 @@
 /* ---------------- the descent's pixel UI ----------------
-   PixelLab art for the HUD's counts and the landing (art/ui/, packed into the ui-art block below by tools/ui-art.py). An icon is
+   PixelLab art for the HUD's counts and the landing (art/ui/, packed into ui-art.css by tools/ui-art.py). An icon is
    a strip of frames: .ui-ic shows one at a time, and its own .ui-ic-<name> rule moves it. Lite and Reduce Motion hold every
    icon on its first frame and stop the meters' shimmer */
 .ui-ic{display:inline-block;flex:0 0 auto;width:32px;height:32px;background-repeat:no-repeat;background-size:calc(var(--uf,1)*100%) 100%;background-position:0 0;image-rendering:pixelated;pointer-events:none}

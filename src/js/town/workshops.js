@@ -59,9 +59,6 @@ function townWorkshopAt(tx,ty){
   }
   return null;
 }
-function townCostText(c){
-  return HAUL_KEYS.filter(k=>c[k]>0).map(k=>c[k]+' '+(k==='curios'&&c[k]===1?'curio':k)).join(', ');
-}
 function townCanAfford(c,res){
   const R=haulFix(res||townData().res);
   return HAUL_KEYS.every(k=>!c[k]||R[k]>=c[k]);
