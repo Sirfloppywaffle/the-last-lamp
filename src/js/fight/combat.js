@@ -29,7 +29,9 @@ function knock(b){F.knocks=(F.knocks||0)+1; if(F.time<(b.knockT||0))return; b.kn
    if they tie; with none that reaches yet, it waits. A stun or a hold stops the second from passing (updateFoes skips a held creature) */
 function veinRoad(e,rem){
   let best=-1, bl=1e9; const n=F.nRoots;
-  for(let k=1;k<=n;k++){const g=(e.gate+k)%n, P=F.paths[g]; if(g===e.gate||P.len<rem)continue;
+  /* on a fork's side way, its own road is the one it splits from */
+  let root=e.gate; if(root>=n)for(const fk of F.forks)if(fk.opts.includes(e.gate))root=fk.gate||0;
+  for(let k=1;k<=n;k++){const g=(root+k)%n, P=F.paths[g]; if(g===root||P.len<rem)continue;
     let l=0; for(let d=P.len-rem;d<P.len;d+=.5){const q=posAt(P,d); for(const L of F.L)if(!L.temp&&!L.lamp&&dst(q[0],q[1],L.x,L.y)<=L.r){l++; break;}}
     if(l<bl){bl=l; best=g;}}
   return best;
@@ -40,16 +42,20 @@ function veinTick(e,dt){
   if(!(e.tearT>0)){
     if(rem<=VEIN_NEAR){e.torn=true; return;}
     const g=veinRoad(e,rem); if(g<0)return;
-    e.tearGate=g; e.tearT=VEIN_T; AUDIO.tear(); caption(e.x,e.y-.9,'RIP',.24); return;}
+    e.tearGate=g; e.tearT=VEIN_T; AUDIO.tear(); caption(e.x,e.y-.9,'TEAR',.24); return;}
   e.tearT-=dt; if(e.tearT>0)return;
+  /* it walked too near the lamp while the tear was open: it closes */
+  if(rem<=VEIN_NEAR){e.torn=true; e.tearT=0; e.tearGate=undefined; return;}
+  /* it was dragged back past where that road begins: the tear stays open until the road reaches, so it never lands nearer the lamp */
+  if(F.paths[e.tearGate].len<rem){e.tearT=.001; return;}
   /* through: what is in the air for it misses, and a line on it lets go */
   F.fx.push({k:'ring',x:e.x,y:e.y,r0:.6,r1:.1,t:0,dur:.35,col:'190,140,255'});
-  const P=F.paths[e.tearGate]; e.gate=e.tearGate; e.d=Math.max(0,P.len-rem); e.torn=true; e.tearT=0; e.tearGate=undefined;
+  const P=F.paths[e.tearGate]; e.gate=e.tearGate; e.d=P.len-rem; e.torn=true; e.tearT=0; e.tearGate=undefined;
   const q=posAt(P,e.d); e.x=q[0]; e.y=q[1]; e.px=e.x; e.tile=Math.floor(e.x)+','+Math.floor(e.y);
   if(e.tetherBy){if(e.tetherBy.tethered===e)e.tetherBy.tethered=null; e.tetherBy=null; e.tetherT=0;}
   e.cIn=null; e.haulT=0; e.haulLeft=0;
   for(const s of F.shots)if(s.tg===e)s.tg=null;
-  F.fx.push({k:'ring',x:e.x,y:e.y,r0:.1,r1:.8,t:0,dur:.4,col:'190,140,255'}); F.tears=(F.tears||0)+1; AUDIO.tear(1);
+  F.fx.push({k:'ring',x:e.x,y:e.y,r0:.1,r1:.8,t:0,dur:.4,col:'190,140,255'}); F.tears=(F.tears||0)+1; AUDIO.tear(1); caption(e.x,e.y-.9,'GULP',.24);
 }
 function allIn(x,y,range,blind){return F.foes.filter(e=>!e.dead&&dst(x,y,e.x,e.y)<=range&&(blind||canSee(e)));}
 function hurt(e,amt,src,echo){

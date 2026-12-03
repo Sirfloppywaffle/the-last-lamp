@@ -33,6 +33,27 @@ const fails=[]; const ok=(c,m,d)=>{if(!c)fails.push(m+(d!==undefined?' '+JSON.st
     setup(); e=mk(1,10,.45); run(5); e.stunT=3; run(60); out.stunned=[T.F.tears,e.gate]; e.stunT=0; run(45); out.after=T.F.tears;
     // what is in the air misses; the tether lets go
     setup(); e=mk(1,10,.45); run(10); T.F.shots.push({k:'bolt',x:e.x,y:e.y-9,tg:e,tx:e.x,ty:e.y,spd:1,dmg:50,ang:0}); const h={tethered:e,st:{},x:0,y:0}; e.tetherBy=h; const hp0=e.hp; run(40); out.air=[T.F.tears,T.F.shots.every(s=>s.tg!==e),e.tetherBy===null,h.tethered===null,e.hp===hp0];
+    // the second is a second, half is half, near is 4
+    setup(); e=mk(1,10,.45); run(1+27); out.at09=T.F.tears; run(8); out.at12=T.F.tears;
+    setup(); e=mk(1,10,.52); run(60); out.at52=T.F.tears; setup(); e=mk(1,10,.5); run(60); out.at50=T.F.tears;
+    setup(); e=mk(1,4.3,.45); run(60); out.near43=T.F.tears;
+    // a pin or a haul stops the second too
+    setup(); e=mk(1,10,.45); run(5); e.pinT=3; run(60); out.pinned=T.F.tears;
+    setup(); e=mk(1,10,.45); run(5); e.haulT=3; e.haulLeft=.01; run(60); out.hauled=T.F.tears;
+    // light counts only on the stretch it would still walk: near its landing, and not behind it. A mirror's beam counts
+    const at=(g,left)=>T.posAt(T.F.paths[g],len(g)-left);
+    setup(); {const q=at(2,8.5); light(q[0],q[1],.6);} e=mk(1,9,.45); run(60); out.litFar=e.gate;
+    setup(); {const q=at(2,2); light(q[0],q[1],.6);} e=mk(1,9,.45); run(60); out.litNear=e.gate;
+    setup(); {const q=at(2,14); light(q[0],q[1],.6);} e=mk(1,9,.45); run(60); out.litBehind=e.gate;
+    setup(); {const q=at(2,6); light(q[0],q[1],.8,{beam:true});} e=mk(1,9,.45); run(60); out.litBeam=e.gate;
+    // walking too near while it is open closes it; dragged back, it never lands nearer the lamp
+    setup(); e=mk(1,4.3,.45); run(5); e.d=len(1)-3.8; run(60); out.closed=[T.F.tears,e.gate,!(e.tearT>0)];
+    setup(); e=mk(0,16.5,.45); run(10); const tg=e.tearGate; e.d=len(0)-18.5; run(60); out.dragged=[T.F.tears,e.gate]; e.d=len(0)-15; run(10); out.draggedThen=[T.F.tears,Math.abs(rem(e)-15)<.1];
+    // the rings are drawn, round it and where it will come out, and on no other road, over the dark
+    const rings=(art)=>{setup(); T.boardArtSet(art); window.devNoDark=false; e=mk(1,9,.45); run(8); T.setP(true); const ex=e.tearGate, other=3-1-ex; T.render();
+      const cv=document.getElementById('board'), c=cv.getContext('2d'), sc=cv.width/T.COLS, pale=(g)=>{const q=T.posAt(T.F.paths[g],len(g)-rem(e)), R=Math.ceil(.95*sc), x=Math.round(q[0]*sc)-R, y=Math.round(q[1]*sc)-R, d=c.getImageData(Math.max(0,x),Math.max(0,y),2*R,2*R).data; let n=0; for(let i=0;i<d.length;i+=4)if(d[i]>215&&d[i+1]>200&&d[i+2]>235)n++; return n;};
+      const on=[pale(1),pale(ex),pale(other)]; e.tearT=0; T.render(); const off=[pale(1),pale(ex)]; T.boardArtSet('pixel'); return {on,off};};
+    out.ringsPx=rings('pixel'); out.ringsPt=rings('painted');
     // a Behemoth, a boss or any other creature never does
     setup(); const g=T.spawnFoe('stalker',1,len(1)-10); g.max=1000; g.hp=100; run(60); out.others=T.F.tears;
     // a floor with one road: nothing happens, nothing breaks
@@ -52,6 +73,12 @@ const fails=[]; const ok=(c,m,d)=>{if(!c)fails.push(m+(d!==undefined?' '+JSON.st
   ok(r.wait[0]===0&&r.wait[1]===0,'where no road reaches it waits',r.wait); ok(r.waitThen[1]===1&&r.waitThen[0]!==0,'and tears when one does',r.waitThen);
   ok(r.stunned[0]===0&&r.stunned[1]===1,'a stun stops the second',r.stunned); ok(r.after===1,'and lets it pass after',r.after);
   ok(r.air.every(x=>x===true||x===1),'bolts in the air miss and a line lets go',r.air);
+  ok(r.at09===0&&r.at12===1,'the warning lasts a second',[r.at09,r.at12]); ok(r.at52===0&&r.at50===0,'half or more: no tear',[r.at52,r.at50]);
+  ok(r.near43===1,'with 4.3 to go it still tears',r.near43); ok(r.pinned===0,'a pin stops the second',r.pinned); ok(r.hauled===0,'a haul stops the second',r.hauled);
+  ok(r.litFar===0,'light by its landing counts',r.litFar); ok(r.litNear===0,'light by the lamp end counts',r.litNear); ok(r.litBehind===2,'light behind its landing does not',r.litBehind); ok(r.litBeam===0,'a mirror’s beam counts',r.litBeam);
+  ok(r.closed[0]===0&&r.closed[1]===1&&r.closed[2],'too near by the step: the tear closes',r.closed);
+  ok(r.dragged[0]===0&&r.dragged[1]===0,'dragged back past a road’s start, it waits',r.dragged); ok(r.draggedThen[0]===1&&r.draggedThen[1],'and steps as far from the lamp as it is',r.draggedThen);
+  for(const [k,v] of [['pixel',r.ringsPx],['painted',r.ringsPt]])ok(v.on[0]>v.off[0]+6&&v.on[1]>v.off[1]+6&&v.on[2]<=3,'rings at both ends only ('+k+')',v);
   ok(r.others===0,'nothing else tears',r.others); ok(r.one===0,'one road: it stays',r.one);
   ok(r.w1.every(n=>n===1),'one in the first wave of every draw',r.w1.slice(0,4)); ok(r.w4.every(x=>x==='0,1,2'),'one up each road in the fourth',r.w4.slice(0,3));
   ok(r.other,'no other floor sends them'); ok(r.legacy,'an old save has them');

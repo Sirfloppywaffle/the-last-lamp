@@ -57,7 +57,7 @@ The bot wins 36% of its runs: Galvanist 29%, Lamplighter 32%, Occultist 39%, Wha
 **A. The Veinwalker (my pick).**
 *Look:* a thin, cracked figure as white as old bone, so it shows on black glass, with one violet eye.
 *New:* the first time it falls below half health, it tears through to another road, the same distance from the lamp. It picks the road with the least of your light that reaches that far, or the next road if they tie. If no road reaches that far yet, it waits until one does. Nothing changes roads today, except at a fork.
-*Beat it:* kill it from above half in one burst, or defend all three roads. A stun or hold delays the tear. The tear shows for 1 second at both ends first. With 4 tiles of road or less to go, it never tears. It walks at a Crawler's pace.
+*Beat it:* kill it from above half in one burst, or defend all three roads. A stun or a pin delays the tear. The tear shows for 1 second at both ends first. With 4 tiles of road or less to go, it never tears. It walks at a Crawler's pace.
 *Danger:* this is the hardest floor, so it takes the place of some of the crowd.
 
 **B. The Echo.**
