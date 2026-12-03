@@ -1,0 +1,43 @@
+<div id="dscOverlay" hidden>
+  <canvas id="dscCv" aria-label="The Carry: hold your thumb down to cup the flame as you pass the sleepers"></canvas>
+  <div class="dsc-hud" id="dscHud"><span class="dsc-stat">Flask <b id="dscOil">5</b> oil</span><span class="dsc-stat" id="dscStatW">Woken <b id="dscWoke">0</b> of <b id="dscFail">3</b></span></div>
+  <div class="dsc-prompt" id="dscPrompt"><span>Hold anywhere to cup the flame</span></div>
+  <div class="dsc-cardwrap" id="dscCardWrap" hidden><button class="dsc-card" id="dscCard" type="button"></button></div>
+</div>
+
+<div id="townOverlay" hidden>
+  <canvas id="townCv" aria-label="Saltmouth, the town above the stair. Tap the ground to walk there, or hold and drag to steer."></canvas>
+  <div class="town-hud"><button class="btn" id="townBack" type="button">Title</button><span class="town-name">Saltmouth</span><button class="btn town-build" id="townBuild" type="button" aria-pressed="false">Build</button><div class="town-res" id="townRes" aria-label="Saltmouth haul"><span class="town-stat" aria-label="Timber"><i class="town-ico" data-ico="timber" aria-hidden="true"></i><span class="town-word">Timber</span> <b id="townResTimber">0</b></span><span class="town-stat" aria-label="Iron"><i class="town-ico" data-ico="iron" aria-hidden="true"></i><span class="town-word">Iron</span> <b id="townResIron">0</b></span><span class="town-stat" aria-label="Tallow"><i class="town-ico" data-ico="tallow" aria-hidden="true"></i><span class="town-word">Tallow</span> <b id="townResTallow">0</b></span><span class="town-stat" aria-label="Curios"><i class="town-ico" data-ico="curios" aria-hidden="true"></i><span class="town-word">Curios</span> <b id="townResCurios">0</b></span></div></div>
+  <div class="town-actwrap"><button class="btn call town-act" id="townAct" type="button" hidden>Descend the stair</button></div>
+  <div class="town-tray" id="townTray" hidden><div class="town-tmsg" id="townTmsg" aria-live="polite"></div><div class="town-tbot">
+    <div class="town-tools" id="townTools"><div class="town-seg" role="group" aria-label="Show"><button type="button" class="town-tb" data-tab="pieces" aria-pressed="true">Pieces</button><button type="button" class="town-tb" data-tab="paint" aria-pressed="false">Paint</button><button type="button" class="town-tb" data-tab="store" aria-pressed="false">Storage <b id="townStoreN">0</b></button></div><div class="town-seg" role="group" aria-label="Placing"><button type="button" class="town-tb" data-snap="grid" aria-pressed="true">Grid</button><button type="button" class="town-tb" data-snap="free" aria-pressed="false">Free</button></div><button type="button" class="town-tb" id="townUndo" disabled>Undo</button></div>
+    <div class="town-tools" id="townLiftBar" hidden><button type="button" class="town-tb town-tb-go" id="townDrop">✓ Place</button><button type="button" class="town-tb" id="townTurn" aria-label="Turn it. Hold to turn it back">⟳</button><button type="button" class="town-tb" id="townDye" aria-label="Dye it: its next colourway" hidden>Dye</button><button type="button" class="town-tb" id="townCancel">✕ Cancel</button><button type="button" class="town-tb" id="townStow">Store</button><button type="button" class="town-tb" id="townScrap" aria-label="Salvage it: all it cost comes back at once">Salvage</button></div>
+    <div class="town-trow" id="townTrow" aria-label="Build"></div></div></div>
+  <div class="town-cardwrap" id="townCardWrap" hidden><button class="town-card" id="townCard" type="button"></button></div>
+</div>
+
+<div id="mapOverlay" hidden>
+  <canvas id="mapCv"></canvas>
+  <div class="map-skip" id="mapSkip">Tap to skip</div>
+</div>
+
+<div class="reltip" id="relTip" hidden></div>
+<div class="coach-ring" id="coachRing" hidden></div>
+<div class="coach" id="coach" hidden role="status" aria-live="polite">
+  <p class="coach-step" id="coachStep"></p><b id="coachTitle"></b>
+  <canvas class="coach-art" id="coachArt" hidden aria-hidden="true"></canvas>
+  <p class="coach-text" id="coachText"></p>
+  <div class="coach-acts" id="coachActs"></div>
+</div>
+
+<div class="trophy-banner" id="trophyBanner" role="status"><canvas id="trophyBannerArt" width="16" height="25" aria-hidden="true"></canvas><span><b id="trophyBannerB">A trophy for the Lodge</b><small id="trophyBannerS"></small></span></div>
+<div class="modal" id="modal" hidden>
+  <div class="box" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <h2 id="mTitle"></h2>
+    <p id="mBody"></p>
+    <div class="choices" id="mChoices"></div>
+    <div class="mactions" id="mActions"></div>
+    <div class="mmore" id="mMore" hidden><button type="button" id="mMoreBtn"><span>More below ↓</span></button></div>
+  </div>
+</div>
+

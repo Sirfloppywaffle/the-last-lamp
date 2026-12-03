@@ -33,6 +33,8 @@ try{
   stops('a picture that is not a PNG',{'game.html':'@png(art/x.png)\n','art/x.png':'no'},/art\/x\.png is not a PNG/);
   stops('a picture cut short',{'game.html':'@png(art/x.png)\n','art/x.png':png.subarray(0,-4)},/art\/x\.png is cut short/);
   stops('a picture pasted into the code',{'game.html':'a="'+pic+'"\n'},/game\.html:1: a picture is a PNG file/);
+  stops('a picture pasted into another file',{'game.html':'@include css/a.css\n','css/a.css':pic+'\n'},/css\/a\.css:1: a picture is a PNG file/);
+  stops('a picture with something after its end',{'game.html':'@png(art/x.png)\n','art/x.png':Buffer.concat([png,Buffer.from('x')])},/art\/x\.png is cut short/);
   if(!assemble(make({'game.html':'@include css/ui-art.css\n','css/ui-art.css':pic+'\n'})).html.includes(pic))fail('the generated HUD icons may hold data URIs');
   stops('a picture nothing uses',{'game.html':'a\n','art/x.png':png},/uses src\/art\/x\.png/);
   stops('a letter that was lost',{'game.html':'a\ufffd\n'},/lost when it was saved/);

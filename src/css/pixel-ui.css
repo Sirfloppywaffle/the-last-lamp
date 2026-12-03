@@ -1,0 +1,156 @@
+/* ---------------- the descent's pixel UI ----------------
+   PixelLab art for the HUD's counts and the landing (art/ui/, packed into the ui-art block below by tools/ui-art.py). An icon is
+   a strip of frames: .ui-ic shows one at a time, and its own .ui-ic-<name> rule moves it. Lite and Reduce Motion hold every
+   icon on its first frame and stop the meters' shimmer */
+.ui-ic{display:inline-block;flex:0 0 auto;width:32px;height:32px;background-repeat:no-repeat;background-size:calc(var(--uf,1)*100%) 100%;background-position:0 0;image-rendering:pixelated;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.ui-ic,.meter i::after,.meter.madm i{animation:none!important}}
+body.is-lite .ui-ic,body.is-lite .meter i::after,body.is-lite .meter.madm i{animation:none!important}
+/* the HUD: an icon beside each count, no taller than the count's three lines, so the HUD keeps its height (rule 2) */
+.stat{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:5px;row-gap:2px;align-items:center;position:relative}
+.stat > *{grid-column:2}
+.stat > .hud-ic{grid-column:1;grid-row:1 / span 2;width:26px;height:26px}
+.stat > .meter{grid-column:1 / -1;width:auto;min-width:80px}
+.stat > .meter.madm{min-width:100px}
+/* one fixed width, wide enough for its longest tier (Whispers), so the pause button beside it never slides as madness climbs; a
+   fallback font that runs wider clips the label instead of moving anything */
+#app:not(.side) .st-mad{width:138px}
+.st-mad .lbl{min-width:0;overflow:hidden;white-space:nowrap}
+@media (max-width:380px){.stat > .hud-ic{width:22px;height:22px}.hud{column-gap:10px}#app:not(.side) .st-mad{width:134px}}
+.st-oil.is-low .hud-ic{filter:drop-shadow(0 0 3px rgba(218,90,75,.95));animation-duration:520ms}
+.st-mad .hud-ic{filter:drop-shadow(0 0 2px rgba(169,124,226,calc(var(--mt,0)*.3)))}
+.ess{display:inline-block;transform-origin:left center}
+/* the meters: a pixel trough, a lit liquid with a glint that travels along it; the madness bar's stripes churn */
+.meter{height:6px;border-radius:1px;background:#08090A;box-shadow:0 0 0 1px #3E474B}
+.meter i{overflow:hidden;border-radius:0;background:linear-gradient(180deg,#FFE2A0 0 1px,#EDB45A 1px 4px,#9A6424 4px)}
+.meter i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,240,200,0),rgba(255,240,200,.6) 50%,rgba(255,240,200,0)) no-repeat;background-size:18px 100%;background-position:-18px 0;animation:ui-glint 3.2s linear infinite}
+@keyframes ui-glint{0%{background-position:-18px 0}70%,100%{background-position:200px 0}}
+.meter.low i{background:linear-gradient(180deg,#F08A7C 0 1px,#DA5A4B 1px 4px,#5A1D18 4px);animation:ui-gutter .9s steps(2,jump-none) infinite}
+@keyframes ui-gutter{0%{opacity:1}100%{opacity:.55}}
+.meter.madm i{background:repeating-linear-gradient(115deg,#A97CE2 0 3px,#7E5BB0 3px 6px);background-size:14px 6px;animation:ui-churn 1.6s linear infinite}
+@keyframes ui-churn{to{background-position:14px 0}}
+.meter.madm i::after{display:none}
+.meter.madm s{background:#E4DDCC;opacity:.55}
+/* a count that changes says by how much: a number that rises off it and fades, made by hudFloat() */
+.hud-float{position:absolute;left:24px;top:8px;z-index:2;font:500 .76rem/1 var(--f-num);color:#FFE2A0;text-shadow:0 0 6px rgba(237,180,90,.8),0 1px 0 #000;white-space:nowrap;pointer-events:none;animation:ui-float .95s ease-out forwards}
+.hud-float.is-down{color:var(--wound);text-shadow:0 0 6px rgba(218,90,75,.7),0 1px 0 #000}
+@keyframes ui-float{0%{transform:translateY(6px);opacity:0}18%{opacity:1}100%{transform:translateY(-10px);opacity:0}}
+/* the modal's frame: blackened iron, brass trim, a candle on each top corner. One art pixel is one CSS pixel; the edges are
+   rounded to whole tiles, so the rivets never smear. Short screens drop the candles (26 px of height back) */
+#modal .box{border-style:solid;border-color:transparent;border-width:44px 26px 22px;border-image:var(--ui-frame) 44 26 22 fill / 44px 26px 22px round;border-radius:0;background:none;padding:0 6px 6px;image-rendering:pixelated;
+  /* the candles stand in the modal's own top margin, so the frame costs no more height than they do */
+  margin-top:-18px;max-height:calc(100% + 18px)}
+#modal .box > *{image-rendering:auto}
+@media (max-height:500px){#modal .box{border-width:13px 13px 11px;border-image:var(--ui-frame-low) 26 26 22 fill / 13px 13px 11px round;padding:2px 6px 4px;margin-top:0;max-height:100%}}
+/* the cue sits inside the frame: nothing of it hangs below the content, or the box would always scroll a little */
+#modal .mmore::before{left:-6px;right:-6px;bottom:0;height:72px;background:linear-gradient(rgba(27,33,36,0),#1B2124 70%)}
+#modal .mmore button{bottom:14px}
+#modal .box h2{text-shadow:0 2px 0 #08090A,0 0 18px rgba(237,180,90,.25)}
+/* a choice is a slab of carved stone (half scale: the carving is texture here, not a frame); what it is shows as a glow inside
+   the stone and in its tag, since border-image takes the place of the border's colour */
+#modal .choice{border:14px solid transparent;border-image:var(--ui-card) 28 fill / 14px round;border-radius:0;background:none;padding:2px 4px 4px;box-shadow:none;position:relative;image-rendering:pixelated;transition:transform .12s,filter .12s}
+#modal .choice > *{image-rendering:auto}
+#modal .choice::after{content:"";position:absolute;inset:-3px;pointer-events:none;box-shadow:inset 0 0 0 1px var(--cg,transparent),inset 0 0 22px var(--cgl,transparent)}
+#modal .choice.relic{--cg:rgba(237,180,90,.45);--cgl:rgba(237,180,90,.10)}
+#modal .choice.bind{--cg:rgba(169,124,226,.45);--cgl:rgba(169,124,226,.12)}
+#modal .choice.curse{--cg:rgba(218,90,75,.55);--cgl:rgba(218,90,75,.14)}
+#modal .choice.patron{--cg:rgba(106,169,159,.55);--cgl:rgba(106,169,159,.14)}
+#modal .choice.dsc-door,#modal .choice.owned{--cg:rgba(237,180,90,.7);--cgl:rgba(237,180,90,.16)}
+#modal .choice.on{--cg:var(--tallow);--cgl:rgba(237,180,90,.2)}
+#modal .choice:active:not(:disabled){transform:translateY(1px);filter:brightness(1.15)}
+#modal .choice.off{filter:grayscale(.7) brightness(.8)}
+/* its picture: what the door leads to, or what is offered, and beneath it what rides on a door (a Trial, a descent, an omen) */
+/* the picture stands beside the tag and the name; what the card says runs the full width beneath, so it wraps no more than before */
+#modal .choice.has-ic{display:grid;grid-template-columns:48px minmax(0,1fr);column-gap:10px;align-content:start}
+#modal .choice.has-ic > *{grid-column:1 / -1}
+#modal .choice.has-ic > .tg{grid-column:2;grid-row:1;align-self:end}
+#modal .choice.has-ic > b{grid-column:2;grid-row:2}
+#modal .choice.has-ic > .ch-ics{grid-column:1;grid-row:1 / span 2}
+.ch-ics{position:relative;width:48px;height:48px;margin:-6px 0 -4px;align-self:center}
+.ch-ics .ui-ic{width:48px;height:48px;filter:drop-shadow(0 2px 0 rgba(0,0,0,.6))}
+/* a Trial, a descent or an omen on a door: small, along the foot of its picture */
+.ch-ics .ui-ic.ch-sm{position:absolute;bottom:-8px;width:22px;height:22px;filter:drop-shadow(0 0 2px #08090A) drop-shadow(0 1px 0 #08090A)}
+.ch-ics .ch-sm:nth-child(2){left:-7px}
+.ch-ics .ch-sm:nth-child(3){left:13px}
+.ch-ics .ch-sm:nth-child(4){left:33px}
+@media (max-height:500px){#modal .choice{border-width:9px;border-image-width:9px}}
+/* the doors open one after another as the fork appears */
+#mChoices.is-doors .choice{animation:ui-door .42s cubic-bezier(.2,.8,.3,1) backwards}
+#mChoices.is-doors .choice:nth-child(2){animation-delay:.09s}
+#mChoices.is-doors .choice:nth-child(3){animation-delay:.18s}
+#mChoices.is-doors .choice:nth-child(4){animation-delay:.27s}
+@keyframes ui-door{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#mChoices.is-doors .choice{animation:none}}
+/* the Knucklebones: slim columns under the table (stone cards would push the table off a folded phone), and the bone you
+   rolled tumbles in beside the words */
+#modal .bones-cols .choice,#mChoices.is-bones .choice{border:1px solid #3E474B;border-image:none;border-radius:3px;background:linear-gradient(180deg,#283034,#1B2124);box-shadow:inset 0 1px 0 rgba(228,221,204,.07),0 2px 0 #08090A;padding:8px 10px}
+#modal .bones-cols .choice::after,#mChoices.is-bones .choice::after{inset:-1px}
+#modal .bones-cols .choice b{font-family:var(--f-num);font-size:1.05rem}
+.bones-die{width:26px;height:26px;vertical-align:-7px;margin-right:7px;animation:ui-roll .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes ui-roll{from{transform:translateX(-14px) rotate(-260deg) scale(.5);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.bones-die{animation:none}}
+/* the toll gauge on the landing: safe (bright tallow), left by the stair (dim tallow), burned (embers that smoulder) */
+.toll-g{display:flex;align-items:center;gap:6px;margin:2px 0 4px;max-width:420px}
+.toll-g .ui-ic{width:20px;height:20px}
+.toll-in{flex:1 1 auto;display:flex;height:8px;background:#08090A;box-shadow:0 0 0 1px #3E474B,inset 0 1px 0 #000;overflow:hidden}
+.toll-in i{display:block;height:100%}
+.toll-safe{background:linear-gradient(180deg,#FFE2A0 0 1px,#EDB45A 1px 5px,#9A6424 5px)}
+.toll-keep{background:linear-gradient(180deg,#9A6424 0 1px,#6B4A2E 1px)}
+.toll-burn{background:repeating-linear-gradient(90deg,#DA5A4B 0 2px,#9A3328 2px 4px,#5A1D18 4px 6px);background-size:12px 100%;animation:ui-ember 1.1s steps(6) infinite}
+@keyframes ui-ember{to{background-position:12px 0}}
+@media (prefers-reduced-motion:reduce){.toll-burn{animation:none}}
+body.is-lite .toll-burn{animation:none}
+/* the modal's buttons: the one that moves you on is a plaque of dark wood in a brass rim, the rest plain iron */
+#modal .mactions .btn{border-radius:3px;border-color:#3E474B;background:linear-gradient(180deg,#283034,#1B2124);box-shadow:inset 0 1px 0 rgba(228,221,204,.07),0 2px 0 #08090A}
+#modal .mactions .btn.call{border-style:solid;border-color:transparent;border-width:8px 14px;border-image:var(--ui-plaque) 16 28 fill / 8px 14px stretch;border-radius:0;background:none;box-shadow:none;color:#FFE2A0;text-shadow:0 1px 0 #08090A,0 0 10px rgba(237,180,90,.45);padding:3px 4px;image-rendering:pixelated}
+#modal .mactions .btn:active{transform:translateY(1px);filter:brightness(1.15)}
+#modal .mactions .btn.call:focus-visible{outline:none;filter:brightness(1.12) drop-shadow(0 0 4px rgba(237,180,90,.65))}
+/* the boss bar: a pixel trough of blood, a glint along it, and a skull at its head whose eyes burn */
+.bossbar .bb{border-radius:1px;background:#08090A;box-shadow:0 0 0 1px #9A3328,0 0 0 2px #08090A,0 0 14px rgba(218,90,75,.25)}
+.bossbar .bb i{position:relative;overflow:hidden;background:linear-gradient(180deg,#F08A7C 0 1px,#DA5A4B 1px 5px,#5A1D18 5px)}
+.bossbar .bb i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,220,210,0),rgba(255,220,210,.5) 50%,rgba(255,220,210,0)) no-repeat;background-size:24px 100%;animation:ui-glint 2.6s linear infinite}
+.bb-skull{position:absolute;left:-16px;bottom:-9px;width:28px;height:28px;filter:drop-shadow(0 0 4px rgba(169,124,226,.7));animation:ui-skull 1.6s ease-in-out infinite alternate}
+@keyframes ui-skull{to{filter:drop-shadow(0 0 9px rgba(169,124,226,1)) brightness(1.2)}}
+@media (prefers-reduced-motion:reduce){.bb-skull,.bossbar .bb i::after{animation:none}}
+body.is-lite .bb-skull,body.is-lite .bossbar .bb i::after{animation:none}
+/* the build tray (renderTray): each ward stands in a stone slot with iron corners, a horror in one carved with violet runes,
+   and the one you hold in brass that breathes. One you can now afford flashes once. The slot is 7 px of art drawn over the
+   button's own 1 px border, so the tray keeps its sizes (rule 2) */
+.titem{position:relative;border-color:transparent;border-radius:0;border-image:var(--ui-slot) 7 / 7px round;background:linear-gradient(#221F27,#221F27) center / calc(100% - 12px) calc(100% - 12px) no-repeat;image-rendering:pixelated}
+.titem.horror{border-image-source:var(--ui-slot-h);background-image:linear-gradient(#211727,#211727)}
+.titem.on,.titem.horror.on{border-image-source:var(--ui-slot-on);background-image:linear-gradient(#2D1B1B,#2D1B1B);animation:ui-held 1.8s ease-in-out infinite}
+@keyframes ui-held{0%,100%{filter:drop-shadow(0 0 2px rgba(237,180,90,.35))}50%{filter:drop-shadow(0 0 6px rgba(237,180,90,.8))}}
+.titem canvas,.titem .nm,.titem .ct{position:relative}
+.titem.poor canvas{filter:grayscale(.7) brightness(.8)}
+.titem.is-barred{filter:grayscale(.8)}
+/* a horror's count, on a little iron tag in the slot's corner; a lock on a ward a Trial bars */
+.tray-cnt{position:absolute;top:2px;right:2px;min-width:15px;padding:1px 3px;border-radius:2px;background:#08090A;box-shadow:0 0 0 1px #4B3A68;font:500 .58rem/1.1 var(--f-num);color:#D9C2FA;font-variant-numeric:tabular-nums;text-align:center;pointer-events:none}
+.tray-lock{position:absolute;left:50%;top:15px;width:16px;height:16px;margin-left:5px;filter:drop-shadow(0 1px 0 #000)}
+/* the sigil makes each rite exactly 34 px wider (min-width too), and the tray gives back 34 px a rite (--rn, set by renderRites),
+   so the command bar wraps at the same widths as it did before: the board keeps its size on every screen (rule 1) */
+.tray{flex-basis:calc(280px - var(--rn,0) * 34px)}
+/* the rites (renderRites): a carved stone tablet with the rite's sigil, which moves only while the rite is ready. Cooling, the
+   dark drains off it left to right and the sigil waits in grey; ready, it glows and flashes once; armed (choose a target), the
+   tablet's runes light teal */
+.rite{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:4px;align-items:center;min-width:122px;border-color:transparent;border-radius:0;border-image:var(--ui-tablet) 7 / 7px round;background:linear-gradient(#34333B,#34333B) center / calc(100% - 10px) calc(100% - 10px) no-repeat;image-rendering:pixelated}
+.rite::before{inset:4px;background:rgba(8,9,10,.6)}
+.rite > b,.rite > span{grid-column:2}
+.rite > span{line-height:21px}
+.rite > .rite-ic{grid-column:1;grid-row:1 / span 2;width:32px;height:32px;margin:-4px 0 -4px -2px;filter:drop-shadow(0 1px 0 rgba(0,0,0,.7))}
+.rite:not(.ready):not(.armed) .rite-ic{animation-play-state:paused}
+.rite:disabled .rite-ic,.rite.is-silent .rite-ic{filter:grayscale(.85) brightness(.65)}
+.rite.ready{filter:drop-shadow(0 0 3px rgba(106,169,159,.5))}
+.rite.armed{border-image-source:var(--ui-tablet-on);background-image:linear-gradient(#303039,#303039);animation:ui-armed 1.1s ease-in-out infinite}
+@keyframes ui-armed{0%,100%{filter:drop-shadow(0 0 2px rgba(106,169,159,.5))}50%{filter:drop-shadow(0 0 7px rgba(181,224,216,.9))}}
+.rite.warn{filter:drop-shadow(0 0 4px rgba(218,90,75,.8))}
+.rite.is-charged{filter:drop-shadow(0 0 4px rgba(237,180,90,.7))}
+.rite.onbeat{box-shadow:none;filter:drop-shadow(0 0 3px #EDB45A) drop-shadow(0 0 9px rgba(237,180,90,.6))}
+.rite.is-silent{border-style:solid}
+/* sideways the rites are two to a row, too narrow for the sigil beside the name: it is carved faintly into the tablet behind
+   the words instead, and brightens when the rite is ready */
+.side .rite{display:block;padding:6px 9px}
+.side .rite > .rite-ic{position:absolute;right:5px;top:50%;margin:-16px 0 0;opacity:.3}
+.side .rite.ready > .rite-ic,.side .rite.armed > .rite-ic{opacity:.5}
+.side .rite > b,.side .rite > span{z-index:1}
+.side .rite > span{display:block}
+@media (prefers-reduced-motion:reduce){.titem.on,.rite.armed{animation:none}}
+body.is-lite .titem.on,body.is-lite .rite.armed{animation:none}

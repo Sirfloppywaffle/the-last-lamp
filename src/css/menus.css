@@ -1,0 +1,256 @@
+/* Title */
+.screen{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 24px) 16px calc(env(safe-area-inset-bottom,0px) + 24px);background:radial-gradient(60% 46% at 50% 30%,var(--tallow-glow),transparent 72%),var(--abyss);overflow-y:auto}
+.title-inner{width:100%;max-width:560px;display:flex;flex-direction:column;gap:14px;margin:auto 0}
+#titleCv{width:100%;max-width:560px;height:auto;aspect-ratio:2/1;display:block}
+.eyebrow{margin:0;font-size:.7rem;letter-spacing:.24em;text-transform:uppercase;color:var(--ash)}
+.title-inner h1{margin:-4px 0 0;font-family:var(--f-display);font-weight:700;font-size:clamp(3.2rem,13vw,5.6rem);line-height:.86;color:var(--tallow);text-wrap:balance}
+.tag{margin:0;font-size:1.08rem;color:var(--bone);max-width:44ch}
+.title-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.contbtn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left}
+.contbtn small{font-family:var(--f-num);font-size:.7rem;color:var(--ink-on-tallow);opacity:.75}
+.best{margin:0;font-family:var(--f-num);font-size:.78rem;color:var(--ash)}
+.ver{margin:8px 0 0;font-family:var(--f-num);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ash);opacity:.7}
+.rules{border-top:1px solid var(--seam);padding-top:12px}
+.rules h2{margin:0 0 6px;font-family:var(--f-display);font-weight:500;font-size:1.35rem;color:var(--bone)}
+.rules ul,.box ul{margin:0;padding-left:18px;display:grid;gap:7px;color:var(--ash);max-width:62ch}
+.rules li b,.box li b{color:var(--bone);font-weight:500}
+
+/* Modal */
+.modal{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 20px) 16px calc(env(safe-area-inset-bottom,0px) + 20px);background:var(--veil)}
+/* .box hides sideways overflow: the More below cue's fade reaches 20px past a 16px padding on short screens, and once a box
+   scrolled, it slid 4px sideways under a thumb (found by the seeds layout check) */
+.box{width:100%;max-width:640px;max-height:100%;overflow-y:auto;overflow-x:hidden;background:var(--stone);border:1px solid var(--seam);border-radius:10px;padding:20px}
+.box h2{margin:0 0 8px;font-family:var(--f-display);font-weight:700;font-size:2.1rem;line-height:.95;color:var(--tallow);text-wrap:balance}
+.box h2.bad{color:var(--wound)}
+.box > p{margin:0 0 14px;color:var(--ash);max-width:60ch}
+.box .note{font-size:.82rem}
+.statline{font-family:var(--f-num);font-size:.8rem;color:var(--bone)}
+/* seeds (#95): the stair's name, its code and the copy button, at the foot of the pause, death and morning screens */
+.seed-line{display:flex;flex-direction:column;gap:6px;margin-top:12px;padding-top:10px;border-top:1px solid var(--seam)}
+.seed-name{font-family:var(--f-display);font-size:1.05rem;color:var(--tallow);line-height:1.15}
+.seed-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.seed-code{font-family:var(--f-num);font-size:.86rem;letter-spacing:.06em;color:var(--bone);user-select:all;-webkit-user-select:all;overflow-wrap:anywhere}
+.btn.seed-copy{min-height:40px;padding:6px 14px;font-size:.82rem;flex:0 0 auto}
+.seed-again{font-size:.8rem;color:var(--ash)}
+.seed-dev{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.seed-in{flex:1 1 180px;min-width:0;min-height:40px;padding:6px 10px;font:16px var(--f-num);letter-spacing:.04em;color:var(--bone);background:var(--abyss);border:1px solid var(--seam);border-radius:6px;text-transform:uppercase}
+.choices{display:grid;gap:10px}
+@media (min-width:600px){.choices{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.choice{text-align:left;padding:12px;border-radius:8px;border:1px solid var(--seam);background:var(--slab);display:flex;flex-direction:column;gap:5px;min-width:0}
+.choice .tg{font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:var(--brine)}
+.choice.relic .tg{color:var(--tallow)}
+.choice.bind .tg{color:var(--madness)}
+.choice.curse .tg{color:var(--wound)}
+.choice.curse{border-color:rgba(218,90,75,.35)}
+.choice.patron{border-color:rgba(106,169,159,.45);background:linear-gradient(180deg,rgba(106,169,159,.08),transparent 60%),var(--slab)}
+.choice.off{opacity:.45}
+.choice.kit-locked .tg{color:var(--ash)}
+.choice.owned{border-color:var(--tallow)}
+.choice em{display:block;margin-top:4px;font-style:normal;color:var(--madness);font-size:.8rem}
+.box.wide{max-width:860px}
+@media (min-width:600px){.box.wide .choices{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}}
+.choice b{font-family:var(--f-display);font-weight:500;font-size:1.25rem;line-height:1.05}
+.choice span{font-size:.86rem;color:var(--ash)}
+.mactions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+/* the Knucklebones table, painted on a canvas inside the landing box */
+.bones-cv{display:block;width:100%;height:clamp(200px,33vh,300px);touch-action:manipulation;cursor:pointer;margin:2px 0 10px;border-radius:8px;box-shadow:0 0 0 1px var(--seam);background:#09090b}
+.bones-wait{display:block;color:var(--ash);font-style:italic}
+@media (max-height:500px){.bones-cv{height:150px;margin-bottom:8px}}
+.box > p:has(.bones-cv){max-width:none}
+.bones-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.bones-cols .choice{padding:9px 10px;gap:3px}
+.bones-cols .choice:disabled{opacity:.45;cursor:default}
+@media (max-height:500px){.bones-cols .choice{padding:6px 8px;gap:1px}.bones-cols .choice .tg{display:none}}
+/* "more below": a box with more to scroll fades at the bottom and says so. The cue is 0px tall, so showing it moves nothing.
+   The fade lets taps through; the pill takes them and scrolls to the bottom (Criss kept tapping it and nothing happened, and the
+   tap went through to whatever lay under it). Its ::after makes the target thumb-sized without making the pill any bigger */
+.mmore{position:sticky;bottom:0;height:0;pointer-events:none}
+.mmore::before{content:"";position:absolute;left:-20px;right:-20px;bottom:-20px;height:84px;background:linear-gradient(rgba(18,22,24,0),var(--stone) 70%)}
+.mmore button{position:absolute;left:50%;bottom:-10px;transform:translateX(-50%);pointer-events:auto;padding:4px 12px;border-radius:999px;background:var(--slab);border:1px solid var(--tallow);color:var(--tallow);font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;line-height:1.4}
+.mmore button::after{content:"";position:absolute;inset:-12px -10px}
+.mactions.stack{flex-direction:column;align-items:stretch;max-width:340px}
+/* the Roster: one card per kit, a painted portrait on each. The portrait keeps its 3:4 shape from the first frame, so nothing shifts as it paints (rule 2) */
+.rost-row{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 10px;margin:0 -2px;scrollbar-width:none}
+.rost-row::-webkit-scrollbar{display:none}
+.rost-card{position:relative;overflow:hidden;flex:1 0 clamp(118px,36vw,150px);max-width:176px;scroll-snap-align:start;padding:6px 6px 8px;gap:2px;transition:transform .2s,border-color .2s}
+.rost-card .rost-port{display:block;width:100%;height:auto;aspect-ratio:3/4;border-radius:6px;background:#050607;margin-bottom:4px}
+.rost-card b{font-size:1.02rem;line-height:1.05}
+.rost-card .tg{font-size:.56rem}
+.rost-card .rost-sub{font-size:.72rem;line-height:1.25}
+.rost-card.on{border-color:var(--tallow);transform:translateY(-3px);box-shadow:0 6px 18px var(--shadow)}
+.rost-card.on .tg{color:var(--tallow)}
+.rost-card.kit-locked{opacity:.8}
+.rost-card.kit-locked .rost-sub{color:var(--tallow)}
+/* lamplight sweeps across the card you choose */
+.rost-card.on::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 30%,rgba(237,180,90,.22) 50%,transparent 70%);transform:translateX(-120%);animation:rostSweep .9s ease-out forwards}
+@keyframes rostSweep{to{transform:translateX(120%)}}
+@media (prefers-reduced-motion:reduce){.rost-card{transition:none}.rost-card.on::after{animation:none;display:none}.rost-card.on{transform:none}}
+.rost-info{min-height:7.5em;padding:2px 2px 0;font-size:.86rem;color:var(--ash);max-width:62ch}
+.rost-info p{margin:4px 0 0}
+.rost-info .rost-who{font-family:var(--f-display);font-weight:500;font-size:1.3rem;color:var(--bone)}
+.rost-info .rost-kitn{font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:var(--tallow)}
+.rost-info .rost-line{font-style:italic;color:var(--bone)}
+.rost-info .rost-how{color:var(--tallow)}
+.rost-info .rost-st{font-family:var(--f-num);font-size:.72rem}
+.book-e canvas.book-port{width:54px;height:72px;border-radius:5px}
+@media (max-height:500px){.rost-card{flex:1 0 96px;max-width:120px}.rost-card .rost-sub{display:none}.rost-info{min-height:5em}}
+/* the reveal of a kit just earned: the portrait floods with light, then the name. The text is there from the first frame (clear, not hidden), so nothing shifts when it fades in */
+.urv{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.urv-port{display:block;width:clamp(150px,52vw,230px);height:auto;aspect-ratio:3/4;border-radius:8px;background:#050607;border:1px solid var(--seam)}
+.urv-txt{opacity:0;transition:opacity .6s}
+.urv-txt.on{opacity:1}
+.urv-kit{display:block;font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:var(--tallow)}
+.urv-who{display:block;font-family:var(--f-display);font-weight:500;font-size:1.6rem;line-height:1.05;color:var(--bone)}
+.urv-how{display:block;margin-top:4px;font-variant-caps:all-small-caps;letter-spacing:.08em;font-size:.86rem;color:var(--ash)}
+.urv-line{display:block;margin-top:6px;color:var(--bone)}
+@media (max-height:500px){.urv{flex-direction:row;justify-content:center;gap:16px;text-align:left}.urv-port{width:auto;height:min(50vh,200px)}.urv-who{font-size:1.35rem}}
+
+/* Map Overlay */
+#mapOverlay{position:fixed;inset:0;z-index:100;background:#050607;touch-action:none;display:flex;flex-direction:column}
+#mapCv{flex:1;width:100%;height:100%;display:block}
+.dsc-glyph{width:1.15em;height:1.15em;vertical-align:-.22em;margin-right:.35em;color:var(--tallow)}
+.choice.dsc-door{border-color:rgba(237,180,90,.5);background:linear-gradient(180deg,rgba(237,180,90,.07),transparent 60%),var(--slab)}
+.choice em.dsc-em{color:var(--tallow)}
+.dsc-tip{display:block;margin-top:8px;padding:8px 10px;border-left:2px solid var(--tallow);color:var(--bone);font-size:.88rem}
+#dscOverlay{position:fixed;inset:0;z-index:101;background:#050607;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+#dscCv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.dsc-hud{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;gap:12px;pointer-events:none;
+  padding:calc(10px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 0 calc(16px + env(safe-area-inset-left));
+  font-family:var(--f-num);font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ash);white-space:nowrap}
+.dsc-hud b{display:inline-block;min-width:1.1em;text-align:center;color:var(--bone);font-weight:500}
+.dsc-stat.is-bad b{color:var(--wound)}
+.dsc-prompt{position:absolute;left:0;right:0;bottom:0;pointer-events:none;text-align:center;color:var(--bone);font-size:.95rem;opacity:.8;
+  padding:0 calc(16px + env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
+.dsc-prompt.is-gone{visibility:hidden}
+.dsc-cardwrap{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;pointer-events:none;
+  padding:calc(16px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
+.dsc-card{pointer-events:auto;width:100%;max-width:420px;max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:7px;text-align:left;cursor:pointer;
+  padding:16px 18px;border-radius:10px;border:1px solid var(--seam);background:rgba(14,17,19,.95);color:var(--ash);font:inherit;font-size:.92rem;line-height:1.35}
+.dsc-card b{font-family:var(--f-display);font-weight:500;font-size:1.5rem;line-height:1.05;color:var(--bone)}
+.dsc-card i{font-style:normal;font-family:var(--f-num);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--tallow);margin-top:4px}
+.dsc-pledge b{max-width:42vw;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
+.dsc-ctag{font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:var(--tallow)}
+.map-skip{position:absolute;bottom:20px;right:20px;color:var(--ash);font-family:var(--f-num);font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;opacity:.6}
+
+/* Slider Overrides */
+input[type=range] {
+  -webkit-appearance: none;
+  width: 100%;
+  background: transparent;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  height: 16px; width: 16px;
+  border-radius: 50%;
+  background: var(--tallow);
+  cursor: pointer;
+  margin-top: -6px;
+}
+input[type=range]::-moz-range-thumb {
+  height: 16px; width: 16px;
+  border-radius: 50%;
+  background: var(--tallow);
+  cursor: pointer;
+  border: none;
+}
+input[type=range]::-webkit-slider-runnable-track {
+  width: 100%; height: 4px;
+  cursor: pointer;
+  background: var(--seam);
+  border-radius: 2px;
+}
+input[type=range]::-moz-range-track {
+  width: 100%; height: 4px;
+  cursor: pointer;
+  background: var(--seam);
+  border-radius: 2px;
+}
+
+@media (max-width:560px){
+  .pausebtn .pl{display:none}
+  .calls .btn.call{min-width:0}
+}
+@media (prefers-reduced-motion:reduce){.banner,.trophy-banner,.hint,.meter i,.meter b{transition:none}}
+#app.side{display:grid;grid-template-columns:minmax(128px,168px) minmax(0,1fr) minmax(178px,224px);grid-template-rows:minmax(0,1fr);gap:0 10px;max-width:none;
+  padding:max(6px,env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px)) max(6px,env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px))}
+.side .hud{flex-direction:column;flex-wrap:nowrap;align-items:stretch;justify-content:flex-start;gap:9px;min-height:0;overflow-y:auto;border-bottom:0;border-right:1px solid var(--seam);padding:2px 10px 2px 0}
+.side .where{margin-right:0}
+.side .where span{font-size:1.12rem}
+.side .meter,.side .meter.madm{width:100%}
+.side .pausebtn{margin-top:auto;justify-content:center;order:2}
+.side .relbar{order:1;flex:0 0 auto;justify-content:flex-start}
+.side .pausebtn .pl{display:inline}
+.side .stage{min-height:0}
+.side .cmdbar{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:6px;min-height:0;border-top:0;border-left:1px solid var(--seam);padding:2px 0 2px 10px}
+.side .tray{flex:1 1 0;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:start;gap:5px;overflow-x:hidden;overflow-y:auto}
+.side .titem{width:auto}
+.side .rites{flex:0 0 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.side .rite{min-width:0}
+.side .calls{margin-left:0}
+.side .calls .btn.call{flex:1 1 auto;min-width:0}
+.side .modebar{flex:0 0 auto;min-height:0;max-height:none;flex-direction:column;align-items:stretch;gap:6px;padding:8px 8px 8px 11px}
+.side .modebar b,.side .modebar span{white-space:normal}
+/* sideways, the upgrade panel covers the tools column instead of the (small) board */
+.side .sheet{position:fixed;z-index:7;left:auto;right:max(10px,env(safe-area-inset-right,0px));top:max(6px,env(safe-area-inset-top,0px));bottom:max(6px,env(safe-area-inset-bottom,0px));width:224px;max-height:none}
+/* pop-ups stay clear of the notch, and fit short screens without scrolling */
+.screen,.modal{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+@media (max-height:500px){
+  .modal{padding-top:max(8px,env(safe-area-inset-top,0px));padding-bottom:max(8px,env(safe-area-inset-bottom,0px))}
+  .box{padding:14px 16px}
+  .box h2{font-size:1.6rem}
+  .box > p{margin-bottom:8px}
+  .mactions.stack{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:none;margin-top:8px}
+  .mactions.stack .btn{padding:8px 12px}
+}
+
+/* === the title (10 Nov 2026): the scene fills the screen and the menu stands over it. Only the buttons and the heading take taps;
+   everything else falls through to the scene, where the finger is part of it (drawTitle) === */
+#title.screen{display:block;padding:0;background:#030408;overflow-y:auto}
+#title #titleCv{position:fixed;inset:0;width:100%;height:100%;max-width:none;aspect-ratio:auto;display:block;image-rendering:pixelated;z-index:0}
+.title-strike{position:fixed;inset:0;z-index:2;display:flex;align-items:flex-end;justify-content:center;padding:0 16px calc(env(safe-area-inset-bottom,0px) + 22vh);
+  background:none;border:0;color:var(--bone);font-family:var(--f-num);font-size:.8rem;letter-spacing:.22em;text-transform:uppercase;cursor:pointer;animation:title-breathe 2.4s ease-in-out infinite}
+@keyframes title-breathe{50%{opacity:.35}}
+#title .title-inner{position:relative;z-index:1;width:100%;max-width:520px;min-height:100%;margin:0 auto;display:flex;flex-direction:column;justify-content:space-between;gap:18px;pointer-events:none;
+  padding:calc(env(safe-area-inset-top,0px) + 28px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 14px) max(16px,env(safe-area-inset-left,0px));
+  animation:title-rise 1.4s ease-out both}
+@keyframes title-rise{from{opacity:0;transform:translateY(10px)}}
+#title .title-inner button,#title .title-inner h1{pointer-events:auto}
+.title-head{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+#title .eyebrow{color:var(--brine);letter-spacing:.28em;opacity:.9}
+#title .title-inner h1{margin:0;font-size:clamp(2.9rem,13vw,4.6rem);line-height:.9;
+  text-shadow:0 2px 0 #120b04, 0 0 24px rgba(237,180,90,.4), 0 0 58px rgba(218,90,75,.18);
+  transition:text-shadow 1.4s ease, color 1.4s ease}
+#title .title-inner.is-guttering h1{
+  color:#d99b52;
+  text-shadow:-2px 0 0 rgba(169,124,226,.55), 2px 0 0 rgba(218,90,75,.55), 0 0 34px rgba(169,124,226,.35)}
+#title .tag{font-size:.98rem;opacity:.85;max-width:30ch;text-shadow:0 1px 0 #000}
+.title-menu{display:flex;flex-direction:column;gap:8px}
+#title .title-actions{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:8px}
+#title .btn{
+  background:rgba(12,15,18,.84);text-align:left;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05), 0 4px 12px rgba(0,0,0,.45)}
+#title .btn small{display:block;font-family:var(--f-body);font-weight:400;font-size:.82rem;line-height:1.25;letter-spacing:0;text-transform:none;opacity:.85}
+#title .btn small:empty{display:none}
+#title .btn.call{
+  background:linear-gradient(180deg, #f3c16d 0%, #d89636 100%);
+  border-color:#f5c97b;
+  box-shadow:inset 0 1px 0 rgba(255,250,230,.55), 0 0 24px rgba(237,180,90,.28), 0 6px 18px rgba(0,0,0,.65)}
+#title .tm-main{display:flex;flex-direction:column;align-items:flex-start;gap:1px}
+#title .tm-main .tm-run{font-family:var(--f-num);font-size:.64rem;letter-spacing:.06em;text-transform:uppercase}
+#title .tm-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+#title .tm-row small{text-align:right;color:var(--ash)}
+.tm-tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+#title .tm-tiles .btn{display:flex;flex-direction:column;justify-content:center;gap:1px;min-height:48px;padding:8px 12px}
+#title .tm-tiles small{color:var(--brine);font-family:var(--f-num);font-size:.64rem;letter-spacing:.04em}
+#title .best,#title .ver{text-align:center;text-shadow:0 1px 0 #000}
+#title .title-upd{text-align:center;border-color:var(--brine);color:var(--brine)}
+/* short and wide: the stair stands at the left and the menu takes the right */
+#title.is-side .title-inner{margin:0 0 0 auto;max-width:min(54%,520px);gap:8px;padding-top:calc(env(safe-area-inset-top,0px) + 8px)}
+#title.is-side .title-head{gap:2px}
+#title.is-side .title-inner h1{font-size:clamp(1.9rem,6.5vw,3rem)}
+#title.is-side .tag{display:none}
+#title.is-side .title-actions{display:grid;grid-template-columns:1fr 1fr}
+#title.is-side #townBtn,#title.is-side .tm-tiles,#title.is-side #continueBtn[hidden]+#descendBtn{grid-column:1/-1}
+#title.is-side .tm-tiles{grid-template-columns:repeat(4,1fr)}
+#title.is-side .tm-tiles .btn{padding:6px 8px;font-size:.86rem}
+@media (prefers-reduced-motion:reduce){.title-strike,#title .title-inner{animation:none}}
