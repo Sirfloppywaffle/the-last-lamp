@@ -45,7 +45,7 @@
 
 For the patterns as they stand after step 9 (the `#townAct` offer, town tips, the Lodge's scene switch, the devices test), see `.claude/skills/town-patterns/SKILL.md`.
 
-Everything is in `src/game.html`, in the section `/* ---------------- Saltmouth (Expansion 3, the town above the stair) ---------------- */`, just before `/* ---------------- loop ---------------- */`. Search for these names.
+Everything is in `src/js/town/` (`docs/CODEMAP.md` says which file holds what). Search for these names.
 
 **Data**
 - `TOWN_MAP`: 24 strings of 24 characters. `^` rock, `~` sea, `#` building, `H` Head-frame, `o` brazier, `T` tree, `+` grave, `|` fence: solid (`TOWN_SOLID`). `.` earth, `,` cobbles, `=` deck: walkable. Change the map only by editing these strings, keeping each 24 long.

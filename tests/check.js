@@ -16,7 +16,10 @@ let badFile=false;
 for(const f of page.files.filter(f=>f.endsWith('.js'))){
   let t=fs.readFileSync(path.join(__dirname,'..','src',f),'utf8');
   if(f==='js/core/start.js')t=t.replace('(()=>{','     ');
-  if(f==='js/core/loop.js'){const i=t.lastIndexOf('})();'); t=t.slice(0,i)+t.slice(i+5);}
+  if(f==='js/core/loop.js'){const i=t.lastIndexOf('})();'), after=t.slice(i+5).replace(/\/\*[\s\S]*?\*\/|\/\/.*/g,'').trim();
+    if(i<0){badFile=true; problems.push('src/js/core/loop.js has lost its last line, })();, which closes the game\'s one shared function'); continue;}
+    if(after){badFile=true; problems.push('src/js/core/loop.js has code after })();, outside the game\'s one shared function: '+after.slice(0,60)); continue;}
+    t=t.slice(0,i);}
   try{new vm.Script('(function(){"use strict";'+t+'\n})',{filename:'src/'+f});}
   catch(e){badFile=true; const n=/:(\d+)\b/.exec((e.stack||'').split('\n')[0]), last=t.trimEnd().split('\n').length;
     problems.push(`syntax error in src/${f}, line ${n?Math.min(+n[1],last):'?'}: ${e.message}. A file must hold whole functions and tables: if this is the end of the file, a bracket above is not closed`);}
@@ -32,8 +35,9 @@ js=js
 
 // 1b. no top-level function is written twice: the page would quietly use the later one. KNOWN: Saltmouth's two townCostText() do the
 // same; it goes once the split is done, since taking one out changes the page
-{const KNOWN=['townCostText'], seen={}, text=html.split('\n'); lines.forEach((l,i)=>{const m=/^(?:async )?function\*? ([\w$]+)/.exec(text[i]); if(!m||KNOWN.includes(m[1]))return;
-    if(seen[m[1]])problems.push(`function ${m[1]} is written twice: ${seen[m[1]]} and ${at(i+1)}`); else seen[m[1]]=at(i+1);});}
+{const KNOWN={townCostText:2}, n={}, seen={}, text=html.split('\n'); lines.forEach((l,i)=>{const m=/^(?:async\s+)?function\s*\*?\s*([\w$]+)/.exec(text[i]); if(!m)return;
+    n[m[1]]=(n[m[1]]||0)+1; if(n[m[1]]<=(KNOWN[m[1]]||1)){seen[m[1]]=at(i+1); return;}
+    problems.push(`function ${m[1]} is written twice: ${seen[m[1]]} and ${at(i+1)}`);});}
 
 // 2. hash(a,b,s) needs all three arguments (with two it returns NaN and things silently vanish)
 for(const m of js.matchAll(/\bhash\(([^()]*(?:\([^()]*\)[^()]*)*)\)/g)){

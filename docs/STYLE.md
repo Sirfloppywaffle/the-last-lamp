@@ -27,7 +27,7 @@ A drowned stair under a dying town, seen from a **low top-down** angle, lit by *
 
 There are **two palette systems**, one for each half of the game.
 
-**Saltmouth (the town) is locked to `PX`.** It's in `src/game.html`: about 30 colours named by letters, with each Keeper's own colours on uppercase letters. Town art is stored as rows of those letters, so it can't leave the palette, and `loops.test.js` checks every letter. A new letter needs a reason in its PR; only `z` is free. Every PixelLab call for the town passes `PX` as hex.
+**Saltmouth (the town) is locked to `PX`.** It's in `src/js/town/kits.js`: about 30 colours named by letters, with each Keeper's own colours on uppercase letters. Town art is stored as rows of those letters, so it can't leave the palette, and `loops.test.js` checks every letter. A new letter needs a reason in its PR; only `z` is free. Every PixelLab call for the town passes `PX` as hex.
 
 **The stair has a palette per set, in `art/palette.json`** (swatches: `art/palette.png`). Each set's palette is learned from the art Criss has approved (§7):
 
