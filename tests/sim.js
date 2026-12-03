@@ -168,6 +168,8 @@ function playRun({kit,seed,depth,smart,rites:castRites}){
         if(!pick)pick=ok[0]||d.doors.map((x,i)=>({x,i})).find(o=>!o.x.descent); if(!pick)return false;
         fl.door=pick.x.room; T.chooseDoor(d,pick.i); continue;}
       if(d.step==='room'){const r=d.room;
+        /* the bones table is the only door left now and then: walk past it. Its throws take real time, which the bot never waits for */
+        if(r.type==='bones'){const w=act(/^Walk past/); if(w){w.click(); continue;}}
         if(r.type==='merchant'&&!bought&&ch.length&&T.run.ess>=250){bought=true; ch[0].click(); continue;}
         if((r.type==='rest'||r.type==='reliquary'||r.type==='event')&&ch.length){ch[0].click(); continue;}
         const a=act(/Take the stair|Walk away|Descend/); if(a){a.click(); continue;}}

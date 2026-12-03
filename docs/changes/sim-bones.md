@@ -1,0 +1,1 @@
+- **The simulator walks past the Knucklebones** (Criss, 2 Dec 2026; Claude; tools only, no change to play). When every other door was one it avoids, the bot sat down at the bones table, whose throws take real time, and its run stopped there (17 of 400 runs); now it takes the table's way past.
