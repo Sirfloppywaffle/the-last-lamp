@@ -11,12 +11,12 @@ const lineOf=(i,s=html)=>s.slice(0,i).split('\n').length, whereOf=(i,s=html)=>at
 if(fs.existsSync(path.join(__dirname,'..','index.html')))problems.push('there is an index.html in the main folder: the game is in src/ now (AGENTS.md section 5). Move the edit there and delete this file');
 
 // 1. every script file parses by itself, so a missing bracket is reported in its own file and not at the end of the page; then every
-// inline <script> as a whole (two files that declare the same name). start.js opens the game's one shared function and loop.js closes it
+// inline <script> as a whole (two files that declare the same const or let; 1b looks for functions). start.js opens the game's one shared function and loop.js closes it
 let badFile=false;
 for(const f of page.files.filter(f=>f.endsWith('.js'))){
   let t=fs.readFileSync(path.join(__dirname,'..','src',f),'utf8');
   if(f==='js/core/start.js')t=t.replace('(()=>{','     ');
-  if(f==='js/core/loop.js')t=t.replace(/\}\)\(\);\s*$/,'');
+  if(f==='js/core/loop.js'){const i=t.lastIndexOf('})();'); t=t.slice(0,i)+t.slice(i+5);}
   try{new vm.Script('(function(){"use strict";'+t+'\n})',{filename:'src/'+f});}
   catch(e){badFile=true; const n=/:(\d+)\b/.exec((e.stack||'').split('\n')[0]), last=t.trimEnd().split('\n').length;
     problems.push(`syntax error in src/${f}, line ${n?Math.min(+n[1],last):'?'}: ${e.message}. A file must hold whole functions and tables: if this is the end of the file, a bracket above is not closed`);}
@@ -29,6 +29,11 @@ for(const m of scripts){const i=m.index+m[0].indexOf(m[1]); js=js.slice(0,i)+m[1
 js=js
   .replace(/\/\*[\s\S]*?\*\//g,m=>m.replace(/[^\n]/g,' '))   // blank out block comments (keep line numbers)
   .replace(/^[ \t]*\/\/.*$/gm,m=>' '.repeat(m.length));            // and whole-line // comments
+
+// 1b. no top-level function is written twice: the page would quietly use the later one. KNOWN: Saltmouth's two townCostText() do the
+// same; it goes once the split is done, since taking one out changes the page
+{const KNOWN=['townCostText'], seen={}, text=html.split('\n'); lines.forEach((l,i)=>{const m=/^(?:async )?function\*? ([\w$]+)/.exec(text[i]); if(!m||KNOWN.includes(m[1]))return;
+    if(seen[m[1]])problems.push(`function ${m[1]} is written twice: ${seen[m[1]]} and ${at(i+1)}`); else seen[m[1]]=at(i+1);});}
 
 // 2. hash(a,b,s) needs all three arguments (with two it returns NaN and things silently vanish)
 for(const m of js.matchAll(/\bhash\(([^()]*(?:\([^()]*\)[^()]*)*)\)/g)){
