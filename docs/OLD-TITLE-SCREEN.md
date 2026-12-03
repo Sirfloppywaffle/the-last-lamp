@@ -3,7 +3,7 @@
 Kept so we can fall back if the new title scene ever has to go. It is **not** in use: the scene from Gemini's main menu overhaul replaced it (Criss, 23 Oct 2026).
 
 ## To restore it
-1. In `index.html`, delete the block from `/* === LOVECRAFTIAN TITLE OVERHAUL === */` to the end of that CSS (just before `</style>`).
+1. In `src/game.html`, delete the block from `/* === LOVECRAFTIAN TITLE OVERHAUL === */` to the end of that CSS (just before `</style>`).
 2. Replace the block from `/* title canvas: the new scene` up to `/* ---------------- loop ---------------- */` with the JavaScript below.
 3. The loop already calls `drawTitle(now/1000)` while the title shows, so nothing else changes.
 

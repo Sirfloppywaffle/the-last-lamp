@@ -1,7 +1,8 @@
 // Fast checks that need no browser: the game script must parse, and the traps we've already fallen into
 // (AGENTS.md section 6) must not come back. Run: node check.js
 const fs=require('fs'), path=require('path'), vm=require('vm');
-const {html,lines}=require('../tools/build').assemble();   // the page as built, and the source file and line each of its lines came from
+let page; try{page=require('../tools/build').assemble();}catch(e){console.log('FAIL  the game does not build: '+e.message); process.exit(1);}
+const {html,lines}=page;   // the page as built, and the source file and line each of its lines came from
 const problems=[], warnings=[];
 const at=n=>{const l=lines[n-1]; return l?l.file+':'+l.line:'the built page:'+n;};
 const lineOf=(i,s=html)=>s.slice(0,i).split('\n').length, whereOf=(i,s=html)=>at(lineOf(i,s));

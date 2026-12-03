@@ -8,22 +8,39 @@ const fs=require('fs'), path=require('path');
 const ROOT=path.join(__dirname,'..'), SRC=path.join(ROOT,'src'), DIST=path.join(ROOT,'dist','index.html');
 const INCLUDE=/^@include (\S+)$/;
 
+// every file in src/, as its path from there, spelled exactly as on the disk (Windows would take any upper or lower case)
+function list(src,dir=''){
+  return fs.readdirSync(path.join(src,dir),{withFileTypes:true}).sort((a,b)=>a.name<b.name?-1:1)
+    .flatMap(e=>e.isDirectory()?list(src,dir+e.name+'/'):[dir+e.name]);
+}
+// a source file's text. Anything that would quietly change the page stops the build instead
+function read(src,file){
+  const buf=fs.readFileSync(path.join(src,file)), bad=why=>{throw new Error('src/'+file+' '+why);};
+  let text; try{text=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(buf);}catch(e){bad('is not valid UTF-8: save it as UTF-8');}
+  if(text.includes('﻿'))bad('has a hidden byte order mark: save it as UTF-8 without one');
+  if(text.includes('\r'))bad('has Windows line endings: save it with LF');
+  if(!text.endsWith('\n'))bad('must end with a new line');
+  return text;
+}
 // the page's text, and where each of its lines came from: lines[i] is {file, line} for the page's line i+1
 function assemble(src=SRC){
-  const out=[], lines=[], used=new Set();
-  (function add(file){
-    if(used.has(file))throw new Error(file+' is included twice');
+  const out=[], lines=[], used=new Set(), files=list(src);
+  (function add(file,by){
+    if(!files.includes(file)){
+      const near=files.find(f=>f.toLowerCase()===file.toLowerCase());
+      throw new Error(by+'there is no src/'+file+(near?', only src/'+near+': upper and lower case must match':' (write the path from src/, like css/base.css)'));
+    }
+    if(used.has(file))throw new Error(by+'src/'+file+' is included twice');
     used.add(file);
-    const full=path.resolve(src,file);
-    if(!full.startsWith(path.resolve(src)+path.sep))throw new Error(file+' is outside src/');
-    const text=fs.readFileSync(full,'utf8');
-    if(text.includes('\r'))throw new Error('src/'+file+' has Windows line endings: save it with LF');
-    if(!text.endsWith('\n'))throw new Error('src/'+file+' must end with a new line');
-    text.slice(0,-1).split('\n').forEach((l,i)=>{
-      const m=INCLUDE.exec(l);
-      if(m)add(m[1]); else {out.push(l); lines.push({file:'src/'+file,line:i+1});}
+    read(src,file).slice(0,-1).split('\n').forEach((l,i)=>{
+      const here='src/'+file+':'+(i+1), m=INCLUDE.exec(l);
+      if(m)add(m[1],here+': ');
+      else if(l.includes('@include'))throw new Error(here+': an include must be the whole line, "@include <file>", with one space and nothing else');
+      else {out.push(l); lines.push({file:'src/'+file,line:i+1});}
     });
-  })('game.html');
+  })('game.html','');
+  const lost=files.filter(f=>!used.has(f));
+  if(lost.length)throw new Error('nothing includes '+lost.map(f=>'src/'+f).join(', '));
   return {html:out.join('\n')+'\n', lines, files:[...used]};
 }
 function build(out=DIST){
