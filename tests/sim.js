@@ -168,6 +168,10 @@ function playRun({kit,seed,depth,smart,rites:castRites}){
         if(!pick)pick=ok[0]||d.doors.map((x,i)=>({x,i})).find(o=>!o.x.descent); if(!pick)return false;
         fl.door=pick.x.room; T.chooseDoor(d,pick.i); continue;}
       if(d.step==='room'){const r=d.room;
+        /* the bones table and the cage are the only doors left now and then: walk past them. The table's throws take real time, which
+           the bot never waits for, and the cage has no other way out with too little essence. No such button: stop at once, so the
+           report shows it, and never sit down */
+        if(r.type==='bones'||r.type==='cage'){const w=act(/^Walk past/); if(!w)return false; w.click(); continue;}
         if(r.type==='merchant'&&!bought&&ch.length&&T.run.ess>=250){bought=true; ch[0].click(); continue;}
         if((r.type==='rest'||r.type==='reliquary'||r.type==='event')&&ch.length){ch[0].click(); continue;}
         const a=act(/Take the stair|Walk away|Descend/); if(a){a.click(); continue;}}
@@ -232,7 +236,7 @@ function report(runs,secs){
   const kits=[...new Set(runs.map(r=>r.kit))], nF=Math.max(...runs.map(r=>r.floors.length));
   L.push('## Runs','','| Kit | Runs | Won | Died on floor 1 · 2 · 3 · 4 · 5 | Stuck |','|---|---|---|---|---|');
   for(const k of kits){const R=runs.filter(r=>r.kit===k), d=[0,0,0,0,0]; for(const r of R)if(r.result==='lost')d[Math.min(4,r.endFloor)]++;
-    L.push(`| ${k} | ${R.length} | ${pct(R.filter(r=>r.result==='won').length/R.length)} | ${d.map(x=>pct(x/R.length)).join(' · ')} | ${R.filter(r=>r.result==='stuck'||/odd/.test(r.result)).length} |`);}
+    L.push(`| ${k} | ${R.length} | ${pct(R.filter(r=>r.result==='won').length/R.length)} | ${d.map(x=>pct(x/R.length)).join(' · ')} | ${R.filter(r=>/stuck|odd|error/.test(r.result)).length} |`);}
   /* the difficulty curve: what each floor sends, whoever plays it (every kit's floors together; a wave the run died in counts
      only what came before the lamp went out) */
   L.push('','## The difficulty curve','','What each floor sends, averaged over every run that played it: its waves and entrances, the creatures and the health they bring (the floor’s whole, and its heaviest wave), and the kinds met there for the first time on the stair.','',
