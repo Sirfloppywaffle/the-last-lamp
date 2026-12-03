@@ -37,6 +37,13 @@ const fails=[]; const ok=(c,m,d)=>{if(!c)fails.push(m+(d!==undefined?' '+JSON.st
     setup(); e=mk(1,10,.45); run(1+27); out.at09=T.F.tears; run(8); out.at12=T.F.tears;
     setup(); e=mk(1,10,.52); run(60); out.at52=T.F.tears; setup(); e=mk(1,10,.5); run(60); out.at50=T.F.tears;
     setup(); e=mk(1,4.3,.45); run(60); out.near43=T.F.tears;
+    // at its own pace: with 4.9 to go no tear opens (it would come to nothing), with 5.3 it opens and it steps
+    const pace=(left)=>{setup(); const v=T.spawnFoe('veinwalker',1,len(1)-left); v.max=1000; v.hp=450; let opened=false; for(let k=0;k<60;k++){T.update(1/30); if(v.tearT>0)opened=true;} return [opened,T.F.tears];};
+    out.pace49=pace(4.9); out.pace53=pace(5.3);
+    // a road too short by a little is not one it can take
+    setup(); e=mk(0,18.5,.45); run(60); out.shortRoad=[T.F.tears,!(e.tearT>0),e.gate];
+    // on a fork's side way its own road is the one it splits from: it never tears onto that
+    out.fork=[]; for(const fl of [1,2])for(const v of [0,1,2]){T.setMapV(v); setup(fl); const F=T.F; for(const fk of F.forks)for(const o of fk.opts.slice(1)){const f0=fk.opts[0]; const v2=T.spawnFoe('veinwalker',o,fk.d+1.5); v2.max=1000; v2.hp=450; v2.def=Object.assign({},v2.def,{spd:.0001}); run(60); if(v2.gate===f0&&T.F.nRoots>1)out.fork.push([fl,v,o,f0]);}} T.setMapV(0);
     // a pin or a haul stops the second too
     setup(); e=mk(1,10,.45); run(5); e.pinT=3; run(60); out.pinned=T.F.tears;
     setup(); e=mk(1,10,.45); run(5); e.haulT=3; e.haulLeft=.01; run(60); out.hauled=T.F.tears;
@@ -74,6 +81,8 @@ const fails=[]; const ok=(c,m,d)=>{if(!c)fails.push(m+(d!==undefined?' '+JSON.st
   ok(r.stunned[0]===0&&r.stunned[1]===1,'a stun stops the second',r.stunned); ok(r.after===1,'and lets it pass after',r.after);
   ok(r.air.every(x=>x===true||x===1),'bolts in the air miss and a line lets go',r.air);
   ok(r.at09===0&&r.at12===1,'the warning lasts a second',[r.at09,r.at12]); ok(r.at52===0&&r.at50===0,'half or more: no tear',[r.at52,r.at50]);
+  ok(!r.pace49[0]&&r.pace49[1]===0,'with 4.9 to go no tear opens',r.pace49); ok(r.pace53[0]&&r.pace53[1]===1,'with 5.3 it opens and it steps',r.pace53);
+  ok(r.shortRoad[0]===0&&r.shortRoad[1]&&r.shortRoad[2]===0,'a road too short by a little is not taken',r.shortRoad); ok(!r.fork.length,'on a fork’s side way it never tears onto its own road',r.fork);
   ok(r.near43===1,'with 4.3 to go it still tears',r.near43); ok(r.pinned===0,'a pin stops the second',r.pinned); ok(r.hauled===0,'a haul stops the second',r.hauled);
   ok(r.litFar===0,'light by its landing counts',r.litFar); ok(r.litNear===0,'light by the lamp end counts',r.litNear); ok(r.litBehind===2,'light behind its landing does not',r.litBehind); ok(r.litBeam===0,'a mirror’s beam counts',r.litBeam);
   ok(r.closed[0]===0&&r.closed[1]===1&&r.closed[2],'too near by the step: the tear closes',r.closed);
