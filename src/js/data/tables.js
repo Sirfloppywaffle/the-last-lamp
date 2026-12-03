@@ -21,7 +21,7 @@ const FOES={
   /* the Nave's own (floor 3): Harpoons and Whaling Guns must aim at it, not at the ordinary creatures within GUARD_R of it */
   pallbearer:{n:'Pallbearer',hp:110,spd:.6,oil:2,ess:14,col:'#6B5F52',r:.42,guard:true},
   /* the Heart's own (floor 5): the first time it falls below half its life it tears through to another road (veinTick) */
-  veinwalker:{n:'Veinwalker',hp:60,spd:.95,oil:2,ess:10,col:'#D8CFBE',r:.34,tear:true},
+  veinwalker:{n:'Veinwalker',hp:100,spd:.95,oil:2,ess:10,col:'#D8CFBE',r:.34,tear:true},
   /* the Many-Mouthed's own (patron:'mouths'): they climb for what you built, and leave nothing when they die */
   gibberer:{n:'Gibberer',hp:22,spd:1.25,oil:1,ess:0,col:'#B89A8C',r:.24,patron:'mouths'},
   gorger:{n:'Gorger',hp:56,spd:.8,oil:2,ess:0,col:'#80586F',r:.36,patron:'mouths'},

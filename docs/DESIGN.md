@@ -306,7 +306,7 @@ Up to 3 at a time, each done within one descent: none until the Grimoire holds 1
 | `tithetaker` | The Tithe-taker | 400 | 0.5 | 8 | 0 | 0.5 |  |
 | `bellfather` | The Bellfather | 520 | 0.36 | 8 | 40 | 0.56 |  |
 | `pallbearer` | Pallbearer | 110 | 0.6 | 2 | 14 | 0.42 |  |
-| `veinwalker` | Veinwalker | 60 | 0.95 | 2 | 10 | 0.34 |  |
+| `veinwalker` | Veinwalker | 100 | 0.95 | 2 | 10 | 0.34 |  |
 | `gibberer` | Gibberer | 22 | 1.25 | 1 | 0 | 0.24 |  |
 | `gorger` | Gorger | 56 | 0.8 | 2 | 0 | 0.36 |  |
 | `husk` | Choir-Husk | 95 | 0.7 | 2 | 0 | 0.4 |  |
