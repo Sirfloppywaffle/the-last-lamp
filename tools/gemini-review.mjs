@@ -5,8 +5,7 @@
 //   "/gemini re-review"  → a fresh full review of the current diff
 //   anything else        → a reply in the conversation, with the whole thread as context
 //
-// It sends Gemini: AGENTS.md, the PR description, the diff, the full index.html at the PR's head
-// (when it fits), and the conversation so far. Then it posts Gemini's answer as a PR comment.
+// It sends Gemini: AGENTS.md, the PR description, the diff and the conversation so far. Then it posts Gemini's answer as a PR comment.
 // No dependencies; Node 20+.
 import fs from 'node:fs';
 
@@ -16,7 +15,6 @@ const GEM = env.GEMINI_API_BASE || 'https://generativelanguage.googleapis.com/v1
 const REPO = env.GITHUB_REPOSITORY;
 const MARK = '<!-- gemini-review -->';
 const MAX_COMMENT = 60000;          // GitHub's limit is 65,536 characters
-const BUDGET = 900_000;             // characters of context we're willing to send
 /* A changed line that is pixel-art data (a row table: thousands of characters of quoted strings) says nothing a reviewer can
    check, and an art PR's tables used to push the code and tests past the diff's cut (#151: 353 KB, the logic after 250 KB).
    Such a line is kept as a one-line marker, so the hunk still shows that the data changed */
@@ -151,8 +149,6 @@ async function main() {
   currentPR = number;
   const pr = await gh(`/repos/${REPO}/pulls/${number}`);
   const diff = trimData(await gh(`/repos/${REPO}/pulls/${number}`, { accept: 'application/vnd.github.v3.diff', raw: true }));
-  let game = '';
-  try { game = await gh(`/repos/${REPO}/contents/index.html?ref=${pr.head.sha}`, { accept: 'application/vnd.github.raw+json', raw: true }); } catch (e) { log('could not read index.html at head:', e.message); }
   const brief = fs.existsSync('AGENTS.md') ? fs.readFileSync('AGENTS.md', 'utf8') : '';
   const issueComments = await gh(`/repos/${REPO}/issues/${number}/comments?per_page=100`);
   const reviewComments = await gh(`/repos/${REPO}/pulls/${number}/comments?per_page=100`);
@@ -168,9 +164,6 @@ async function main() {
     `# Diff\n\`\`\`diff\n${diff.slice(0, 250_000)}${diff.length > 250_000 ? '\n… (diff truncated)' : ''}\n\`\`\``,
   ];
   if (thread) parts.push(`# Conversation so far\n${thread}`);
-  const used = parts.join('\n\n').length;
-  if (game && used + game.length < BUDGET) parts.push(`# Full index.html at the PR's head (for context; review the diff)\n\`\`\`html\n${game}\n\`\`\``);
-  else if (game) parts.push('# (Full index.html omitted: too large for this request. Review the diff and ask for specific code if needed.)');
   parts.push(mode === 'review' ? '# Your task\nWrite your review now, in the required shape.' : `# Your task\nReply to this message: "${ask}"`);
 
   const { model, text } = await askGemini(mode === 'review' ? SYSTEM_REVIEW : SYSTEM_REPLY, parts.join('\n\n'), mode);

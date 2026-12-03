@@ -3,3 +3,4 @@ tests/package-lock.json
 tests/.build/
 .DS_Store
 __pycache__/
+dist/

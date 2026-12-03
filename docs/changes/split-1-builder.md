@@ -1,0 +1,1 @@
+- **The game's source moves to `src/`** (Criss, 2 Dec 2026: split `index.html` so a session opens only the part it needs; built by Claude; tests, tools and docs only, no change to play). `node tools/build.js` joins it back into the one page players get, byte for byte the same; the tests, the previews and the live site build it fresh, and the built page is no longer in git.

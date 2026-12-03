@@ -1,6 +1,6 @@
 # The Last Lamp — Design Reference
 
-Every table below is generated from the live code (`index.html`) by `tests/gen-design.js` + `tools/gen_design.py`, so the numbers are exact as of the last regeneration. If you change a data table in the code, regenerate this file in the same PR (`cd tests && npm run design`). Hand-written sections are marked ✍️.
+Every table below is generated from the live code (`src/`) by `tests/gen-design.js` + `tools/gen_design.py`, so the numbers are exact as of the last regeneration. If you change a data table in the code, regenerate this file in the same PR (`cd tests && npm run design`). Hand-written sections are marked ✍️.
 
 **Global wave pacing:** wave group counts × `COUNT_MUL` = **1.35**, spawn gaps × `GAP_MUL` = **1.3**, group delays × `DELAY_MUL` = **1.25** (groups of 1, such as bosses and elites, are not multiplied).
 

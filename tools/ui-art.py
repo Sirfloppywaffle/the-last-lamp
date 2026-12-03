@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""The descent's pixel-art UI (the HUD's icons, the landing's frame and door icons) from PixelLab PNGs into index.html.
+"""The descent's pixel-art UI (the HUD's icons, the landing's frame and door icons) from PixelLab PNGs into src/game.html.
 
-    python3 tools/ui-art.py            # rewrite the block between the ui-art markers in index.html
-    python3 tools/ui-art.py --check    # exit 1 if the block in index.html is not what the sources make
+    python3 tools/ui-art.py            # rewrite the block between the ui-art markers in src/game.html
+    python3 tools/ui-art.py --check    # exit 1 if the block in src/game.html is not what the sources make
 (On Windows the command is python, not python3.) The check compares the images' pixels, not their compressed bytes: Python
 on Windows ships zlib-ng, which packs the same pixels into different bytes, so a block written there or on Linux passes on both.
 
@@ -22,7 +22,7 @@ import os, re, struct, sys, zlib, base64, importlib.util
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, 'art', 'ui')
-HTML = os.path.join(ROOT, 'index.html')
+HTML = os.path.join(ROOT, 'src', 'game.html')
 BEGIN = '/* ui-art: begin (written by tools/ui-art.py from art/ui/; change the tool or the art, never this block) */'
 END = '/* ui-art: end */'
 
@@ -243,7 +243,7 @@ def main():
     src = open(HTML, encoding='utf8').read()
     i, j = src.find(BEGIN), src.find(END)
     if i < 0 or j < 0:
-        sys.exit('index.html: the ui-art markers are missing (put "%s" and "%s" inside the <style>)' % (BEGIN, END))
+        sys.exit('src/game.html: the ui-art markers are missing (put "%s" and "%s" inside the <style>)' % (BEGIN, END))
     block = build()
     if '--check' in sys.argv:
         old = src[i:j + len(END)]

@@ -1,6 +1,6 @@
 """The stair's palette, and a check that new pixel art keeps to it (docs/STYLE.md).
 
-  python tools/pixel/style.py palette --set floor:heart [index.html]
+  python tools/pixel/style.py palette --set floor:heart [src/game.html]
       learn a set's palette again from the art in the game, when Criss approves that set's new art, and write art/palette.json
       and art/palette.png (a swatch sheet); every other set is kept exactly as it is. Repeat --set for more. Without --set,
       every set is learned again: one per floor with art (its tiles and props), creatures, pieces (lamps, wards, marks), and a
@@ -11,8 +11,8 @@
       does a piece keep to the style: its colours near the set's palette, no half-transparent pixels, not too bright, not too
       many colours. Prints what it found; exits 1 if a rule fails. --snap <out.png> writes it with every colour moved to the
       nearest in the palette (and alpha made whole), which usually fixes a PixelLab piece that drifted.
-  python tools/pixel/style.py audit [index.html]
-      check every piece of stair art already in index.html against its set. npm run check runs this.
+  python tools/pixel/style.py audit [src/game.html]
+      check every piece of stair art already in src/game.html against its set. npm run check runs this.
 
 Sets: floor:cistern, floor:ossuary, floor:nave, floor:throat, floor:heart, descent:carry, descent:mirror, descent:binding, descent:cast, descent:smother, descent:winch, descent:bones, descent:map (a descent's sheet each, ruled as a floor),
 creatures, pieces. Needs numpy and Pillow.
@@ -56,7 +56,7 @@ def rgb(lab_):
 def hexs(c): return '#%02x%02x%02x'%tuple(int(v) for v in c)
 def unhex(h): h=h.lstrip('#'); return [int(h[i:i+2],16) for i in (0,2,4)]
 
-# ---- the art in index.html ----
+# ---- the art in src/game.html ----
 def stair_art(html):
     """every stair image: {(group,key): PIL image}, from PIX_SRC's literal and the PIX_SRC.<group>= lines after it"""
     s=open(html,encoding='utf8').read(); out={}
@@ -172,10 +172,10 @@ def line(name,r):
 
 def main():
     ap=argparse.ArgumentParser(); sub=ap.add_subparsers(dest='cmd',required=True)
-    p=sub.add_parser('palette'); p.add_argument('html',nargs='?',default=os.path.join(ROOT,'index.html'))
+    p=sub.add_parser('palette'); p.add_argument('html',nargs='?',default=os.path.join(ROOT,'src','game.html'))
     p.add_argument('--set',action='append',help='learn only this set again (repeat for more); every other set is kept as it is')
     c=sub.add_parser('check'); c.add_argument('png',nargs='+'); c.add_argument('--set',required=True); c.add_argument('--snap')
-    a=sub.add_parser('audit'); a.add_argument('html',nargs='?',default=os.path.join(ROOT,'index.html')); a.add_argument('-v',action='store_true',help='every piece, not only those that fail')
+    a=sub.add_parser('audit'); a.add_argument('html',nargs='?',default=os.path.join(ROOT,'src','game.html')); a.add_argument('-v',action='store_true',help='every piece, not only those that fail')
     o=ap.parse_args()
     if o.cmd=='palette':
         pal=learn(o.html,o.set); os.makedirs(os.path.dirname(PALETTE),exist_ok=True)

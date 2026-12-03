@@ -1,11 +1,11 @@
 ---
 name: town-patterns
-description: How to add things to Saltmouth (the town in index.html) as the code stands after Expansion 4 step 9 (Keepers who walk, lore chalk, the cellar's tide), map expansion M3 (fog, the outer dark, the ground's Wang edges), M2 (plots and the dock) and M1 (two shelves), Expansion 4 step 8 (the Hearth Beacon), step 7 (the village), step 6 (the Peddler) and art passes A2 and A3a - new pixel art (runbook §3), loops that animate, light and dark indoors and trophies, turning pieces, a tappable thing, the #townAct offer, keeping a tile clear, new ll-town and run fields, town tips, the Lodge's scene switch, its rooms and its catalogue (sets, wall mounts, small things, dyes), test hooks and the devices test. Use when building or changing anything in the town.
+description: How to add things to Saltmouth (the town in src/game.html) as the code stands after Expansion 4 step 9 (Keepers who walk, lore chalk, the cellar's tide), map expansion M3 (fog, the outer dark, the ground's Wang edges), M2 (plots and the dock) and M1 (two shelves), Expansion 4 step 8 (the Hearth Beacon), step 7 (the village), step 6 (the Peddler) and art passes A2 and A3a - new pixel art (runbook §3), loops that animate, light and dark indoors and trophies, turning pieces, a tappable thing, the #townAct offer, keeping a tile clear, new ll-town and run fields, town tips, the Lodge's scene switch, its rooms and its catalogue (sets, wall mounts, small things, dyes), test hooks and the devices test. Use when building or changing anything in the town.
 ---
 
 # Adding to Saltmouth
 
-Background: runbook §3 (the step 2 code) and the Saltmouth row of the code map, `docs/CODEMAP.md` (every name since). Rules: runbook §2. The code wins over all of these; search `index.html` for each name below before trusting it.
+Background: runbook §3 (the step 2 code) and the Saltmouth row of the code map, `docs/CODEMAP.md` (every name since). Rules: runbook §2. The code wins over all of these; search `src/` for each name below before trusting it.
 
 ## Something tappable (a person, a door, a stone)
 

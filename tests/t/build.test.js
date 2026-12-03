@@ -1,0 +1,31 @@
+// The build (tools/build.js): it joins src/ in order, says where each line came from, and stops on anything that would quietly
+// change the page (the review of #228). No browser.
+const fs=require('fs'), os=require('os'), path=require('path'), {spawnSync}=require('child_process');
+const {assemble,SRC}=require('../../tools/build');
+const dirs=[];
+const make=o=>{const d=fs.mkdtempSync(path.join(os.tmpdir(),'ll-build-')); dirs.push(d);
+  for(const f in o){fs.mkdirSync(path.dirname(path.join(d,f)),{recursive:true}); fs.writeFileSync(path.join(d,f),o[f]);} return d;};
+const fail=(m,d)=>console.log('FAIL '+m+(d!==undefined?' '+JSON.stringify(d):''));
+const stops=(m,o,re)=>{try{assemble(make(o)); fail(m+': it built');}catch(e){if(!re.test(e.message))fail(m,e.message);}};
+try{
+  const r=assemble(make({'game.html':'a\n@include js/b.js\nd\n','js/b.js':'b\n@include c.js\n','c.js':'c\n'}));
+  if(r.html!=='a\nb\nc\nd\n')fail('files are joined in place and in order',r.html);
+  if(r.lines.map(l=>l.file+':'+l.line).join()!=='src/game.html:1,src/js/b.js:1,src/c.js:1,src/game.html:3')fail('each line knows where it came from',r.lines);
+  for(const l of [' @include b.js','\t@include b.js','@include  b.js','@include\tb.js','@include b.js ','@include my b.js','@include','x @include b.js'])
+    stops('an include that is not the whole line: '+JSON.stringify(l),{'game.html':l+'\n','b.js':'b\n'},/src\/game\.html:1: an include must be/);
+  stops('a file used twice',{'game.html':'@include b.js\n@include b.js\n','b.js':'b\n'},/src\/game\.html:2: src\/b\.js is included twice/);
+  stops('the same file by another path',{'game.html':'@include b.js\n@include ./b.js\n','b.js':'b\n'},/there is no src\/\.\/b\.js/);
+  stops('the wrong case',{'game.html':'@include B.js\n','b.js':'b\n'},/only src\/b\.js/);
+  stops('a missing file',{'game.html':'a\n@include no.js\n'},/src\/game\.html:2: there is no src\/no\.js/);
+  stops('a file outside src/',{'game.html':'@include ../b.js\n'},/there is no/);
+  stops('a file that includes the page',{'game.html':'@include b.js\n','b.js':'@include game.html\n'},/included twice/);
+  stops('a file nothing includes',{'game.html':'a\n','js/b.js':'b\n'},/nothing includes src\/js\/b\.js/);
+  stops('Windows line endings',{'game.html':'a\r\n'},/Windows line endings/);
+  stops('no last new line',{'game.html':'a'},/must end with a new line/);
+  stops('a byte order mark',{'game.html':'﻿a\n'},/byte order mark/);
+  stops('bytes that are not UTF-8',{'game.html':Buffer.from([97,0xff,10])},/not valid UTF-8/);
+  // the page the tests play is what the command builds, from any folder
+  const out=path.join(make({}),'page.html'), run=spawnSync(process.execPath,[path.join(SRC,'..','tools','build.js'),out],{cwd:os.tmpdir(),encoding:'utf8'});
+  if(run.status!==0||fs.readFileSync(out,'utf8')!==assemble().html)fail('node tools/build.js writes the page',run.stderr);
+}finally{for(const d of dirs)fs.rmSync(d,{recursive:true,force:true});}
+console.log('build: ok unless FAIL above');

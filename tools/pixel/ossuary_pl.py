@@ -3,7 +3,7 @@ drew them by hand (bones.py, ossuary_floor.py) and the pyramids in Blender, whil
 
   python tools/pixel/ossuary_pl.py <dir> <cistern atlas.png>
 
-(the Cistern's atlas from `pack.py extract index.html props.cistern`, for the rift, recoloured exactly as step 7 did). Fetches the
+(the Cistern's atlas from `pack.py extract src/game.html props.cistern`, for the rift, recoloured exactly as step 7 did). Fetches the
 PixelLab pieces (by job; no token needed) into <dir>/pl and writes <dir>/atlas.png (props.ossuary, a palette PNG) and ossuary.json (the
 rects for PIX_FLOOR.ossuary's at). The Wang sheet (tiles.ossuary: the sunken aisle, the walls of skulls) is step 7's, unchanged.
 Every piece but the rift is PixelLab's, with the Cistern's four columns as the style image (outline, detail, shading):
