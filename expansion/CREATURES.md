@@ -22,12 +22,12 @@ From 400 simulator runs of today's game (100 for each of four kits). "Lost there
 
 A Herald walks in one wave of floors 2, 3 and 4, never wave 1. A run meets each Herald once.
 
-The bot wins 36% of its runs: Galvanist 29%, Lamplighter 32%, Occultist 39%, Whaler 44%. It plays worse than Criss, builds almost only harpoons, and does not play the Bellringer. 17 runs (4%) stopped early at a landing with "no way on". That is a separate fault, not fixed here.
+The bot wins 36% of its runs: Galvanist 29%, Lamplighter 32%, Occultist 39%, Whaler 44%. It plays worse than Criss, builds mostly harpoons and candles, and does not play the Bellringer. 17 runs (4%) stopped early at a landing with "no way on". That is a separate fault, not fixed here.
 
 ## 3. Rules for all of them
 
-- **You meet one before a crowd.** One comes last in the floor's **wave 1**, so only that wave's stragglers are left beside it. A few more come in wave 4. This happens in every run, whichever waves the stair draws. The strip above the board shows it coming.
-- Each takes the place of part of the crowd. I measure before and after with the simulator. A bot that builds only harpoons cannot judge the answers below, so Criss's play decides.
+- **You meet one before a crowd.** One comes in the middle of the floor's **wave 1**, with a few quick creatures around it so you see what it does. Two or three come in wave 4. This happens in every run, whichever waves the stair draws. The counts are exact, not scaled up like other groups. The strip above the board shows it coming.
+- Each takes the place of part of the crowd. I measure before and after with the simulator. Wave 1 already costs the Whaler most on the Nave and the Heart, so I watch that closely. The bot rarely builds the wards that answer these, so Criss's play decides.
 - None can be bound, so there is no new horror. Each gets a tip, a rules line, a Grimoire entry, a sound, a Ledger bounty, a drawing for the painted board, and tests.
 - None hides in the dark or snuffs candles. Shades, Stalkers, the Last Keeper and the Gorger already do.
 
@@ -37,8 +37,8 @@ The bot wins 36% of its runs: Galvanist 29%, Lamplighter 32%, Occultist 39%, Wha
 
 **A. The Pallbearer (my pick).**
 *Look:* a tall drowned mourner, bent under half a church door on its back, face behind a black veil. A pale ring shows what it guards.
-*New:* Harpoons and Whaling Guns must aim at it, not at what stands within 1.3 tiles of it. No creature takes hits for another today.
-*Beat it:* use wards that don't fire bolts (Chime, Censer, Coil, Trap), or pour fire into it. It is slow, so quick creatures outrun its ring.
+*New:* Harpoons and Whaling Guns aim at it, not at what stands within 1.3 tiles of it, if that ward can see and reach it. If the ward cannot, it aims as usual. No creature takes hits for another today. One Pallbearer never guards another.
+*Beat it:* use wards that don't fire bolts (Chime, Censer, Coil, Trap), or pour fire into it. It walks at 0.6 (a Crawler walks at 0.95), so quick creatures outrun its ring.
 *It does not guard* Choirmasters, Heralds, Behemoths or bosses.
 *Danger:* the Whaler already loses 36 in 100 here, and the Whaler and Occultist start with few ways to hurt without bolts. So its health stays low.
 
@@ -56,12 +56,12 @@ The bot wins 36% of its runs: Galvanist 29%, Lamplighter 32%, Occultist 39%, Wha
 
 **A. The Veinwalker (my pick).**
 *Look:* a thin, cracked figure as white as old bone, so it shows on black glass, with one violet eye.
-*New:* the first time it falls below half health, it tears through to another road, the same distance from the lamp. It picks the road with the least of your light that reaches that far. Nothing changes roads today, except at a fork.
-*Beat it:* kill it from above half in one burst, hold or stun it so it cannot tear, or defend all three roads. A tear shows for 1 second at both ends first. It never tears within 4 tiles of the lamp.
+*New:* the first time it falls below half health, it tears through to another road, the same distance from the lamp. It picks the road with the least of your light that reaches that far, or the next road if they tie. If no road reaches that far yet, it waits until one does. Nothing changes roads today, except at a fork.
+*Beat it:* kill it from above half in one burst, or defend all three roads. A stun or hold delays the tear. The tear shows for 1 second at both ends first. With 4 tiles of road or less to go, it never tears. It walks at a Crawler's pace.
 *Danger:* this is the hardest floor, so it takes the place of some of the crowd.
 
 **B. The Echo.**
-*Look:* a man-shaped hole in the dark, edged in violet.
+*Look:* a cracked mask of pale glass that wears a different ward's shape each time it is hit.
 *New:* it remembers the last kind of ward that hurt it, and the next hit from that same kind does 60% less.
 *Beat it:* use two kinds of ward side by side.
 *Danger:* harpoon-only builds suffer most. It is also the most work, because most wards don't say who hit.
@@ -70,9 +70,9 @@ The bot wins 36% of its runs: Galvanist 29%, Lamplighter 32%, Occultist 39%, Wha
 
 **A. The Gulper.**
 *Look:* a wet sac of throat-flesh with a ring of small teeth, shapes pressing out from inside.
-*New:* it is slow, and it swallows small creatures that pass it (Crawlers, Skitterlings, Shades, Stalkers, Wretches), up to three. When it dies it spits them out alive, as hurt as they were. If it reaches the lamp, so do they.
+*New:* it is slow (0.5), and it swallows small creatures that pass it (Crawlers, Skitterlings, Shades, Stalkers, Wretches), up to three. When it dies it spits them out alive, as hurt as they were. If it reaches the lamp, so do they.
 *Beat it:* kill it far from the lamp, or kill the small ones first.
-*First seen:* wave 1, one last. Wave 4, two.
+It can also help you by holding fast creatures up, so it comes up road 1.
 
 **B. The Slick.**
 *Look:* a long, shining thing inside a ring of wet light.
