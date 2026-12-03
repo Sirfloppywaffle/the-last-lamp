@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""The descent's pixel-art UI (the HUD's icons, the landing's frame and door icons) from PixelLab PNGs into src/game.html.
+"""The descent's pixel-art UI (the HUD's icons, the landing's frame and door icons) from PixelLab PNGs into src/css/ui-art.css.
 
-    python3 tools/ui-art.py            # rewrite the block between the ui-art markers in src/game.html
-    python3 tools/ui-art.py --check    # exit 1 if the block in src/game.html is not what the sources make
+    python3 tools/ui-art.py            # rewrite src/css/ui-art.css
+    python3 tools/ui-art.py --check    # exit 1 if src/css/ui-art.css is not what the sources make
 (On Windows the command is python, not python3.) The check compares the images' pixels, not their compressed bytes: Python
-on Windows ships zlib-ng, which packs the same pixels into different bytes, so a block written there or on Linux passes on both.
+on Windows ships zlib-ng, which packs the same pixels into different bytes, so a file written there or on Linux passes on both.
 
 Sources live in art/ui/: one folder per icon (base.png, the still PixelLab drew, and f000.png … the frames of its
 animation, when it has one; rt-<rite> for each rite), plus frame.png (the landing's iron frame), pieces.png (the stone card,
 the glass tube, the round badge and the plaque, on one sheet) and slots.png (the build tray's slots and the rites' tablets,
 drawn three times too big and brought down by third()). Dice are drawn here, pip by pip, so a face never shows the wrong count.
 
-What it writes, all CSS (the game's own rules for these classes sit by the HUD and modal rules, not in this block):
+What it writes, all CSS (the game's own rules for these classes sit by the HUD and modal rules, not in this file):
   .ui-ic-<name>   background-image: a strip of frames side by side, --uf the count. An animated icon also gets its own
                   @keyframes and animation (steps, so a frame is a frame); a still one is a single frame.
   --ui-<piece>    custom properties on :root, a url() each, for border-image (frame, card, tube, slot, tablet) and background
@@ -22,7 +22,7 @@ import os, re, struct, sys, zlib, base64, importlib.util
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, 'art', 'ui')
-HTML = os.path.join(ROOT, 'src', 'game.html')
+CSS = os.path.join(ROOT, 'src', 'css', 'ui-art.css')
 BEGIN = '/* ui-art: begin (written by tools/ui-art.py from art/ui/; change the tool or the art, never this block) */'
 END = '/* ui-art: end */'
 
@@ -240,18 +240,13 @@ def pixels_only(block):
 
 
 def main():
-    src = open(HTML, encoding='utf8').read()
-    i, j = src.find(BEGIN), src.find(END)
-    if i < 0 or j < 0:
-        sys.exit('src/game.html: the ui-art markers are missing (put "%s" and "%s" inside the <style>)' % (BEGIN, END))
-    block = build()
+    block = build() + '\n'
     if '--check' in sys.argv:
-        old = src[i:j + len(END)]
+        old = open(CSS, encoding='utf8').read()
         ok = old == block or pixels_only(old) == pixels_only(block)
         print('ui-art: ' + ('up to date' if ok else 'out of date, run python3 tools/ui-art.py'))
         sys.exit(0 if ok else 1)
-    out = src[:i] + block + src[j + len(END):]
-    open(HTML, 'w', encoding='utf8', newline='\n').write(out)
+    open(CSS, 'w', encoding='utf8', newline='\n').write(block)
     print('ui-art: %d bytes written' % len(block))
 
 

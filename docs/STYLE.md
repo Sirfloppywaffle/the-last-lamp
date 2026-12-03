@@ -88,7 +88,7 @@ python tools/pixel/style.py check piece.png --set floor:throat --snap fixed.png 
 ## 7. The check (`tools/pixel/style.py`)
 
 ```bash
-python tools/pixel/style.py audit          # every piece of stair art in src/ against its set (npm run check runs this)
+python tools/pixel/style.py audit          # every piece of stair art in src/art/ against its set (npm run check runs this)
 python tools/pixel/style.py check a.png --set creatures
 python tools/pixel/style.py palette --set floor:heart   # relearn one set from its approved art; the others stay as they are
 python tools/pixel/style.py palette        # relearn every set (the same art always gives the same file)

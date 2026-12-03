@@ -55,12 +55,12 @@ if(stage&&/id="modebar"/.test(stage[0]))problems.push('#modebar is inside the st
 const kb=Math.round(Buffer.byteLength(html)/1024);
 if(kb>600)warnings.push(`the built page is ${kb} KB: consider whether something can be trimmed`);
 
-// 8. the descent's pixel UI (tools/ui-art.py) is what its sources in art/ui/ make: nobody edited the block by hand, and new art was packed
+// 8. the descent's pixel UI (tools/ui-art.py) is what its sources in art/ui/ make: nobody edited src/css/ui-art.css by hand, and new art was packed
 // (Windows has no python3: its python.exe is called python, and "python3" there is the Store's stand-in, which only fails)
 {const py=process.platform==='win32'?'python':'python3';
   const r=require('child_process').spawnSync(py,[path.join(__dirname,'..','tools','ui-art.py'),'--check'],{encoding:'utf8'});
   if(r.error||/Python was not found/.test(r.stdout+r.stderr))warnings.push(py+' not found: the ui-art block was not checked');
-  else if(r.status!==0)problems.push('the ui-art block in src/game.html is out of date or edited by hand: run '+py+' tools/ui-art.py ('+(r.stdout+r.stderr).trim()+')');}
+  else if(r.status!==0)problems.push('src/css/ui-art.css is out of date or edited by hand: run '+py+' tools/ui-art.py ('+(r.stdout+r.stderr).trim()+')');}
 
 // 9. history notes waiting in docs/changes/ (tools/changes.py folds them into docs/HISTORY.md): each is one bullet line
 {const dir=path.join(__dirname,'..','docs','changes');
