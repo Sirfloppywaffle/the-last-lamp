@@ -7781,11 +7781,11 @@ function knock(b){F.knocks=(F.knocks||0)+1; if(F.time<(b.knockT||0))return; b.kn
   F.fx.push({k:'ring',x:b.x,y:b.y,r0:.15,r1:GUARD_R*.8,t:0,dur:.3,col:'232,222,190'}); AUDIO.knock(); caption(b.x,b.y-.9,'KNOCK',.22);}
 /* the Veinwalker. Below half its life it opens a tear, once: a second later it steps through to another road, as far from the lamp as it
    was. It takes the road with the least of your own light (the lamp's never counts) among those that reach that far, the next road round
-   if they tie; with none that reaches yet, it waits. A stun or a hold stops the second from passing (updateFoes skips a held creature) */
+   if they tie; with none that reaches yet, it waits. A stun, a pin or a haul stops the second from passing (updateFoes skips a creature so held) */
 function veinRoad(e,rem){
   let best=-1, bl=1e9; const n=F.nRoots;
   /* on a fork's side way, its own road is the one it splits from */
-  let root=e.gate; if(root>=n)for(const fk of F.forks)if(fk.opts.includes(e.gate))root=fk.gate||0;
+  let root=e.gate; if(root>=n)for(const fk of F.forks)if(fk.opts.includes(e.gate))root=fk.opts[0];
   for(let k=1;k<=n;k++){const g=(root+k)%n, P=F.paths[g]; if(g===root||P.len<rem)continue;
     let l=0; for(let d=P.len-rem;d<P.len;d+=.5){const q=posAt(P,d); for(const L of F.L)if(!L.temp&&!L.lamp&&dst(q[0],q[1],L.x,L.y)<=L.r){l++; break;}}
     if(l<bl){bl=l; best=g;}}
@@ -7795,7 +7795,8 @@ function veinTick(e,dt){
   if(e.torn||!(e.hp<e.max/2))return;
   const rem=F.paths[e.gate].len-e.d;
   if(!(e.tearT>0)){
-    if(rem<=VEIN_NEAR){e.torn=true; return;}
+    /* not unless it would still be past VEIN_NEAR when the tear is ready: no warning that always comes to nothing */
+    if(rem<=VEIN_NEAR+e.def.spd*VEIN_T){e.torn=true; return;}
     const g=veinRoad(e,rem); if(g<0)return;
     e.tearGate=g; e.tearT=VEIN_T; AUDIO.tear(); caption(e.x,e.y-.9,'TEAR',.24); return;}
   e.tearT-=dt; if(e.tearT>0)return;
