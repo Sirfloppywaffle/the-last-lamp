@@ -13,6 +13,10 @@ if(fs.existsSync(path.join(__dirname,'..','index.html')))problems.push('there is
 // 1. every script file parses by itself, so a missing bracket is reported in its own file and not at the end of the page; then every
 // inline <script> as a whole (two files that declare the same const or let; 1b looks for functions). start.js opens the game's one shared function and loop.js closes it
 let badFile=false;
+{const js=page.files.filter(f=>f.endsWith('.js')), inner=fs.readFileSync(path.join(__dirname,'..','src','game.html'),'utf8').split('\n');
+  if(js[0]!=='js/core/start.js')problems.push('src/game.html: js/core/start.js must be the first script file, it opens the game\'s one shared function');
+  if(js[js.length-1]!=='js/core/loop.js')problems.push('src/game.html: js/core/loop.js must be the last script file, it closes the game\'s one shared function');
+  const a=inner.indexOf('<script>'), b=inner.indexOf('</script>'); inner.slice(a+1,b).forEach((l,i)=>{if(!/^@include js\//.test(l))problems.push(`src/game.html:${a+i+2}: between <script> and </script> there is only the list of script files. Put code in one of them`);});}
 for(const f of page.files.filter(f=>f.endsWith('.js'))){
   let t=fs.readFileSync(path.join(__dirname,'..','src',f),'utf8');
   if(f==='js/core/start.js')t=t.replace('(()=>{','     ');

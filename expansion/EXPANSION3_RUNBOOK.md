@@ -81,8 +81,8 @@ Everything is in `src/js/town/` (`docs/CODEMAP.md` says which file holds what). 
 ## 4. The workflow for every step (do all of it, in order)
 
 1. **Start:** `git fetch origin main`, branch `claude/town-<topic>` (Claude) or `jules/town-<topic>` (Jules) from `origin/main`. Check open PRs and issues first (REST: `gh api repos/Sirfloppywaffle/the-last-lamp/pulls?state=open`; `gh pr list` uses GraphQL, which Claude's sessions can't reach).
-2. **Build** to the step's spec below. Keep the diff inside the Saltmouth section and the named seams.
-3. **Teach it** (rule 23), add the **HISTORY** line under Unreleased, bump **`GAME_VERSION`** to the version in the status table, update the **AGENTS.md** code map's Saltmouth row and storage keys if names changed, and tick the **status table** above.
+2. **Build** to the step's spec below. Keep the diff inside `src/js/town/` and the named seams.
+3. **Teach it** (rule 23), add the **HISTORY** line under Unreleased, bump **`GAME_VERSION`** to the version in the status table, update **`docs/CODEMAP.md`**'s Saltmouth row and storage keys if names changed, and tick the **status table** above.
 4. **Test:** `cd tests && npm test`. New test file per step (named in the spec), and extend `devices.test.js` for any new button or panel. If you change a data table, `npm run design` and commit `docs/DESIGN.md`.
    - **Known flake:** `winch.test.js` fails about 1 run in 3 on `main` too. Rerun it alone before blaming your change.
    - **Claude's cloud container:** skip `npm install` and `npx playwright install`. Playwright and Chromium are preinstalled and resolve globally (`NODE_PATH`, `/opt/pw-browsers`); installing the pinned 1.56 breaks the launch (delete `tests/node_modules` if it exists). `node run.js --only <name>` runs one test. Details: `.claude/skills/test-setup/SKILL.md`. If no browser at all (Jules may hit this): run `npm run check`, say so in the PR, and rely on CI.

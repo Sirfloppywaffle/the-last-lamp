@@ -1,3 +1,15 @@
+/* a picture from rows, once: its canvas, what glows in it (the lights' letters a b c) and where the glow's middle is */
+const TOWN_ROWS_ART=new Map();
+function townRowsArt(R,mir){
+  const m=TOWN_ROWS_ART.get(R)||(TOWN_ROWS_ART.set(R,[null,null]),TOWN_ROWS_ART.get(R)), k=mir?1:0; if(m[k])return m[k];
+  if(mir)R=R.map(r=>[...r].reverse().join(''));
+  const [cv,c]=tCanvas(R[0].length,R.length); tRows(c,R,0,0);
+  let em=null, gx=0, gy=0, n=0;
+  for(let y=0;y<R.length;y++)for(let x=0;x<R[y].length;x++)if('abc'.includes(R[y][x])){gx+=x; gy+=y; n++;}
+  if(n){const [e,ec]=tCanvas(cv.width,cv.height); tRows(ec,R,0,0,null,'abc'); em=e;}
+  return (m[k]={cv,em,lx:n?Math.round(gx/n):cv.width>>1,ly:n?Math.round(gy/n):cv.height>>1});
+}
+function townDebrisArt(d){const R=TOWN_DEBRIS_ROWS[d.k], v=R.length>1&&thash(d.c,d.r,77)<.5?1:0; return townRowsArt(R[v],thash(d.c,d.r,78)<.5).cv;}
 const TOWN_SEA_TOP=new Int16Array(TOWN_W*TOWN_T);
 function townGround(){
   const W=TOWN_W*TOWN_T, H=TOWN_H*TOWN_T, [cv,c]=tCanvas(W,H), img=c.createImageData(W,H), d=img.data, wang=!!TOWN_WANG.ec;

@@ -1,3 +1,15 @@
+/* the Armchair in its eight facings (Expansion 4, step 2): Criss's PixelLab object "Lodge Armchair", 34 by 34 a facing, through
+   tools/png2rows.py (EXPANSION4_RUNBOOK.md §3): cropped, every colour on a PX letter, straight facings narrowed to 16 wide and
+   diagonals to 24. Indexed by facing, 0 S to 7 SE; each stands on its tile's bottom edge and rises above it */
+const LODGE_CHAIR=[
+  ['......5555......','..555577665555..','.5o7677655o67o5.','5o757756556767o5','5765666665665775','5o65666665665675','.66566666566566.','.56656656665665.','.57655656655675.','..565565665565..','..575566655575..','.55555665655555.','.57755666555675.','5777655555567775','5777655555567775','5667656676567665','5676566777656765','5566566777756665','.55655677755655.','..565656666565..','..575665666575..','..565555555565..','..575666666675..','..555555555555..','..575......575..','..55........55..'],
+  ['........55555..........','.......57o676555.......','......567655777755.....','......57655666675555...','......5665566665577655.','......5o6555666567577p5','.......5655l6665657o665','.......56555666565o6665','.......5755556665766665','.....555655656665776665','...5577755566666576665.','.557776555566666557665.','5677665555556665556665.','5766555556655655557655.','5675555676665555556655.','.56556777667655676565..','.56577667666577765565..','.57567767765777655565..','.56566677657666555565..','.57556667756755555665..','.55565566656655556655..','.56556655656555665555..','.55..5566557566655575..','.......5565656555.55...','.........557555........','..........5555.........','..........5765.........','...........55..........'],
+  ['...........5555.','..........565775','.........5765775','........56555555','........557p7o65','........5o766665','........57666665','........56666665','........5o666665','........5766665.','.........576665.','...5555555o6665.','..5666655566665.','.555555555p6665.','57o766766566655.','566665666566655.','565555555566655.','55555555556655..','56555555666655..','56666566666555..','56666666665555..','56666666665555..','56666555565555..','.5555555555555..','.575.......565..','.55.........55..'],
+  ['..555...................','.57775..................','577555..................','55567755................','5555577755..............','556665777655.555........','56666655766557o75.......','.56666655557o66o5.......','.5666665565666665.......','.566666556566665........','.55666665656666555..555.','.55666665656666566557765','..5656665665667555677665','..5566666665666567766555','..556666666566o56665555.','..556666666566655555555.','..556666666566655555565.','..556666666656665555665.','..555666666656666566665.','..555566666656666666555.','..565556666656666655575.','..55..5556655666555.555.','........555556555.......','..........55555.........','...........555..........','...........575..........','............5...........'],
+  ['.55....55....55.','5o75.557755.57o5','5o7657o7oo656775','5676775555666765','5655556655555565','5666666655566665','.56666665566665.','.56666666566665.','5566666665666655','5756666665666575','5656666666666565','5656666666666565','5555666666665555','.55566666666555.','..556666666655..','..556666666655..','..556566666655..','..556566666655..','..555565666555..','..555555555555..','..555555555555..','..565......575..','..55........55..'],
+  ['...................555..','..................57765.','.................5555765','...............557776555','..............577o755555','........555.557765555555','.......57o75566655555555','.......5o66o75555555555.','.......5666665555555555.','........566665555555555.','.555..55576665555555555.','56775566566665555555555.','5667775557665555555555..','5566677656665555555555..','.55556665o665555555555..','.555555556665555555555..','.565555556665555555555..','.566655566655555555555..','.566666666655555555555..','.555666666655555555555..','.575556666555555555565..','.555.555565555555...55..','.......555555555........','.........55555..........','..........555...........','..........575...........','...........5............'],
+  ['.55555..........','5775665.........','57756665........','55555665........','57o7o565........','55556o55........','55565755........','56566655........','56666p5.........','.566675.........','.566756.........','.566p555555555..','.56665556666665.','.566p5555555555.','.566656777777775','.566656665667665','.566655565555665','..56655555555555','..56665555555575','..56666656666665','..566666666666o5','..55666666666665','..55556666655575','..55555555555555','..575........575','..55..........55'],
+  ['..........55555........','.......555676o75.......','.....557757557765......','...55677655655675......','.5557776655655665......','5o7657666656556o5......','556o756666565565.......','5556o56566665565.......','5565665566665575.......','566577565666556555.....','.5666756566655567755...','.566755656665555677755.','.5666556666555555667765','.5667555665555555556675','.5666555556666665555665','..56567656666667765565.','..56556777566666777565.','..56555677756666776575.','..56555567675677666565.','..56655555765765665575.','..55665555665666556555.','..55566655565655665575.','..5755566657556655..55.','...55.5556565655.......','........555755.........','.........5555..........','.........5675..........','..........55...........']];
 /* ---- Expansion 4, step 4: the catalogue's art. Every piece from PixelLab through tools/png2rows.py (EXPANSION4_RUNBOOK.md §3,
    expansion/ART_UPGRADE.md §3): on the town's palette (no new letters), its edge taken a shade up from pure dark to its own darkest
    (--outline), straight facings 16 wide a tile. Keyed by the facing drawn (0 S, 2 W, 4 N; a piece drawn one way has only 0) ---- */
@@ -70,51 +82,3 @@ const LODGE_TOPS={
   shelf:{0:[3,3,15,3],2:[2,3,7,3],4:[3,3,15,3]},
   chart:{0:[2,8,30,8],2:[8,3,8,15],4:[2,7,30,7]},
   ctable:{0:[4,7,26,7]}};
-/* a canvas mirrored left to right (the east side drawn from the west) */
-function tFlip(src){const [cv,c]=tCanvas(src.width,src.height); c.translate(src.width,0); c.scale(-1,1); c.drawImage(src,0,0); return cv;}
-/* each piece of furniture facing f in colourway dye, painted once: a canvas, where it stands over its footprint (dx, dy from the
-   footprint's top-left; by default centred on it and standing on its bottom edge), what of it glows (em, at ex, ey) and where its
-   light sits (lx, ly), and, for a surface, where small things stand on it (top: one [x, y] in the canvas for each slot). A facing
-   not drawn is the one faceSrc() names, mirrored where it says */
-function lodgeFurnArt(id,f,dye,out){
-  if(LODGE_ITEMS[id].book)return lodgeBookFA(f);
-  const I=LODGE_ITEMS[id], src=faceSrc(I,f|0), F=pieceFoot(I,f|0), a=lodgeFurnDraw(id,src[0],dye,out);
-  if(src[1]){const w=a.cv.width; a.cv=tFlip(a.cv); if(a.em){a.ex=w-a.ex-a.em.width; a.em=tFlip(a.em);} if(a.lx!=null)a.lx=w-a.lx; if(a.top)a.top=a.top.map(p=>[w-p[0],p[1]]);
-    if(a.fr){a.fr=a.fr.map(tFlip); a.emf=a.emf.map(tFlip);}}
-  a.dx=Math.round((F.w*16-a.cv.width)/2);
-  if(a.dy==null)a.dy=F.h*16-a.cv.height;
-  return a;
-}
-/* every piece is rows of PX letters (LODGE_ROWS, from PixelLab through tools/png2rows.py, EXPANSION4_RUNBOOK.md §3), drawn with
-   tRows(), a colourway as a swap of its letters. glow: the letters that burn, drawn again after the dark, the middle of them where
-   its light sits; a mount hangs at the height of the wall's face; a surface's lane for small things is LODGE_TOPS: its two ends in
-   the canvas, and the slots are the middles of top equal parts of it, half a tile apart */
-/* put out (Expansion 4, step 5), what burned goes to soot and ash: each of its glow letters drawn as the one here */
-const LODGE_SNUFF={9:'6',a:'7',b:'4',c:'3',v:'6',k:'6',8:'6',g:'u',f:'y',x:'n'};
-function lodgeFurnDraw(id,s,dye,out){
-  const I=LODGE_ITEMS[id], R=id==='chair'?LODGE_CHAIR:LODGE_ROWS[id], rows=R[s]||R[0], [cv,c]=tCanvas(rows[0].length,rows.length), o={cv};
-  let pal=dyePal(dye);
-  if(out&&I.glow){pal=Object.assign({},pal); for(const ch of I.glow)pal[ch]=PX[LODGE_SNUFF[ch]||'3'];}
-  tRows(c,rows,0,0,pal);
-  /* a light put out casts nothing and nothing of it glows; where its light would sit is still worked out */
-  if(out&&I.glow){let sx=0, sy=0, n=0; for(let y=0;y<rows.length;y++)for(let x=0;x<rows[y].length;x++)if(I.glow.indexOf(rows[y][x])>=0){sx+=x; sy+=y; n++;}
-    o.lx=n?Math.round(sx/n):cv.width>>1; o.ly=n?Math.round(sy/n):Math.round(cv.height*.6); o.out=true;}
-  else if(I.glow){
-    let sx=0, sy=0, n=0; for(let y=0;y<rows.length;y++)for(let x=0;x<rows[y].length;x++)if(I.glow.indexOf(rows[y][x])>=0){sx+=x; sy+=y; n++;}
-    if(n){const [e,ec]=tCanvas(cv.width,cv.height); tRows(ec,rows,0,0,pal,I.glow); o.em=e; o.ex=0; o.ey=0;}
-    o.lx=n?Math.round(sx/n):cv.width>>1; o.ly=n?Math.round(sy/n):Math.round(cv.height*.6);
-    /* a flame that burns in loops (art pass A1): each frame is the piece's rows with its flame's zone put in, the whole piece and
-       what of it glows; the first is the piece as it stands. Only the facing the flame was drawn for */
-    const FI=s===0&&LODGE_FIRE[id];
-    if(FI&&o.em){o.fr=[]; o.emf=[]; o.fk=fireFk(FI);
-      for(const z of FI.f){const R2=rows.map((r,y)=>y>=FI.y&&y<FI.y+z.length?r.slice(0,FI.x)+z[y-FI.y]+r.slice(FI.x+z[0].length):r);
-        const [fc,fx]=tCanvas(cv.width,cv.height), [ec2,ex2]=tCanvas(cv.width,cv.height); tRows(fx,R2,0,0,pal); tRows(ex2,R2,0,0,pal,I.glow);
-        o.fr.push(fc); o.emf.push(ec2);}
-      o.fr=fireHold(FI,o.fr); o.emf=fireHold(FI,o.emf);}}
-  if(I.flat){o.flat=true; o.dy=0;}
-  if(I.mount)o.dy=Math.max(5,Math.round(16-cv.height/2));
-  if(I.top){
-    const T=LODGE_TOPS[id][s]||LODGE_TOPS[id][0], n=I.top; o.top=[];
-    for(let i=0;i<n;i++)o.top.push([Math.round(T[0]+(T[2]-T[0])*(i+.5)/n),Math.round(T[1]+(T[3]-T[1])*(i+.5)/n)]);}
-  return o;
-}
