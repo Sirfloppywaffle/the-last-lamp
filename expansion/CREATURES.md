@@ -1,6 +1,6 @@
 # New creatures for the floors: design brief
 
-**Status (3 Dec 2026): Criss picked the Pallbearer (up to 45 generations), which is being built. The rest wait.**
+**Status (3 Dec 2026): the Pallbearer is in the game (v21.1.0, #234). Criss then picked the Veinwalker (look 1, at most 30 generations), which is being built, with 100 health instead of 60 so its tear is seen. The rest wait.**
 
 ## 1. The short version
 
