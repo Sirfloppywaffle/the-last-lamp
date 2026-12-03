@@ -197,6 +197,7 @@ const BTY_KILL={
   gnasher:{n:8,pl:'Gnashers',pay:{iron:15}},watcher:{n:6,pl:'Watchers',pay:{tallow:15}},
   shade:{n:15,pl:'Shades',pay:{tallow:15}},wretch:{n:10,pl:'Ichor Wretches',pay:{iron:15}},
   shrieker:{n:5,pl:'Shriekers',pay:{tallow:20}},stalker:{n:20,pl:'Abyssal Stalkers',pay:{iron:20}},
+  pallbearer:{n:2,pl:'Pallbearers',pay:{iron:15}},
   behemoth:{n:3,pl:'Trench Behemoths',pay:{iron:25}},elite:{n:1,pl:'Drowned Choirmasters',pay:{tallow:25}}};
 /* bind a horror of a kind (its soul's type), once its creature is met; the Keeper's soul is the Keeper Below's */
 const BTY_BIND={gnasher:{pay:{tallow:15}},watcher:{pay:{tallow:15}},wretch:{pay:{tallow:15}},shrieker:{pay:{tallow:20}},elite:{pay:{tallow:25}},keeper:{foe:'boss',pay:{iron:25}}};

@@ -332,12 +332,12 @@ function updateTowers(dt){
         t.st=st;
         t.cd-=dt;
         if(t.cd<=0){
-          const e=pickTarget(t.x,t.y,st.range,t.tgt,st.deep);
+          const e0=pickTarget(t.x,t.y,st.range,t.tgt,st.deep), e=guardAim(t,e0,st.range,st.deep);
           if(e){
             t.ang=Math.atan2(e.y-t.y,e.x-t.x);
             const dmg=st.dmg*wardMul(t);
             fireBolt(t,e,st,dmg,0);
-            if(st.twin){const e2=pickTarget(t.x,t.y,st.range,t.tgt,st.deep,e)||e; fireBolt(t,e2,st,dmg,1);}
+            if(st.twin){const e2=guardAim(t,pickTarget(t.x,t.y,st.range,t.tgt,st.deep,e0)||e0,st.range,st.deep); fireBolt(t,e2,st,dmg,1);}
             t.cd=sunCd(t)/st.rate; AUDIO.bolt();
           }else t.cd=.08;
         }
@@ -422,7 +422,7 @@ function updateTowers(dt){
       }else if(t.type==='lance'){
         t.cd-=dt;
         if(t.cd<=0){
-          const e=pickTarget(t.x,t.y,st.range,t.tgt,st.deep);
+          const e=guardAim(t,pickTarget(t.x,t.y,st.range,t.tgt,st.deep),st.range,st.deep);
           if(e){
             t.ang=Math.atan2(e.y-t.y,e.x-t.x);
             F.shots.push({k:'lance',x:t.x+Math.cos(t.ang)*.5,y:t.y-.12+Math.sin(t.ang)*.5,sx:t.x,sy:t.y-.12,tg:e,tx:e.x,ty:e.y,spd:15,dmg:st.dmg*wardMul(t),ang:t.ang,flense:st.flense,pin:st.pin,w:t});

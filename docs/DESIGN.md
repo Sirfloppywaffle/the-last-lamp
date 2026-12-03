@@ -206,6 +206,7 @@ Up to 3 at a time, each done within one descent: none until the Grimoire holds 1
 | Slay 10 Ichor Wretches | 15 iron | that creature met |
 | Slay 5 Shriekers | 20 tallow | that creature met |
 | Slay 20 Abyssal Stalkers | 20 iron | that creature met |
+| Slay 2 Pallbearers | 15 iron | that creature met |
 | Slay 3 Trench Behemoths | 25 iron | that creature met |
 | Slay a Drowned Choirmaster | 25 tallow | that creature met |
 | Clear a floor with 4 wards or fewer | 25 timber | always |
@@ -303,12 +304,13 @@ Up to 3 at a time, each done within one descent: none until the Grimoire holds 1
 | `lastkeeper` | The Last Keeper | 440 | 0.42 | 8 | 40 | 0.52 |  |
 | `tithetaker` | The Tithe-taker | 400 | 0.5 | 8 | 0 | 0.5 |  |
 | `bellfather` | The Bellfather | 520 | 0.36 | 8 | 40 | 0.56 |  |
+| `pallbearer` | Pallbearer | 110 | 0.6 | 2 | 14 | 0.42 |  |
 | `gibberer` | Gibberer | 22 | 1.25 | 1 | 0 | 0.24 |  |
 | `gorger` | Gorger | 56 | 0.8 | 2 | 0 | 0.36 |  |
 | `husk` | Choir-Husk | 95 | 0.7 | 2 | 0 | 0.4 |  |
 | `keeper` | Bound Keeper | 1 | 0 | 0 | 0 | 0.6 | bound |
 
-`bind` = can drop a sigil you can bind as a horror. `veiled` = invisible unless unveiled. `aura` = buffs nearby creatures. `spawner` = calls minions. `keeper` is the bound form of the Keeper Below; it never spawns as an enemy. Spawnable: `crawler`, `skitter`, `gnasher`, `watcher`, `shade`, `wretch`, `shrieker`, `elite`, `boss`, `stalker`, `behemoth`, `boss2`, `lastkeeper`, `tithetaker`, `bellfather`, `gibberer`, `gorger`, `husk`.
+`bind` = can drop a sigil you can bind as a horror. `veiled` = invisible unless unveiled. `aura` = buffs nearby creatures. `spawner` = calls minions. `keeper` is the bound form of the Keeper Below; it never spawns as an enemy. Spawnable: `crawler`, `skitter`, `gnasher`, `watcher`, `shade`, `wretch`, `shrieker`, `elite`, `boss`, `stalker`, `behemoth`, `boss2`, `lastkeeper`, `tithetaker`, `bellfather`, `pallbearer`, `gibberer`, `gorger`, `husk`.
 
 ## Wards
 
@@ -931,12 +933,14 @@ Maps (one is drawn as the floor begins, from a bag per floor; a saved floor keep
 - **The Transept**: road 24, 22/30 · fork
 - **The Side Chapel**: road 27, 24/30 · fork · lamp at [4, 8]
 
+- Wave 1 also brings, on every draw: 1× Pallbearer
 - Wave 1 · *Twin tides*: 9× Crawler + 9× Crawler
   - or *Tide and shadow*: 10× Crawler + 4× Shade + 6× Skitterling
 - Wave 2 · *Veil and vigil*: 12× Skitterling + 6× Shade + 3× Watcher
   - or *Watchers’ vigil*: 6× Watcher + 8× Crawler
 - Wave 3 · *Drowned teeth*: 4× Gnasher + 4× Ichor Wretch + 2× Shrieker
   - or *Drowned shriek*: 3× Shrieker + 10× Crawler + 3× Gnasher
+- Wave 4 also brings, on every draw: 1× Pallbearer + 1× Pallbearer
 - Wave 4 · *Black water*: 8× Shade + 14× Crawler + 3× Gnasher
   - or *Veils*: 12× Shade + 4× Ichor Wretch + 6× Crawler
 - Wave 5 · *The Choirmaster*: 1× Drowned Choirmaster + 10× Crawler + 10× Skitterling + 2× Shrieker **(fixed)**

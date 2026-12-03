@@ -18,6 +18,8 @@ const FOES={
   lastkeeper:{n:'The Last Keeper',hp:440,spd:.42,oil:8,ess:40,col:'#C9A35A',r:.52,herald:true},
   tithetaker:{n:'The Tithe-taker',hp:400,spd:.5,oil:8,ess:0,col:'#9C8A4A',r:.5,herald:true},
   bellfather:{n:'The Bellfather',hp:520,spd:.36,oil:8,ess:40,col:'#8A6A44',r:.56,herald:true},
+  /* the Nave's own (floor 3): Harpoons and Whaling Guns must aim at it, not at the ordinary creatures within GUARD_R of it */
+  pallbearer:{n:'Pallbearer',hp:110,spd:.6,oil:2,ess:14,col:'#6B5F52',r:.42,guard:true},
   /* the Many-Mouthed's own (patron:'mouths'): they climb for what you built, and leave nothing when they die */
   gibberer:{n:'Gibberer',hp:22,spd:1.25,oil:1,ess:0,col:'#B89A8C',r:.24,patron:'mouths'},
   gorger:{n:'Gorger',hp:56,spd:.8,oil:2,ess:0,col:'#80586F',r:.36,patron:'mouths'},
@@ -25,6 +27,7 @@ const FOES={
   /* never spawns: the look and name of the Keeper once it is bound to you */
   keeper:{n:'Bound Keeper',hp:1,spd:0,oil:0,ess:0,col:'#B0507A',r:.6,bound:true}
 };
+const GUARD_R=1.3;
 const SPAWNABLE=Object.keys(FOES).filter(k=>!FOES[k].bound);
 
 const WARDS={

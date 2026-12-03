@@ -61,6 +61,12 @@ const DECKS=[
     {n:'The weight below',at:[1],w:[['behemoth',1,1,0,2],['crawler',8,.9,2,0],['wretch',3,2,4,1]]},
     {n:'Leviathan’s wake',at:[3],w:[['behemoth',1,1,0,1],['behemoth',1,1,6,2],['stalker',8,1,2,0],['shrieker',4,3,5,0],['crawler',6,1,9,1]]} ]
 ];
+/* a floor's own creature (Criss, 2 Dec 2026): met once in the floor's first wave and again in its fourth, on every draw, whichever
+   card comes. Each group is one creature, so its count is never scaled up ([type, count, interval, delay, gate], as in the waves). Gate -1
+   is the road that card sends the most Crawlers up, so the first meeting always has something to guard: it is slow, so it sets off first and
+   the Crawlers behind catch up with it near the lamp, where the wards stand */
+const FLOOR_OWN={2:{0:[['pallbearer',1,1,0,-1]],3:[['pallbearer',1,1,5,0],['pallbearer',1,1,9,1]]}};
+function mostCrawlers(w){const n={}; let best=0; for(const g of w)if(g[0]==='crawler')n[g[4]||0]=(n[g[4]||0]||0)+g[1]; for(const k in n)if(n[k]>(n[best]||0))best=+k; return best;}
 /* a slot keeps its classic wave when that wave brings a boss or the Choirmaster */
 function fixedWave(w){return w.some(g=>g[0]==='boss'||g[0]==='boss2'||g[0]==='elite');}
 /* one card per slot: 'c' (the classic wave) or the index of a card in the floor's deck */
@@ -76,7 +82,8 @@ function drawWaves(fi){
 function drawnWaves(fi,cards){
   const def=FLOORS[fi], deck=DECKS[fi]||[];
   return def.waves.map((w,i)=>{const c=cards&&cards[i], d=typeof c==='number'?deck[c]:null;
-    return d&&d.at.includes(i)?{w:d.w,n:d.n,alt:true}:{w,n:(WAVE_NAMES[fi]||[])[i]||'',alt:false};});
+    const own=FLOOR_OWN[fi]&&FLOOR_OWN[fi][i], add=x=>own?x.concat(own.map(g=>g[4]<0?g.slice(0,4).concat(mostCrawlers(x)):g)):x;
+    return d&&d.at.includes(i)?{w:add(d.w),n:d.n,alt:true}:{w:add(w),n:(WAVE_NAMES[fi]||[])[i]||'',alt:false};});
 }
 const COUNT_MUL=1.35, GAP_MUL=1.3, DELAY_MUL=1.25;
 function scaledGroup(g){

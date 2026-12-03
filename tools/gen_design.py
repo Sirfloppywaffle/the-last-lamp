@@ -248,7 +248,9 @@ for i,f in enumerate(D['FLOORS']):
     deck=(D.get('DECKS') or [[]]*99)[i]
     grp=lambda wave:' + '.join('%s× %s'%(g[1],D['FOES'][g[0]]['n']) for g in wave)
     fixed=lambda wave:any(g[0] in ('boss','boss2','elite') for g in wave)
+    own=(D.get('FLOOR_OWN') or {}).get(str(i),{})
     for k,wave in enumerate(f['waves']):
+        if str(k) in own: w("- Wave %d also brings, on every draw: %s"%(k+1,grp(own[str(k)])))
         w("- Wave %d%s: %s%s"%(k+1,(' · *%s*'%names[k]) if k<len(names) else '',grp(wave),' **(fixed)**' if fixed(wave) else ''))
         for c in deck:
             if k in c['at']: w("  - or *%s*: %s"%(c['n'],grp(c['w'])))
