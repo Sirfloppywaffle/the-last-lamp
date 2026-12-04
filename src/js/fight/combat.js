@@ -11,26 +11,29 @@ function pickTarget(x,y,range,mode2,blind,exclude,reach,skip){
   }
   return best;
 }
-/* the Pallbearer's guard: a Harpoon or a Whaling Gun never strikes an ordinary creature within GUARD_R of a Pallbearer it can see (Criss,
+/* the Pallbearer's guard: a Harpoon or a Whaling Gun never strikes an ordinary creature within GUARD_R of a Pallbearer you can see (Criss,
    3 Dec 2026, after playing it: the harpoons "still aimed at other creatures", because the first rule only pulled a shot when the ward could
    also reach the Pallbearer). It strikes the Pallbearer if it can reach it; if not, the best target outside every ring; if there is none, it
-   waits. It guards no boss, Herald, Choirmaster or Behemoth, and no other Pallbearer */
-let guardBlind=false;
-function guarder(e,blind){
+   waits, turned toward the Pallbearer, its ring flashing. A piercing bolt passes through what it guards (updateShots). Only a Pallbearer you
+   can see guards (canSee: its ring is drawn only then), whatever the ward sees in the dark. It guards no boss, Herald, Choirmaster or
+   Behemoth, and no other Pallbearer */
+function guarder(e){
   if(!F.bearers||!F.bearers.length||e.def.guard||e.def.boss||e.def.herald||e.def.elite||e.def.heavy)return null;
   let best=null, bd=GUARD_R;
   for(let i=0,n=F.bearers.length;i<n;i++){const b=F.bearers[i];
-    if(b.dead||!(blind||canSee(b)))continue;
+    if(b.dead||!canSee(b))continue;
     const d=dst(b.x,b.y,e.x,e.y); if(d<=bd){bd=d; best=b;}}
   return best;
 }
-function guardSkip(e){return !!guarder(e,guardBlind);}
+function guardSkip(e){return !!guarder(e);}
 function guardAim(t,e,range,blind,mode2){
   if(!e)return e;
-  const b=guarder(e,blind); if(!b)return e;
+  const b=guarder(e); if(!b)return e;
   if(dst(t.x,t.y,b.x,b.y)<=range){knock(b); return b;}
-  guardBlind=blind; F.guardHeld=(F.guardHeld||0)+1;
-  return pickTarget(t.x,t.y,range,mode2,blind,null,null,guardSkip);
+  const o=pickTarget(t.x,t.y,range,mode2,blind,null,null,guardSkip);
+  /* held: it turns toward the Pallbearer, and the ring flashes (with the knocks, twice a second at most), so the wait reads as the rule */
+  if(!o){t.ang=Math.atan2(b.y-t.y,b.x-t.x); if(F.time>=(b.knockT||0)){b.knockT=F.time+.5; F.fx.push({k:'ring',x:b.x,y:b.y,r0:GUARD_R*.6,r1:GUARD_R,t:0,dur:.35,col:'232,222,190'});}}
+  return o;
 }
 /* a shot pulled to it: a knock on the door, heard at most twice a second, and a flash of its ring */
 function knock(b){F.knocks=(F.knocks||0)+1; if(F.time<(b.knockT||0))return; b.knockT=F.time+.5;

@@ -490,6 +490,8 @@ function updateShots(dt){
       for(let i=0,n=F.foes.length;i<n;i++){
         const e=F.foes[i];
         if(e.dead||s.hit.includes(e.id))continue;
+        /* it passes through what a Pallbearer guards */
+        if(guarder(e))continue;
         const u=clamp((e.x-ox)*s.dx+(e.y-oy)*s.dy,0,step);
         if(dst(e.x,e.y,ox+s.dx*u,oy+s.dy*u)<=e.def.r+.12){s.hit.push(e.id); if(s.flare)addGlint(e.x,e.y,s.fr,s.ft*drownedFlare(e.x,e.y),s.star&&!s.starDone); if(s.star)s.starDone=true; if(s.soul)e.soulDrop=true; hurt(e,s.dmg,'harpoon'); struck(s.w,e,s.dmg); if(!e.dead)e.soulDrop=false; undertow(e); if(s.clap)clapHit(e,s.clap); if(s.rodBy&&s.hit.length===1&&!s.rodBy.dead)plantRod(e.x,e.y,s.rodBy);
           /* a piercing line holds the first thing it runs through */
