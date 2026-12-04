@@ -47,10 +47,8 @@ jobs:
           printf 'Acquire::http::Timeout "30";\nAcquire::https::Timeout "30";\nAcquire::Retries "3";\n' | sudo tee /etc/apt/apt.conf.d/99ll-timeouts >/dev/null
           # the system packages, as root (apt runs as root, so the time limit has to as well): six minutes at most, then a second try
           # from Ubuntu's own archive. A try cut short can leave a package half set up, so that is finished first
-          sudo env "PATH=$PATH" timeout -k 2 3 sh -c 'sleep 60; echo not-killed' || echo TEMPORARY-TEST: the root time limit stopped it; pgrep -a sleep || echo TEMPORARY-TEST: nothing left running
           ok=0
           for try in 1 2; do
-            if [ $try = 1 ]; then sudo mv /etc/apt/sources.list.d/ubuntu.sources /tmp/ 2>/dev/null; echo TEMPORARY-TEST: Ubuntu sources removed; fi
             if sudo env "PATH=$PATH" timeout -k 15 360 npx playwright install-deps chromium; then ok=1; break; fi
             echo "The browser's system packages stopped or failed (try $try). Next: Ubuntu's own archive."
             sudo dpkg --configure -a || true
