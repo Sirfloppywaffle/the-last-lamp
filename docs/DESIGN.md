@@ -207,6 +207,7 @@ Up to 3 at a time, each done within one descent: none until the Grimoire holds 1
 | Slay 5 Shriekers | 20 tallow | that creature met |
 | Slay 20 Abyssal Stalkers | 20 iron | that creature met |
 | Slay 2 Pallbearers | 15 iron | that creature met |
+| Slay 3 Veinwalkers | 20 iron | that creature met |
 | Slay 3 Trench Behemoths | 25 iron | that creature met |
 | Slay a Drowned Choirmaster | 25 tallow | that creature met |
 | Clear a floor with 4 wards or fewer | 25 timber | always |
@@ -305,12 +306,13 @@ Up to 3 at a time, each done within one descent: none until the Grimoire holds 1
 | `tithetaker` | The Tithe-taker | 400 | 0.5 | 8 | 0 | 0.5 |  |
 | `bellfather` | The Bellfather | 520 | 0.36 | 8 | 40 | 0.56 |  |
 | `pallbearer` | Pallbearer | 110 | 0.6 | 2 | 14 | 0.42 |  |
+| `veinwalker` | Veinwalker | 100 | 0.95 | 2 | 10 | 0.34 |  |
 | `gibberer` | Gibberer | 22 | 1.25 | 1 | 0 | 0.24 |  |
 | `gorger` | Gorger | 56 | 0.8 | 2 | 0 | 0.36 |  |
 | `husk` | Choir-Husk | 95 | 0.7 | 2 | 0 | 0.4 |  |
 | `keeper` | Bound Keeper | 1 | 0 | 0 | 0 | 0.6 | bound |
 
-`bind` = can drop a sigil you can bind as a horror. `veiled` = invisible unless unveiled. `aura` = buffs nearby creatures. `spawner` = calls minions. `keeper` is the bound form of the Keeper Below; it never spawns as an enemy. Spawnable: `crawler`, `skitter`, `gnasher`, `watcher`, `shade`, `wretch`, `shrieker`, `elite`, `boss`, `stalker`, `behemoth`, `boss2`, `lastkeeper`, `tithetaker`, `bellfather`, `pallbearer`, `gibberer`, `gorger`, `husk`.
+`bind` = can drop a sigil you can bind as a horror. `veiled` = invisible unless unveiled. `aura` = buffs nearby creatures. `spawner` = calls minions. `keeper` is the bound form of the Keeper Below; it never spawns as an enemy. Spawnable: `crawler`, `skitter`, `gnasher`, `watcher`, `shade`, `wretch`, `shrieker`, `elite`, `boss`, `stalker`, `behemoth`, `boss2`, `lastkeeper`, `tithetaker`, `bellfather`, `pallbearer`, `veinwalker`, `gibberer`, `gorger`, `husk`.
 
 ## Wards
 
@@ -973,11 +975,13 @@ Maps (one is drawn as the floor begins, from a bag per floor; a saved floor keep
 - **The Three Veins**: road 28, 17, 16
 - **The Whorl**: road 31, 17, 17
 
+- Wave 1 also brings, on every draw: 1× Veinwalker
 - Wave 1 · *The hunt begins*: 4× Ichor Wretch + 4× Abyssal Stalker + 8× Crawler
   - or *Hunters*: 4× Abyssal Stalker + 3× Abyssal Stalker + 6× Crawler + 3× Shade + 2× Gnasher
 - Wave 2 · *Something heavy*: 1× Trench Behemoth + 14× Skitterling + 6× Shade
   - or *The weight below*: 1× Trench Behemoth + 8× Crawler + 3× Ichor Wretch
 - Wave 3 · *The Choirmaster*: 1× Drowned Choirmaster + 10× Abyssal Stalker + 3× Shrieker + 8× Crawler **(fixed)**
+- Wave 4 also brings, on every draw: 1× Veinwalker + 1× Veinwalker + 1× Veinwalker
 - Wave 4 · *Leviathans*: 2× Trench Behemoth + 12× Crawler + 4× Watcher + 5× Abyssal Stalker
   - or *Leviathan’s wake*: 1× Trench Behemoth + 1× Trench Behemoth + 8× Abyssal Stalker + 4× Shrieker + 6× Crawler
 - Wave 5 · *The Primordial*: 1× The Primordial + 10× Abyssal Stalker + 6× Ichor Wretch + 1× Trench Behemoth **(fixed)**

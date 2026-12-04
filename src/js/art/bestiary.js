@@ -455,6 +455,16 @@ gorger:{ext:1.7,period:1.4,frames:12,flip:true,draw(c,w,M){
   eyeG(c,M,-.16,-.68,.08,{iris:[240,200,90],pupil:'slit'});
   eyeG(c,M,.14,-.75,.07,{iris:[240,200,90],pupil:'slit'});
 }},
+/* The Veinwalker: a thin, cracked figure the white of old bone, one violet eye in its chest */
+veinwalker:{ext:1.9,period:1.6,frames:12,flip:true,draw(c,w,M){
+  const BO=[222,214,196], VI=[150,80,230], st=Math.sin(w)*.2;
+  leg(c,M,-.08,.15,-.2+st,.55,-.3+st*1.8,1.02,.1,lit(BO,-.2)); leg(c,M,.1,.15,.22-st,.55,.26-st*1.8,1.02,.1,lit(BO,-.05));
+  occl(c,M,0,.98,.7,.16,.4);
+  blob(c,M,BO,0,-.12,.24,.42,{hi:.45}); blob(c,M,lit(BO,.05),.12,-.82,.18,.24,{hi:.5});
+  tendril(c,M,[[.18,-.36],[.42,-.1],[.7,-.22+st*.3]],.08,.04,lit(BO,-.05),{base:-.1}); tendril(c,M,[[-.16,-.34],[-.4,0],[-.5-st*.3,.4]],.08,.04,lit(BO,-.2),{base:-.1});
+  if(!M.sil){c.strokeStyle=rgba(lit(BO,-.75),.8); c.lineWidth=.03; c.beginPath(); c.moveTo(-.1,-.5); c.lineTo(.02,-.2); c.lineTo(-.08,.1); c.moveTo(.1,-.9); c.lineTo(.16,-.7); c.stroke();}
+  eyeG(c,M,.08,-.18,.09,{emissive:true,glow:VI});
+}},
 /* The Pallbearer: a drowned mourner bent double under half a church door, its face behind a black veil */
 pallbearer:{ext:1.9,period:2.2,frames:12,flip:true,draw(c,w,M){
   const CO=[58,62,66], DR=[92,70,48], SK=[132,142,140], st=Math.sin(w)*.12, bob=Math.abs(Math.cos(w))*.04;

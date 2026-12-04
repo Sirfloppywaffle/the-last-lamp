@@ -196,6 +196,8 @@ const AUDIO={
   lose(){if(!this.ok())return; this.hiss({f:2400,to:160,q:.6,ft:'lowpass',peak:.3,d:1,rev:.5}); this.tone({f:300,to:60,peak:.12,d:.9}); [[349.2,.5,-20],[293.66,1.2,-30],[233.08,2,-45]].forEach(([f,d,det])=>this.tone({f,peak:.08,d:3,t:d,det,rev:.9})); this.tone({f:36.71,peak:.35,a:.4,d:3.5,t:.4});},
   /* a heartbeat: the oil is nearly gone */
   heart(){if(!this.ok())return; this.tone({f:62,to:40,peak:.5,d:.13}); this.tone({f:58,to:38,peak:.32,d:.13,t:.22});},
+  /* the Veinwalker's tear opening, and (through) its step: cloth ripping, then a low gulp */
+  tear(thru){if(!this.gate('tear',120))return; if(thru){this.synth(170,'sine',.2,.3,-110); this.noise(.12,.2,900,1,'lowpass');} else this.noise(.5,.2,2600,1.6);},
   /* a bolt on the Pallbearer's door: dull wood */
   knock(){if(!this.gate('knock',200))return; this.noise(.07,.22,420,1.2,'lowpass'); this.synth(120,'triangle',.14,.1,-50);},
   trap(){if(!this.gate('trap',80))return; this.noise(.08,.35,2500,2); this.synth(180,'square',.18,.12,60);},

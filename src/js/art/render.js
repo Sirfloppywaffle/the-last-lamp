@@ -311,6 +311,12 @@ function render(){
   }
   /* the Stalker's false lamp burns over the dark */
   lureGlows(tm,seen);
+  /* the Veinwalker's tear, for its second: a pale violet ring closing round it, and the same ring where it will come out, over the dark */
+  for(let i=0,n=F.foes.length;i<n;i++){const e=F.foes[i]; if(e.dead||!(e.tearT>0))continue;
+    const P=F.paths[e.tearGate], q=posAt(P,Math.max(0,P.len-(F.paths[e.gate].len-e.d))), r=.3+.45*e.tearT/VEIN_T;
+    for(let k=0;k<2;k++){const x=k?q[0]:e.x, y=k?q[1]:e.y;
+      if(pxb){g.fillStyle='rgba(160,90,255,.9)'; pixArc(g,x,y,r+.04,r+.04,0,TAU,5,2,3); g.fillStyle='rgba(240,228,255,.95)'; pixArc(g,x,y,r,r,0,TAU,5,2,1);}
+      else{g.strokeStyle='rgba(160,90,255,.9)'; g.lineWidth=.1; g.beginPath(); g.arc(x,y,r,0,TAU); g.stroke(); g.strokeStyle='rgba(240,228,255,.95)'; g.lineWidth=.04; g.beginPath(); g.arc(x,y,r,0,TAU); g.stroke();}}}
   /* what she hears: outlined in bone-white over the dark, fading as the echo dies */
   for(const e of seen)if(e.heardT>0&&!litAt(e.x,e.y))drawEcho(g,e,tm,Math.min(1,e.heardT/.4));
   if(F.tolls.length){if(pxb)pixTolls(tm); else drawTolls(tm);}

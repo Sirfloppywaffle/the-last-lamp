@@ -20,6 +20,8 @@ const FOES={
   bellfather:{n:'The Bellfather',hp:520,spd:.36,oil:8,ess:40,col:'#8A6A44',r:.56,herald:true},
   /* the Nave's own (floor 3): Harpoons and Whaling Guns must aim at it, not at the ordinary creatures within GUARD_R of it */
   pallbearer:{n:'Pallbearer',hp:110,spd:.6,oil:2,ess:14,col:'#6B5F52',r:.42,guard:true},
+  /* the Heart's own (floor 5): the first time it falls below half its life it tears through to another road (veinTick) */
+  veinwalker:{n:'Veinwalker',hp:100,spd:.95,oil:2,ess:10,col:'#D8CFBE',r:.34,tear:true},
   /* the Many-Mouthed's own (patron:'mouths'): they climb for what you built, and leave nothing when they die */
   gibberer:{n:'Gibberer',hp:22,spd:1.25,oil:1,ess:0,col:'#B89A8C',r:.24,patron:'mouths'},
   gorger:{n:'Gorger',hp:56,spd:.8,oil:2,ess:0,col:'#80586F',r:.36,patron:'mouths'},
@@ -28,6 +30,8 @@ const FOES={
   keeper:{n:'Bound Keeper',hp:1,spd:0,oil:0,ess:0,col:'#B0507A',r:.6,bound:true}
 };
 const GUARD_R=1.3;
+/* the Veinwalker's tear: it opens VEIN_T seconds before it steps, and never opens with VEIN_NEAR tiles of road or less to go */
+const VEIN_T=1, VEIN_NEAR=4;
 const SPAWNABLE=Object.keys(FOES).filter(k=>!FOES[k].bound);
 
 const WARDS={
