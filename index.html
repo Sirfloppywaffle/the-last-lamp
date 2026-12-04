@@ -922,7 +922,7 @@ body.is-lite .titem.on,body.is-lite .rite.armed{animation:none}
         <li><b>Forks.</b> On some floors the stair splits. They take the darker way, and only light you cast counts, never the lamp's. A gold chevron at the fork shows where they will go. Shades and Stalkers do the opposite and hunt your light. Gnashers and bosses keep the main way. A Weir built on the fork shuts one way; flip it between waves. Watchers fly over it, and a Behemoth breaks it. On these floors you also hold the Will-o’-Wisp: tap a way at a fork and, for eight seconds, everything but a boss follows it there.</li>
         <li><b>Heralds.</b> Some floors send a Herald: a named terror in one wave, shown on the strip above the board in the break before it comes. It drains 8 oil if it reaches the lamp, but it is no boss and never ends the run by itself. Kill it and it pays a relic. Floors two to four each send one, and a descent never meets the same one twice. The Last Keeper carries a lamp of its own, and every candle it passes goes out for 6.5 seconds (a Tuning Fork falls silent). The Tithe-taker takes 2 essence a second while it walks in your light; kill it and the sack bursts, paying it all back and half again. In the break before a Herald's wave, a red ring marks the rift it will climb out of. The Bellfather strikes its great bell every 5 seconds, and wards within 2.2 tiles reel and do nothing for 2 seconds. No Herald can be held for long: after 3 seconds stunned or pinned it breaks free, and shrugs off every hold for 3 seconds. A boss's rift is marked the same way in the break before its wave, with a wider, doubled ring and two marks: it always climbs out there.</li>
         <li><b>Heavy creatures.</b> Trench Behemoths cannot be stunned or pushed back, and nothing slows them by more than 15%. Plan to out-damage them.</li>
-        <li><b>Pallbearers.</b> On the Drowned Nave, a Pallbearer draws the aim of Harpoons and Whaling Guns: they strike it, and not the ordinary creatures inside its pale ring. Your other wards and your horrors strike as they always do.</li>
+        <li><b>Pallbearers.</b> On the Drowned Nave, Harpoons and Whaling Guns never strike the ordinary creatures inside a Pallbearer's pale ring: they strike it if they can reach it, or something outside the ring, or wait. A piercing bolt passes through what it guards. Your other wards and your horrors strike as they always do.</li>
         <li><b>Veinwalkers.</b> In the Abyssal Heart, a Veinwalker below half its life tears through to another road once, as far from the lamp as it was: the one with the least of your own light, or the next road round if they tie. Violet rings show both ends for a second first. A stun or a pin delays it.</li>
         <li><b>Madness.</b> Every horror you field adds madness. At Whispers the lamp flickers. At Slipping a horror may break loose when a wave begins, and you may start to see eyes in the dark that are not there. When the dark leans in, the lamp shrinks and everything but a boss moves faster.</li>
         <li><b>Dread.</b> The Many-Mouthed adds dread, striped at the end of the madness bar, and so does every sleeper you wake on The Carry, for the floor below it. Dread counts with madness toward every tier, but only the madness of horrors you paid for makes the Occultist stronger or opens free horrors. Dread brings only the dark.</li>
@@ -1010,7 +1010,7 @@ const pick=a=>a[Math.floor(RNG()*a.length)];
 const dst=(ax,ay,bx,by)=>Math.hypot(ax-bx,ay-by);
 const TAU=Math.PI*2;
 /* shown on the title screen, so it's always clear which build is being played (bump it with each release) */
-const GAME_VERSION='21.2.0';
+const GAME_VERSION='21.2.1';
 const IS_IPHONE=/iPhone|iPod/.test(navigator.userAgent);
 const reduceMotion=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 const PAL={tallow:'#EDB45A',brine:'#6AA99F',mad:'#A97CE2',wound:'#DA5A4B',bone:'#E4DDCC'};
@@ -2478,8 +2478,9 @@ const FLOORS=[
       Nave's two and the Heart's three, and the simulator found it the easiest; he asked for a second). They coil round each
       other like a throat swallowing: one in from the foot of the west wall, up it and over the top, and down into the lamp
       from above; the other in from the head of the east wall, down it and under the bottom, and up into the lamp from below.
-      31 and 32 long (the old single road was 72), none crossing */
-   paths:[[[0,13],[0,0],[11,0],[11,4],[3,4],[3,7],[6,7]],[[11,13],[1,13],[1,10],[9,10],[9,7],[6,7]]],
+      none crossing. The second turns up two squares in from the west wall, not one (42 and 25 long since):
+      beside the first road, the two looked like one wide road (Criss's playtest, 3 Dec 2026) */
+   paths:[[[0,13],[0,0],[11,0],[11,4],[3,4],[3,7],[6,7]],[[11,13],[2,13],[2,10],[9,10],[9,7],[6,7]]],
    variants:[
      /* the ribs, two roads: the two ribs across the top feed the lamp from the west, the two across the bottom from the
         east. The long straight runs are where a line of wards, or light carried out, pays. 33 and 31 long */
@@ -7753,27 +7754,41 @@ function refillSalt(t){
 }
 
 /* ---------------- combat ---------------- */
-function pickTarget(x,y,range,mode2,blind,exclude,reach){
+function pickTarget(x,y,range,mode2,blind,exclude,reach,skip){
   let best=null, score=-Infinity;
   for(const e of F.foes){
     if(e.dead||e===exclude||dst(x,y,e.x,e.y)>range+(reach?reach(e):0))continue;
     if(!blind&&!canSee(e))continue;
+    if(skip&&skip(e))continue;
     const prog=e.d/F.paths[e.gate].len;
     const sc=mode2==='last'?-prog:mode2==='strong'?e.hp+prog*.01:prog;
     if(sc>score){score=sc; best=e;}
   }
   return best;
 }
-/* the Pallbearer's guard: a Harpoon or a Whaling Gun that would aim at an ordinary creature within GUARD_R of one aims at it instead,
-   if this ward can see and reach it. It guards no boss, Herald, Choirmaster or Behemoth, and no other Pallbearer */
-function guardAim(t,e,range,blind){
-  if(!e||!F.bearers||!F.bearers.length||e.def.guard||e.def.boss||e.def.herald||e.def.elite||e.def.heavy)return e;
+/* the Pallbearer's guard: a Harpoon or a Whaling Gun never strikes an ordinary creature within GUARD_R of a Pallbearer you can see (Criss,
+   3 Dec 2026, after playing it: the harpoons "still aimed at other creatures", because the first rule only pulled a shot when the ward could
+   also reach the Pallbearer). It strikes the Pallbearer if it can reach it; if not, the best target outside every ring; if there is none, it
+   waits, turned toward the Pallbearer, its ring flashing. A piercing bolt passes through what it guards (updateShots). Only a Pallbearer you
+   can see guards (canSee: its ring is drawn only then), whatever the ward sees in the dark. It guards no boss, Herald, Choirmaster or
+   Behemoth, and no other Pallbearer */
+function guarder(e){
+  if(!F.bearers||!F.bearers.length||e.def.guard||e.def.boss||e.def.herald||e.def.elite||e.def.heavy)return null;
   let best=null, bd=GUARD_R;
   for(let i=0,n=F.bearers.length;i<n;i++){const b=F.bearers[i];
-    if(b.dead||dst(t.x,t.y,b.x,b.y)>range||!(blind||canSee(b)))continue;
+    if(b.dead||!canSee(b))continue;
     const d=dst(b.x,b.y,e.x,e.y); if(d<=bd){bd=d; best=b;}}
-  if(best)knock(best);
-  return best||e;
+  return best;
+}
+function guardSkip(e){return !!guarder(e);}
+function guardAim(t,e,range,blind,mode2){
+  if(!e)return e;
+  const b=guarder(e); if(!b)return e;
+  if(dst(t.x,t.y,b.x,b.y)<=range){knock(b); return b;}
+  const o=pickTarget(t.x,t.y,range,mode2,blind,null,null,guardSkip);
+  /* held: it turns toward the Pallbearer, and the ring flashes (with the knocks, twice a second at most), so the wait reads as the rule */
+  if(!o){t.ang=Math.atan2(b.y-t.y,b.x-t.x); if(F.time>=(b.knockT||0)){b.knockT=F.time+.5; F.fx.push({k:'ring',x:b.x,y:b.y,r0:GUARD_R*.6,r1:GUARD_R,t:0,dur:.35,col:'232,222,190'});}}
+  return o;
 }
 /* a shot pulled to it: a knock on the door, heard at most twice a second, and a flash of its ring */
 function knock(b){F.knocks=(F.knocks||0)+1; if(F.time<(b.knockT||0))return; b.knockT=F.time+.5;
@@ -8451,12 +8466,12 @@ function updateTowers(dt){
         t.st=st;
         t.cd-=dt;
         if(t.cd<=0){
-          const e0=pickTarget(t.x,t.y,st.range,t.tgt,st.deep), e=guardAim(t,e0,st.range,st.deep);
+          const e0=pickTarget(t.x,t.y,st.range,t.tgt,st.deep), e=guardAim(t,e0,st.range,st.deep,t.tgt);
           if(e){
             t.ang=Math.atan2(e.y-t.y,e.x-t.x);
             const dmg=st.dmg*wardMul(t);
             fireBolt(t,e,st,dmg,0);
-            if(st.twin){const e2=guardAim(t,pickTarget(t.x,t.y,st.range,t.tgt,st.deep,e0)||e0,st.range,st.deep); fireBolt(t,e2,st,dmg,1);}
+            if(st.twin){const e2=guardAim(t,pickTarget(t.x,t.y,st.range,t.tgt,st.deep,e0)||e0,st.range,st.deep,t.tgt)||e; fireBolt(t,e2,st,dmg,1);}
             t.cd=sunCd(t)/st.rate; AUDIO.bolt();
           }else t.cd=.08;
         }
@@ -8541,7 +8556,7 @@ function updateTowers(dt){
       }else if(t.type==='lance'){
         t.cd-=dt;
         if(t.cd<=0){
-          const e=guardAim(t,pickTarget(t.x,t.y,st.range,t.tgt,st.deep),st.range,st.deep);
+          const e=guardAim(t,pickTarget(t.x,t.y,st.range,t.tgt,st.deep),st.range,st.deep,t.tgt);
           if(e){
             t.ang=Math.atan2(e.y-t.y,e.x-t.x);
             F.shots.push({k:'lance',x:t.x+Math.cos(t.ang)*.5,y:t.y-.12+Math.sin(t.ang)*.5,sx:t.x,sy:t.y-.12,tg:e,tx:e.x,ty:e.y,spd:15,dmg:st.dmg*wardMul(t),ang:t.ang,flense:st.flense,pin:st.pin,w:t});
@@ -8608,6 +8623,8 @@ function updateShots(dt){
       for(let i=0,n=F.foes.length;i<n;i++){
         const e=F.foes[i];
         if(e.dead||s.hit.includes(e.id))continue;
+        /* it passes through what a Pallbearer guards */
+        if(guarder(e))continue;
         const u=clamp((e.x-ox)*s.dx+(e.y-oy)*s.dy,0,step);
         if(dst(e.x,e.y,ox+s.dx*u,oy+s.dy*u)<=e.def.r+.12){s.hit.push(e.id); if(s.flare)addGlint(e.x,e.y,s.fr,s.ft*drownedFlare(e.x,e.y),s.star&&!s.starDone); if(s.star)s.starDone=true; if(s.soul)e.soulDrop=true; hurt(e,s.dmg,'harpoon'); struck(s.w,e,s.dmg); if(!e.dead)e.soulDrop=false; undertow(e); if(s.clap)clapHit(e,s.clap); if(s.rodBy&&s.hit.length===1&&!s.rodBy.dead)plantRod(e.x,e.y,s.rodBy);
           /* a piercing line holds the first thing it runs through */
@@ -13353,7 +13370,7 @@ const LORE={
   elite:'An elite of the deep floors. Its hymn hastens everything near it, and it drains 6 oil if it arrives.',
   boss:'The boss of the fourth floor. It calls things up out of the dark. If it reaches the lamp, the run is over. Slain, its soul lingers: bind it and it fights for you on the last floor.',
   stalker:'Veiled and fast, and it drains 2 oil. At a fork it hunts your light.',
-  pallbearer:'It draws the aim of Harpoons (your kit’s own harpoon too) and Whaling Guns: they strike it, not the ordinary creatures inside its pale ring. Bosses, Heralds, Choirmasters and Behemoths are not guarded. Your other wards and your horrors strike as they always do. It is slow, and drains 2 oil.',
+  pallbearer:'Your Harpoons (your kit’s own harpoon too) and Whaling Guns never strike the ordinary creatures inside its pale ring. They strike it if they can reach it; if not, something outside the ring, or they wait. A piercing bolt passes through the creatures it guards. Bosses, Heralds, Choirmasters and Behemoths are not guarded. Your other wards and your horrors strike as they always do. It is slow, and drains 2 oil.',
   veinwalker:'The first time it falls below half its life, it tears through to another road, as far from the lamp as it was. It takes the road with the least of your own light; if they tie, the next road round. If no road reaches that far yet, it waits. A violet ring shows both ends for a second first. Kill it from above half in one go, stun or pin it, or guard every road. It never tears with 4 tiles or less to go. It drains 2 oil.',
   behemoth:'Heavy: it cannot be stunned or pushed back, and nothing slows it by more than 15%. It drains 6 oil and breaks a Weir. Whaling Guns do double damage to it.',
   boss2:'The heart of the dark, on the last floor. It hastens what walks with it and calls more. If it reaches the lamp, the run is over.',
@@ -13871,7 +13888,7 @@ const TIPS={
   gnasher:{foe:e=>e.type==='gnasher',title:'A Gnasher',text:'Slow and hard to kill. It drains two oil if it reaches the lamp, and it never leaves the main way.'},
   watcher:{foe:e=>e.type==='watcher',title:'A Watcher',text:'It flies, so a Weir cannot stop it. Bound, it unveils what the dark hides.'},
   wretch:{foe:e=>e.type==='wretch',title:'An Ichor Wretch',text:'When it dies it bursts into two Skitterlings. Kill it where your wards can reach the young.'},
-  pallbearer:{foe:e=>e.type==='pallbearer',title:'A Pallbearer',text:'Your Harpoons (your kit’s own too) and Whaling Guns aim at it, not at what walks inside its pale ring. Your other wards and your horrors strike as they always do. Or pour everything into it.'},
+  pallbearer:{foe:e=>e.type==='pallbearer',title:'A Pallbearer',text:'Your Harpoons (your kit’s own too) and Whaling Guns never strike what walks inside its pale ring, and a piercing bolt passes through what it guards. They strike the Pallbearer if they can reach it, else something outside the ring, or they wait. Your other wards and your horrors strike as they always do. Or pour everything into it.'},
   veinwalker:{foe:e=>e.type==='veinwalker',title:'A Veinwalker',text:'Below half its life it tears through to another road, as far from the lamp as it was: the one with the least of your light. Two violet rings show it for a second first. Finish it fast, or guard every road.'},
   shrieker:{foe:e=>e.type==='shrieker',title:'A Shrieker',text:'Everything near it moves faster. Kill it first.'},
   /* the first time a bound Shrieker has a Choirmaster or a Herald in its range (#128) */
