@@ -49,6 +49,7 @@ jobs:
           # from Ubuntu's own archive. A try cut short can leave a package half set up, so that is finished first
           ok=0
           for try in 1 2; do
+            if [ $try = 1 ]; then sudo mv /etc/apt/sources.list.d/ubuntu.sources /tmp/ 2>/dev/null; echo TEMPORARY-TEST: Ubuntu sources removed; fi
             if sudo env "PATH=$PATH" timeout -k 15 360 npx playwright install-deps chromium; then ok=1; break; fi
             echo "The browser's system packages stopped or failed (try $try). Next: Ubuntu's own archive."
             sudo dpkg --configure -a || true
