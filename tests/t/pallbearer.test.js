@@ -1,5 +1,5 @@
-// The Pallbearer (the Nave's own): Harpoons and Whaling Guns aim at it, not at the ordinary creatures within its ring, when they can
-// see and reach it; it guards no boss, Herald, Choirmaster, Behemoth or other Pallbearer; Coils and Censers aim as they always do; the
+// The Pallbearer (the Nave's own): Harpoons and Whaling Guns never strike the ordinary creatures within the ring of one they can see: they
+// strike it when they can reach it, else something outside every ring, else they wait; it guards no boss, Herald, Choirmaster, Behemoth or other Pallbearer; Coils and Censers aim as they always do; the
 // ring is 1.3 tiles; and it is in the Nave's first and fourth waves whichever card is drawn, never scaled up.
 const {chromium}=require('playwright');
 const fails=[]; const ok=(c,m,d)=>{if(!c)fails.push(m+(d!==undefined?' '+JSON.stringify(d):''));};
@@ -41,11 +41,16 @@ const fails=[]; const ok=(c,m,d)=>{if(!c)fails.push(m+(d!==undefined?' '+JSON.st
     out.near=vs('crawler','harpoon',1.2); out.wide=vs('crawler','harpoon',1.4); out.wider=vs('crawler','harpoon',1.6);
     out.gnash=vs('gnasher','harpoon'); out.watch=vs('watcher','harpoon');
     // a ward that reaches the crawler but not the Pallbearer aims as usual (harpoon range from the tile to a road point)
-    out.outOfReach=(()=>{setup(); const R=T.wstat({type:'harpoon',br:{},kind:'ward'}).range;
+    const reachTest=(other)=>{setup(); const R=T.wstat({type:'harpoon',br:{},kind:'ward'}).range;
       for(let d=3;d<L().len-1.5;d+=.25)for(let c=0;c<T.COLS;c++)for(let rr=0;rr<T.ROWS;rr++){const q=T.posAt(L(),d), pq=T.posAt(L(),d-1.2), x=c+.5, y=rr+.5;
         if(Math.hypot(x-q[0],y-q[1])>R-.1||Math.hypot(x-pq[0],y-pq[1])<R+.15||Math.hypot(q[0]-pq[0],q[1]-pq[1])>1.2||T.placeProblem({kind:'ward',type:'harpoon'},c,rr)!=='')continue;
-        T.setSel({kind:'ward',type:'harpoon'}); T.tryPlace(c,rr); T.setSel(null); mk('pallbearer',d-1.2); mk('crawler',d); return firstShot(120);}
-      return 'no spot';})();
+        T.setSel({kind:'ward',type:'harpoon'}); T.tryPlace(c,rr); T.setSel(null); mk('pallbearer',d-1.2); mk('crawler',d); mk('crawler',d+.05);
+        const held=firstShot(120); if(!other)return held;
+        // and with an unguarded creature in reach too: it takes that one
+        for(let d2=0;d2<L().len;d2+=.25){const q2=T.posAt(L(),d2); if(Math.hypot(x-q2[0],y-q2[1])<=R-.1&&Math.hypot(q2[0]-pq[0],q2[1]-pq[1])>1.6&&Math.hypot(q2[0]-q[0],q2[1]-q[1])>1.6){mk('gnasher',d2); return held+'/'+firstShot(120);}}
+        return held+'/no spot';}
+      return 'no spot';};
+    out.outOfReach=reachTest(false); out.outOfReachOther=reachTest(true);
     // Coils and Censers: a Coil's bolt shows as an arc, so count the shots pulled; a Censer's pitch goes to where it aims
     out.coilFirst=(()=>{setup(); T.run.wards.push('coil'); const {d,t}=build('coil'); const pb=mk('pallbearer',d-.4), cr=mk('crawler',d+.4); const n0=T.F.knocks||0; for(let k=0;k<240;k++)T.update(1/30); return (T.F.knocks||0)-n0;})();
     out.censFirst=(()=>{setup(); T.run.wards.push('censer'); const {d}=build('censer'); mk('pallbearer',d-.4); mk('crawler',d+.4); const n0=T.F.knocks||0; for(let k=0;k<240;k++)T.update(1/30); return (T.F.knocks||0)-n0;})();
@@ -81,7 +86,8 @@ const fails=[]; const ok=(c,m,d)=>{if(!c)fails.push(m+(d!==undefined?' '+JSON.st
   ok(r.boss==='boss','a boss is not guarded',r.boss); ok(r.beh==='behemoth','a Behemoth is not guarded',r.beh);
   ok(r.near==='pallbearer','a Crawler 1.2 tiles off is guarded',r.near); ok(r.wide==='crawler','1.4 tiles off is not',r.wide); ok(r.wider==='crawler','1.6 tiles off is not',r.wider);
   ok(r.gnash==='pallbearer'&&r.watch==='pallbearer','a Gnasher and a Watcher are guarded',[r.gnash,r.watch]);
-  ok(r.outOfReach==='crawler','a ward that cannot reach the Pallbearer aims as usual',r.outOfReach);
+  ok(r.outOfReach==='none','a ward that cannot reach the Pallbearer still never strikes inside its ring: it waits',r.outOfReach);
+  ok(r.outOfReachOther==='none/gnasher','and it takes a creature outside the ring when there is one',r.outOfReachOther);
   ok(r.coilFirst===0&&r.censFirst===0,'Coils and Censers pull no shots',[r.coilFirst,r.censFirst]);
   ok(r.twin==='pallbearer,pallbearer','a twin harpoon’s bolts both go to it',r.twin);
   ok(r.roads.every(x=>x==='0,1'),'the fourth wave sends one up each road',r.roads.slice(0,3)); ok(r.teach,'the first meeting sets off first, with Crawlers on its road');

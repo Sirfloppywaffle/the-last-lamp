@@ -953,7 +953,7 @@ Stipend **130** essence · 2 gates · hue 358
 
 Maps (one is drawn as the floor begins, from a bag per floor; a saved floor keeps its own):
 
-- **The Gullet**: road 42, 27
+- **The Gullet**: road 42, 25
 - **The Ribs**: road 39, 23
 
 - Wave 1 · *Swallowed*: 14× Crawler + 6× Shade + 3× Gnasher

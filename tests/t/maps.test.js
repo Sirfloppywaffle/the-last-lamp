@@ -36,6 +36,12 @@ const fails=[]; const ok=(cond,msg,detail)=>{if(!cond)fails.push(msg+(detail!==u
           const owner=new Map(); o.shared=[]; o.selfCross=[];
           for(let i=0;i<F.nRoots;i++){const ts=tilesOf(F.paths[i]); if(new Set(ts).size!==ts.length)o.selfCross.push(i);
             for(const k of ts){if(k===lampK)continue; if(owner.has(k)&&owner.get(k)!==i)o.shared.push(k); owner.set(k,i);}}
+          // roots never run side by side (Criss's playtest, 3 Dec 2026: two roads a square apart looked like one wide road), nor does a root
+          // run beside itself, except where they meet the lamp
+          o.beside=[]; {const T2=[]; for(let i=0;i<F.nRoots;i++)T2.push(tilesOf(F.paths[i]).map(k=>k.split(',').map(Number)));
+            const nearLamp=t=>Math.abs(t[0]-F.lampC)+Math.abs(t[1]-F.lampR)<=1;
+            for(let i=0;i<T2.length;i++)for(let j=i;j<T2.length;j++)T2[i].forEach((a,ai)=>T2[j].forEach((c,ci)=>{if(i===j&&Math.abs(ai-ci)<=2)return; if(nearLamp(a)||nearLamp(c))return;
+              if(Math.abs(a[0]-c[0])+Math.abs(a[1]-c[1])===1)o.beside.push(i+'/'+j+':'+a+'~'+c);}));}
           // forks: one per root, the branch shares the root's prefix and is longer than the way it replaces
           o.forks=F.forks.map(fk=>{const A=F.paths[fk.opts[0]], B=F.paths[fk.opts[1]], a=T.posAt(A,fk.d), c=T.posAt(B,fk.d);
             /* light can steer it: for each way, some open tile where one candle lights clearly more of that way than the
@@ -128,6 +134,7 @@ const fails=[]; const ok=(cond,msg,detail)=>{if(!cond)fails.push(msg+(detail!==u
       ok(o.roots===o.roots0,tag+': as many roots as map 0, so the waves keep their gates',[o.roots,o.roots0]);
       ok(o.bounds&&o.ends,tag+': every road stays on the board and ends on the lamp',o);
       ok(!o.shared.length&&!o.selfCross.length,tag+': roots never share a tile but the lamp, nor cross themselves',[o.shared,o.selfCross]);
+      ok(!o.beside.length,tag+': no two roads run side by side (nor one beside itself), but at the lamp',o.beside.slice(0,6));
       ok(o.forkOk,tag+': each fork shares its root’s prefix, its branch is longer, a candle can steer it either way, one fork per root',o.forks);
       ok(o.floor===1||o.floor>3||o.hasFork,tag+': floors two and three always fork (the Weir and the Will-o’-Wisp need one)');
       ok(o.bossLong,tag+': the boss’s gate is still the longest way in',o.lens);

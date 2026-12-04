@@ -37,7 +37,7 @@ The bot wins 36% of its runs: Galvanist 29%, Lamplighter 32%, Occultist 39%, Wha
 
 **A. The Pallbearer (my pick).**
 *Look:* a tall drowned mourner, bent under half a church door on its back, face behind a black veil. A pale ring shows what it guards.
-*New:* Harpoons and Whaling Guns aim at it, not at what stands within 1.3 tiles of it, if that ward can see and reach it. If the ward cannot, it aims as usual. No creature takes hits for another today. One Pallbearer never guards another.
+*New:* Harpoons and Whaling Guns never strike ordinary creatures within 1.3 tiles of a Pallbearer they can see. They strike it if they can reach it; if not, something outside the ring, or they wait (Criss's playtest, 3 Dec 2026: the first rule only pulled a shot when the ward could also reach the Pallbearer, so harpoons kept shooting into the ring). No creature takes hits for another today. One Pallbearer never guards another.
 *Beat it:* use wards that don't fire bolts (Chime, Censer, Coil, Trap), or pour fire into it. It walks at 0.6 (a Crawler walks at 0.95), so quick creatures outrun its ring.
 *It does not guard* Choirmasters, Heralds, Behemoths or bosses.
 *Danger:* the Whaler already loses 36 in 100 here, and the Whaler and Occultist start with few ways to hurt without bolts. So its health stays low.
