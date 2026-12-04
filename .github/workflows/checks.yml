@@ -26,12 +26,45 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
+      # The fonts and libraries Playwright's browser needs come from Ubuntu's mirror, which now and then stalls (Criss, 4 Dec 2026):
+      #   - downloads that crawl (12 and 14 minutes on PR 236): a copy of the packages is kept between runs, keyed by the test tools'
+      #     versions; one slice saves it, and a run on main makes the copy every pull request then uses;
+      #   - a server that never answers (apt-get update hung for 20 minutes and failed PR 234): apt gives up on a connection after
+      #     30 seconds, three times at most;
+      #   - a mirror missing from the list (PR 237's first run): a second try adds Ubuntu's own archive.
+      - name: Restore the browser's system packages
+        id: aptc
+        uses: actions/cache/restore@v6
+        with:
+          path: ~/apt-debs
+          key: apt-debs-ubuntu-24.04-${{ hashFiles('tests/package.json') }}
       - name: Install test tools
         working-directory: tests
         run: |
           npm install --no-audit --no-fund
-          npx playwright install --with-deps chromium
+          # the kept packages go where apt looks first, so it downloads only what has changed since
+          if ls ~/apt-debs/*.deb >/dev/null 2>&1; then sudo cp ~/apt-debs/*.deb /var/cache/apt/archives/; fi
+          printf 'Acquire::http::Timeout "30";\nAcquire::https::Timeout "30";\nAcquire::Retries "3";\n' | sudo tee /etc/apt/apt.conf.d/99ll-timeouts >/dev/null
+          # the system packages, as root (apt runs as root, so the time limit has to as well): six minutes at most, then a second try
+          # from Ubuntu's own archive. A try cut short can leave a package half set up, so that is finished first
+          ok=0
+          for try in 1 2; do
+            if sudo env "PATH=$PATH" timeout -k 15 360 npx playwright install-deps chromium; then ok=1; break; fi
+            echo "The browser's system packages stopped or failed (try $try). Next: Ubuntu's own archive."
+            sudo dpkg --configure -a || true
+            printf 'Types: deb\nURIs: http://archive.ubuntu.com/ubuntu/\nSuites: noble noble-updates noble-security\nComponents: main universe\nSigned-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg\n' | sudo tee /etc/apt/sources.list.d/ll-archive.sources >/dev/null
+          done
+          test $ok = 1
+          # the browser itself comes from Playwright's own servers, quick and never seen to stall; still bounded
+          timeout 300 npx playwright install chromium || timeout 300 npx playwright install chromium
+          mkdir -p ~/apt-debs && cp /var/cache/apt/archives/*.deb ~/apt-debs/ 2>/dev/null || true
           python3 -m pip install --quiet --break-system-packages numpy pillow
+      - name: Keep the browser's system packages
+        if: matrix.shard == 1 && steps.aptc.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ~/apt-debs
+          key: ${{ steps.aptc.outputs.cache-primary-key }}
       - name: Run slice ${{ matrix.shard }} of the suite
         working-directory: tests
         run: node run.js --shard ${{ matrix.shard }}/6
