@@ -37,7 +37,7 @@ jobs:
         uses: actions/cache/restore@v6
         with:
           path: ~/apt-debs
-          key: apt-debs-ubuntu-24.04-${{ hashFiles('tests/package.json') }}
+          key: apt-debs-ubuntu-24.04-${{ hashFiles('tests/package.json') }}-savetest
       - name: Install test tools
         working-directory: tests
         run: |
