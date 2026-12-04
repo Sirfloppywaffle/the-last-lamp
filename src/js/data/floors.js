@@ -88,8 +88,9 @@ const FLOORS=[
       Nave's two and the Heart's three, and the simulator found it the easiest; he asked for a second). They coil round each
       other like a throat swallowing: one in from the foot of the west wall, up it and over the top, and down into the lamp
       from above; the other in from the head of the east wall, down it and under the bottom, and up into the lamp from below.
-      31 and 32 long (the old single road was 72), none crossing */
-   paths:[[[0,13],[0,0],[11,0],[11,4],[3,4],[3,7],[6,7]],[[11,13],[1,13],[1,10],[9,10],[9,7],[6,7]]],
+      none crossing. The second turns up two squares in from the west wall, not one (42 and 25 long since):
+      beside the first road, the two looked like one wide road (Criss's playtest, 3 Dec 2026) */
+   paths:[[[0,13],[0,0],[11,0],[11,4],[3,4],[3,7],[6,7]],[[11,13],[2,13],[2,10],[9,10],[9,7],[6,7]]],
    variants:[
      /* the ribs, two roads: the two ribs across the top feed the lamp from the west, the two across the bottom from the
         east. The long straight runs are where a line of wards, or light carried out, pays. 33 and 31 long */

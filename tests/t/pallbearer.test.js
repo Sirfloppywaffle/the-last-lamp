@@ -1,5 +1,5 @@
-// The Pallbearer (the Nave's own): Harpoons and Whaling Guns aim at it, not at the ordinary creatures within its ring, when they can
-// see and reach it; it guards no boss, Herald, Choirmaster, Behemoth or other Pallbearer; Coils and Censers aim as they always do; the
+// The Pallbearer (the Nave's own): Harpoons and Whaling Guns never strike the ordinary creatures within the ring of one they can see: they
+// strike it when they can reach it, else something outside every ring, else they wait; it guards no boss, Herald, Choirmaster, Behemoth or other Pallbearer; Coils and Censers aim as they always do; the
 // ring is 1.3 tiles; and it is in the Nave's first and fourth waves whichever card is drawn, never scaled up.
 const {chromium}=require('playwright');
 const fails=[]; const ok=(c,m,d)=>{if(!c)fails.push(m+(d!==undefined?' '+JSON.stringify(d):''));};
@@ -41,17 +41,43 @@ const fails=[]; const ok=(c,m,d)=>{if(!c)fails.push(m+(d!==undefined?' '+JSON.st
     out.near=vs('crawler','harpoon',1.2); out.wide=vs('crawler','harpoon',1.4); out.wider=vs('crawler','harpoon',1.6);
     out.gnash=vs('gnasher','harpoon'); out.watch=vs('watcher','harpoon');
     // a ward that reaches the crawler but not the Pallbearer aims as usual (harpoon range from the tile to a road point)
-    out.outOfReach=(()=>{setup(); const R=T.wstat({type:'harpoon',br:{},kind:'ward'}).range;
+    const reachTest=(other)=>{setup(); const R=T.wstat({type:'harpoon',br:{},kind:'ward'}).range;
       for(let d=3;d<L().len-1.5;d+=.25)for(let c=0;c<T.COLS;c++)for(let rr=0;rr<T.ROWS;rr++){const q=T.posAt(L(),d), pq=T.posAt(L(),d-1.2), x=c+.5, y=rr+.5;
         if(Math.hypot(x-q[0],y-q[1])>R-.1||Math.hypot(x-pq[0],y-pq[1])<R+.15||Math.hypot(q[0]-pq[0],q[1]-pq[1])>1.2||T.placeProblem({kind:'ward',type:'harpoon'},c,rr)!=='')continue;
-        T.setSel({kind:'ward',type:'harpoon'}); T.tryPlace(c,rr); T.setSel(null); mk('pallbearer',d-1.2); mk('crawler',d); return firstShot(120);}
-      return 'no spot';})();
+        T.setSel({kind:'ward',type:'harpoon'}); T.tryPlace(c,rr); T.setSel(null); mk('pallbearer',d-1.2); mk('crawler',d); mk('crawler',d+.05);
+        const held=firstShot(120); if(!other)return held;
+        // and with an unguarded creature in reach too: it takes that one
+        const okAt=d2=>{const q2=T.posAt(L(),d2); return Math.hypot(x-q2[0],y-q2[1])<=R-.1&&Math.hypot(q2[0]-pq[0],q2[1]-pq[1])>1.6&&Math.hypot(q2[0]-q[0],q2[1]-q[1])>1.6;};
+        for(let d2=0;d2<L().len;d2+=.25){if(!okAt(d2)||(other==='mode'&&!okAt(d2-.4)))continue; mk('gnasher',d2);
+          // a second creature outside the ring, behind it: the fallback keeps the ward's target mode (first takes the gnasher ahead, last the skitter)
+          if(other==='mode'){mk('skitter',d2-.4); const t=T.F.towers.find(t=>t.type==='harpoon'); const a1=firstShot(120); T.F.shots.length=0; t.tgt='last'; t.cd=0; return a1+'/'+firstShot(120);}
+          return held+'/'+firstShot(120);}
+        return held+'/no spot';}
+      return 'no spot';};
+    out.outOfReach=reachTest(false); out.outOfReachOther=reachTest(true); out.mode=reachTest('mode');
     // Coils and Censers: a Coil's bolt shows as an arc, so count the shots pulled; a Censer's pitch goes to where it aims
     out.coilFirst=(()=>{setup(); T.run.wards.push('coil'); const {d,t}=build('coil'); const pb=mk('pallbearer',d-.4), cr=mk('crawler',d+.4); const n0=T.F.knocks||0; for(let k=0;k<240;k++)T.update(1/30); return (T.F.knocks||0)-n0;})();
     out.censFirst=(()=>{setup(); T.run.wards.push('censer'); const {d}=build('censer'); mk('pallbearer',d-.4); mk('crawler',d+.4); const n0=T.F.knocks||0; for(let k=0;k<240;k++)T.update(1/30); return (T.F.knocks||0)-n0;})();
     // a twin harpoon's second bolt goes to it too
     out.twin=(()=>{setup(); const {d,t}=build('harpoon'); const pb=mk('pallbearer',d-.4), cr=mk('crawler',d+.4); mk('crawler',d+.2); for(let bi=0;bi<3;bi++)for(let k=0;k<3;k++){const st0=T.wstat(t); if(st0.twin)break; T.buyBranch(t,bi);} if(!T.wstat(t).twin)return 'no twin';
       for(let k=0;k<200;k++){T.update(1/30); const g=T.F.shots.filter(s=>s.tg); if(g.length>=2)return g.map(s=>s.tg.type).join();} return 'none';})();
+    // a piercing bolt passes through what it guards, and still strikes the Pallbearer
+    out.pierce=(()=>{for(let b=0;b<3;b++){setup(); const {d,t}=build('harpoon'); for(let k=0;k<3;k++)T.buyBranch(t,b); if(!T.wstat(t).pierce)continue;
+      const pb=mk('pallbearer',d), a=mk('crawler',d+.6), c=mk('crawler',d-.6); for(let k=0;k<300;k++)T.update(1/30); return [pb.hp<1e6,a.hp===1e6,c.hp===1e6].join();} return 'no pierce';})();
+    // a hold turns the ward toward the Pallbearer and flashes its ring
+    out.turn=(()=>{setup(); const R=T.wstat({type:'harpoon',br:{},kind:'ward'}).range;
+      for(let d=3;d<L().len-1.5;d+=.25)for(let c=0;c<T.COLS;c++)for(let rr=0;rr<T.ROWS;rr++){const q=T.posAt(L(),d), pq=T.posAt(L(),d-1.2), x=c+.5, y=rr+.5;
+        if(Math.hypot(x-q[0],y-q[1])>R-.1||Math.hypot(x-pq[0],y-pq[1])<R+.15||Math.hypot(q[0]-pq[0],q[1]-pq[1])>1.2||T.placeProblem({kind:'ward',type:'harpoon'},c,rr)!=='')continue;
+        T.setSel({kind:'ward',type:'harpoon'}); T.tryPlace(c,rr); T.setSel(null); const t=T.F.towers.find(t=>t.c===c&&t.r===rr); const pb=mk('pallbearer',d-1.2); mk('crawler',d); let fl=false;
+        for(let k=0;k<30;k++){T.update(1/30); if(T.F.fx.some(f=>f.k==='ring'&&f.col==='232,222,190'))fl=true;}
+        const want=Math.atan2(pb.y-t.y,pb.x-t.x); return [Math.abs(t.ang-want)<.05,fl,T.F.shots.length===0].join();}
+      return 'no spot';})();
+    // a Pallbearer in the dark guards nothing, even from a ward that sees in the dark
+    out.darkSight=(()=>{setup(); T.run.wards.push('lance'); const {d,t}=build('lance'); t.br={}; const st0=T.wstat(t); window.devNoDark=false; T.F.L=[]; T.update(1/30);
+      const pb=mk('pallbearer',d-.5), cr=mk('crawler',d+.4); cr.revealT=1e6; const deep=Object.assign({},st0,{deep:true});
+      const r1=T.guardAim(t,cr,st0.range,true,'first'); return r1===cr?'crawler':r1?r1.type:'none';})();
+    // a dead Pallbearer guards nothing, even before the list is rebuilt
+    out.deadGuard=(()=>{setup(); const {d,t}=build('harpoon'); const pb=mk('pallbearer',d-.4), cr=mk('crawler',d+.4); T.update(1/30); pb.dead=true; const r1=T.guardAim(t,cr,9,false,'first'); return r1===cr;})();
     window.devNoDark=false;
     // the waves: every draw of the Nave
     const D=T.DECKS[2]; out.w1=[]; out.w4=[];
@@ -81,7 +107,13 @@ const fails=[]; const ok=(c,m,d)=>{if(!c)fails.push(m+(d!==undefined?' '+JSON.st
   ok(r.boss==='boss','a boss is not guarded',r.boss); ok(r.beh==='behemoth','a Behemoth is not guarded',r.beh);
   ok(r.near==='pallbearer','a Crawler 1.2 tiles off is guarded',r.near); ok(r.wide==='crawler','1.4 tiles off is not',r.wide); ok(r.wider==='crawler','1.6 tiles off is not',r.wider);
   ok(r.gnash==='pallbearer'&&r.watch==='pallbearer','a Gnasher and a Watcher are guarded',[r.gnash,r.watch]);
-  ok(r.outOfReach==='crawler','a ward that cannot reach the Pallbearer aims as usual',r.outOfReach);
+  ok(r.outOfReach==='none','a ward that cannot reach the Pallbearer still never strikes inside its ring: it waits',r.outOfReach);
+  ok(r.mode==='gnasher/skitter','the fallback keeps the ward’s target mode',r.mode);
+  ok(r.pierce==='true,true,true','a piercing bolt strikes the Pallbearer and passes through what it guards',r.pierce);
+  ok(r.turn==='true,true,true','a held ward turns toward the Pallbearer, its ring flashes, nothing is fired',r.turn);
+  ok(r.darkSight==='crawler','a Pallbearer in the dark guards nothing, whatever the ward sees',r.darkSight);
+  ok(r.deadGuard===true,'a dead Pallbearer guards nothing',r.deadGuard);
+  ok(r.outOfReachOther==='none/gnasher','and it takes a creature outside the ring when there is one',r.outOfReachOther);
   ok(r.coilFirst===0&&r.censFirst===0,'Coils and Censers pull no shots',[r.coilFirst,r.censFirst]);
   ok(r.twin==='pallbearer,pallbearer','a twin harpoon’s bolts both go to it',r.twin);
   ok(r.roads.every(x=>x==='0,1'),'the fourth wave sends one up each road',r.roads.slice(0,3)); ok(r.teach,'the first meeting sets off first, with Crawlers on its road');
