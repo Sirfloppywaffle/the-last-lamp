@@ -40,13 +40,15 @@ jobs:
           npm install --no-audit --no-fund
           # the kept packages go where apt looks first, so it downloads only what has changed since
           if ls ~/apt-debs/*.deb >/dev/null 2>&1; then sudo cp ~/apt-debs/*.deb /var/cache/apt/archives/; fi
-          # five minutes at most, and a second try: a crawling mirror can no longer use up the job's time. A try cut short can leave
-          # a package half set up, so the second try finishes that first
+          # five minutes at most, and a second try: a crawling mirror can no longer use up the job's time. The second try goes to
+          # Ubuntu's own archive instead of the runner's mirror, which has also once been missing from its list altogether (PR 237's
+          # first run: "Unable to locate package fonts-unifont"). A try cut short can leave a package half set up, so that is finished first
           ok=0
           for try in 1 2; do
             if timeout 300 npx playwright install --with-deps chromium; then ok=1; break; fi
-            echo "The browser's install stopped or failed (try $try)."
+            echo "The browser's install stopped or failed (try $try). Next: Ubuntu's own archive."
             sudo dpkg --configure -a || true
+            printf 'Types: deb\nURIs: http://archive.ubuntu.com/ubuntu/\nSuites: noble noble-updates noble-security\nComponents: main universe\nSigned-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg\n' | sudo tee /etc/apt/sources.list.d/ll-archive.sources >/dev/null
           done
           test $ok = 1
           mkdir -p ~/apt-debs && cp /var/cache/apt/archives/*.deb ~/apt-debs/ 2>/dev/null || true
