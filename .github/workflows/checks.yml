@@ -26,11 +26,30 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
+      # The fonts and libraries Playwright's browser needs come from Ubuntu's mirror, which now and then crawls: once it took 12 minutes
+      # instead of seconds, and a slice nearly ran out of its 20 (Criss, 4 Dec 2026). A copy of those packages is kept between runs,
+      # keyed by the test tools' versions; a run on main makes the copy that every pull request then uses.
+      - name: Restore the browser's system packages
+        uses: actions/cache@v6
+        with:
+          path: ~/apt-debs
+          key: apt-debs-ubuntu-24.04-${{ hashFiles('tests/package.json') }}
       - name: Install test tools
         working-directory: tests
         run: |
           npm install --no-audit --no-fund
-          npx playwright install --with-deps chromium
+          # the kept packages go where apt looks first, so it downloads only what has changed since
+          if ls ~/apt-debs/*.deb >/dev/null 2>&1; then sudo cp ~/apt-debs/*.deb /var/cache/apt/archives/; fi
+          # five minutes at most, and a second try: a crawling mirror can no longer use up the job's time. A try cut short can leave
+          # a package half set up, so the second try finishes that first
+          ok=0
+          for try in 1 2; do
+            if timeout 300 npx playwright install --with-deps chromium; then ok=1; break; fi
+            echo "The browser's install stopped or failed (try $try)."
+            sudo dpkg --configure -a || true
+          done
+          test $ok = 1
+          mkdir -p ~/apt-debs && cp /var/cache/apt/archives/*.deb ~/apt-debs/ 2>/dev/null || true
           python3 -m pip install --quiet --break-system-packages numpy pillow
       - name: Run slice ${{ matrix.shard }} of the suite
         working-directory: tests

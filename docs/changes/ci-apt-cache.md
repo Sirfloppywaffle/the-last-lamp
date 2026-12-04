@@ -1,0 +1,1 @@
+- **The checks keep the browser's packages between runs** (Criss, 4 Dec 2026: a slice took 12 minutes to install its tools and nearly timed out; Claude; tools only, no change to play; #237). The fonts and libraries Playwright needs are kept by GitHub's cache instead of fetched from Ubuntu's mirror each time, and their install is cut off after five minutes and tried once more.
